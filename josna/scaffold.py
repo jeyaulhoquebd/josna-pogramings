@@ -93,6 +93,11 @@ _SETTINGS = {
     "files.associations": {"*.jn": "josna"},
     "files.encoding": "utf8",
     "[josna]": {"editor.tabSize": 4, "editor.insertSpaces": True},
+    # টার্মিনালে বাংলা যুক্তাক্ষর যাতে কম ভাঙে
+    "terminal.integrated.fontFamily": "Consolas, 'Nirmala UI', 'Noto Sans Bengali', monospace",
+    "terminal.integrated.gpuAcceleration": "off",
+    "terminal.integrated.unicodeVersion": "11",
+    "terminal.integrated.lineHeight": 1.3,
 }
 
 

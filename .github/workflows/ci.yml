@@ -29,6 +29,9 @@ jobs:
         run: python -m josna check --strict examples josna/stdlib
       - name: জোছনায় লেখা পরীক্ষা
         run: python -m josna test tests
+      - name: VS Code এক্সটেনশনের রানার পরীক্ষা
+        if: matrix.python == '3.13'
+        run: node editors/vscode/test/run_panel_test.js
       - name: প্যাকেজ তৈরি ও ইনস্টল
         run: |
           python -m pip install build

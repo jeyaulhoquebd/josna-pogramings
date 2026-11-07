@@ -1,18 +1,22 @@
 {
   "name": "josna-language",
   "displayName": "জোছনা (Josna) Language",
-  "description": "জোছনা প্রোগ্রামিং ভাষার (.jn) সিনট্যাক্স হাইলাইটিং ও স্নিপেট",
-  "version": "0.2.0",
+  "description": "জোছনা প্রোগ্রামিং ভাষা: হাইলাইটিং, স্নিপেট, আর নিখুঁত বাংলা আউটপুট প্যানেল",
+  "version": "0.3.0",
   "publisher": "josna",
   "license": "MIT",
   "engines": {
-    "vscode": "^1.60.0"
+    "vscode": "^1.74.0"
   },
   "categories": [
     "Programming Languages",
     "Snippets"
   ],
   "keywords": ["bangla", "bengali", "josna", "জোছনা"],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onLanguage:josna"
+  ],
   "contributes": {
     "languages": [
       {
@@ -34,6 +38,91 @@
         "language": "josna",
         "path": "./snippets/josna.json"
       }
-    ]
+    ],
+    "commands": [
+      {
+        "command": "josna.run",
+        "title": "জোছনা: চালাও (বাংলা আউটপুট প্যানেলে)",
+        "icon": "$(play)"
+      },
+      {
+        "command": "josna.runInTerminal",
+        "title": "জোছনা: টার্মিনালে চালাও"
+      },
+      {
+        "command": "josna.stop",
+        "title": "জোছনা: থামাও"
+      },
+      {
+        "command": "josna.fixTerminal",
+        "title": "জোছনা: টার্মিনালে বাংলা ঠিক করো"
+      }
+    ],
+    "menus": {
+      "editor/title/run": [
+        {
+          "command": "josna.run",
+          "when": "resourceExtname == .jn",
+          "group": "navigation"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "josna.run",
+          "when": "resourceExtname == .jn",
+          "group": "josna@1"
+        },
+        {
+          "command": "josna.runInTerminal",
+          "when": "resourceExtname == .jn",
+          "group": "josna@2"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "josna.run",
+          "when": "resourceExtname == .jn",
+          "group": "josna@1"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "josna.run",
+        "key": "f5",
+        "when": "editorLangId == josna && !inDebugMode"
+      },
+      {
+        "command": "josna.runInTerminal",
+        "key": "ctrl+f5",
+        "mac": "cmd+f5",
+        "when": "editorLangId == josna && !inDebugMode"
+      }
+    ],
+    "configuration": {
+      "title": "জোছনা",
+      "properties": {
+        "josna.pythonPath": {
+          "type": "string",
+          "default": "",
+          "description": "জোছনা চালানোর পাইথন কমান্ড বা পথ। খালি রাখলে Windows এ \"python\", অন্যত্র \"python3\"।"
+        },
+        "josna.extraPythonPath": {
+          "type": "string",
+          "default": "",
+          "description": "josna প্যাকেজ ইনস্টল না থাকলে জোছনার ফোল্ডারের পথ এখানে দিন (PYTHONPATH এ যোগ হবে)।"
+        },
+        "josna.banglaOutput": {
+          "type": "boolean",
+          "default": true,
+          "description": "আউটপুটে বাংলা অঙ্ক আর সত্য/মিথ্যা দেখাও।"
+        },
+        "josna.outputFontSize": {
+          "type": "number",
+          "default": 16,
+          "description": "আউটপুট প্যানেলের লেখার আকার।"
+        }
+      }
+    }
   }
 }

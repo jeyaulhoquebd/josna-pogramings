@@ -1,0 +1,341 @@
+// জোছনা VS Code এক্সটেনশন
+//
+// টার্মিনাল (xterm.js) প্রতিটি অক্ষর আলাদা ঘরে আঁকে, তাই বাংলা যুক্তাক্ষর ভেঙে যায়।
+// এই এক্সটেনশন জোছনা প্রোগ্রাম চালিয়ে তার আউটপুট দেখায় একটি ওয়েবভিউ প্যানেলে।
+// সেখানে ব্রাউজার ইঞ্জিন বাংলা আঁকে, ফলে লেখা এডিটরের মতোই নিখুঁত দেখায়।
+// প্যানেলের নিচের বাক্সে লিখে ইনপুট() এর উত্তর দেওয়া যায়।
+
+"use strict";
+
+const vscode = require("vscode");
+const cp = require("child_process");
+const path = require("path");
+
+const BANGLA_FONTS = "'Nirmala UI', 'Noto Sans Bengali', 'Kalpurush', 'SolaimanLipi', 'Vrinda', sans-serif";
+
+/** @type {JosnaRunPanel | undefined} */
+let panel;
+
+function config() {
+  return vscode.workspace.getConfiguration("josna");
+}
+
+function pythonCommand() {
+  const configured = config().get("pythonPath");
+  if (configured) return configured;
+  return process.platform === "win32" ? "python" : "python3";
+}
+
+function nonce() {
+  let text = "";
+  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  for (let i = 0; i < 32; i++) text += chars.charAt(Math.floor(Math.random() * chars.length));
+  return text;
+}
+
+class JosnaRunPanel {
+  constructor() {
+    this.process = undefined;
+    this.file = undefined;
+    this.webview = vscode.window.createWebviewPanel(
+      "josnaOutput",
+      "জোছনা আউটপুট",
+      { viewColumn: vscode.ViewColumn.Beside, preserveFocus: true },
+      { enableScripts: true, retainContextWhenHidden: true }
+    );
+    this.webview.webview.html = this.html();
+    this.webview.onDidDispose(() => {
+      this.stop();
+      panel = undefined;
+    });
+    this.webview.webview.onDidReceiveMessage((msg) => this.onMessage(msg));
+  }
+
+  post(message) {
+    this.webview.webview.postMessage(message);
+  }
+
+  onMessage(msg) {
+    if (msg.type === "input") {
+      if (this.process && this.process.stdin.writable) {
+        this.process.stdin.write(msg.text + "\n");
+        this.post({ type: "echo", text: msg.text + "\n" });
+      }
+    } else if (msg.type === "stop") {
+      this.stop();
+    } else if (msg.type === "rerun" && this.file) {
+      this.run(this.file);
+    }
+  }
+
+  stop() {
+    if (this.process) {
+      const proc = this.process;
+      this.process = undefined;
+      try {
+        if (process.platform === "win32") {
+          cp.spawn("taskkill", ["/pid", String(proc.pid), "/T", "/F"]);
+        } else {
+          proc.kill();
+        }
+      } catch (e) {
+        /* আগেই বন্ধ হয়ে গেছে */
+      }
+    }
+  }
+
+  run(file) {
+    this.stop();
+    this.file = file;
+    const folder = vscode.workspace.getWorkspaceFolder(vscode.Uri.file(file));
+    const cwd = folder ? folder.uri.fsPath : path.dirname(file);
+    const args = ["-m", "josna"];
+    if (!config().get("banglaOutput", true)) args.push("--en");
+    args.push(file);
+
+    const env = Object.assign({}, process.env, {
+      PYTHONIOENCODING: "utf-8",
+      PYTHONUNBUFFERED: "1", // আউটপুট সাথে সাথে আসুক
+    });
+    const extraPath = config().get("extraPythonPath");
+    if (extraPath) {
+      env.PYTHONPATH = extraPath + path.delimiter + (env.PYTHONPATH || "");
+    }
+
+    this.post({ type: "start", file: path.basename(file) });
+    this.webview.reveal(undefined, true);
+
+    let proc;
+    try {
+      proc = cp.spawn(pythonCommand(), args, { cwd, env });
+    } catch (e) {
+      this.post({ type: "stderr", text: `পাইথন চালু করা যায়নি: ${e.message}\n` });
+      this.post({ type: "exit", code: -1 });
+      return;
+    }
+    this.process = proc;
+    proc.stdout.setEncoding("utf8");
+    proc.stderr.setEncoding("utf8");
+    proc.stdout.on("data", (text) => this.post({ type: "stdout", text }));
+    proc.stderr.on("data", (text) => {
+      this.post({ type: "stderr", text });
+      if (text.includes("No module named josna")) {
+        this.post({
+          type: "hint",
+          text:
+            "জোছনা প্যাকেজটি পাওয়া যায়নি। জোছনার ফোল্ডারে একবার চালান:  pip install -e .\n" +
+            "অথবা সেটিং-এ josna.extraPythonPath দিয়ে জোছনার ফোল্ডারের পথ দিন।\n",
+        });
+      }
+    });
+    proc.on("error", (err) => {
+      this.post({
+        type: "stderr",
+        text: `পাইথন পাওয়া যায়নি (${pythonCommand()}): ${err.message}\nসেটিং-এ josna.pythonPath ঠিক করুন।\n`,
+      });
+    });
+    proc.on("close", (code) => {
+      if (this.process === proc) this.process = undefined;
+      this.post({ type: "exit", code });
+    });
+  }
+
+  html() {
+    const n = nonce();
+    const fontSize = config().get("outputFontSize", 16);
+    return `<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-${n}';">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  :root { --bangla: ${BANGLA_FONTS}; }
+  body {
+    margin: 0; padding: 0; display: flex; flex-direction: column; height: 100vh;
+    background: var(--vscode-editor-background); color: var(--vscode-editor-foreground);
+    font-family: var(--bangla);
+  }
+  header {
+    display: flex; gap: 8px; align-items: center; padding: 6px 10px;
+    border-bottom: 1px solid var(--vscode-panel-border, #444);
+    font-size: 13px;
+  }
+  header .title { flex: 1; opacity: .85; }
+  button {
+    font-family: var(--bangla); font-size: 13px; cursor: pointer;
+    background: var(--vscode-button-secondaryBackground, #3a3d41);
+    color: var(--vscode-button-secondaryForeground, #fff);
+    border: none; border-radius: 3px; padding: 3px 10px;
+  }
+  button.primary { background: var(--vscode-button-background); color: var(--vscode-button-foreground); }
+  button:disabled { opacity: .4; cursor: default; }
+  #out {
+    flex: 1; overflow: auto; margin: 0; padding: 10px 12px;
+    font-family: var(--bangla); font-size: ${fontSize}px; line-height: 1.6;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .stderr { color: var(--vscode-errorForeground, #f48771); }
+  .echo { color: var(--vscode-textLink-foreground, #3794ff); }
+  .hint { color: var(--vscode-editorWarning-foreground, #cca700); }
+  .meta { opacity: .6; font-size: .85em; }
+  form { display: flex; gap: 6px; padding: 8px 10px; border-top: 1px solid var(--vscode-panel-border, #444); }
+  input {
+    flex: 1; font-family: var(--bangla); font-size: ${fontSize}px; padding: 4px 8px;
+    background: var(--vscode-input-background); color: var(--vscode-input-foreground);
+    border: 1px solid var(--vscode-input-border, #555); border-radius: 3px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <span class="title" id="title">জোছনা আউটপুট</span>
+  <button id="rerun" class="primary" title="আবার চালাও">▶ আবার চালাও</button>
+  <button id="stop" title="থামাও" disabled>■ থামাও</button>
+  <button id="clear" title="পরিষ্কার করো">পরিষ্কার</button>
+</header>
+<pre id="out"></pre>
+<form id="form">
+  <input id="input" placeholder="ইনপুট() এর উত্তর এখানে লিখে Enter চাপুন" autocomplete="off" disabled>
+  <button class="primary" id="send" disabled>পাঠাও</button>
+</form>
+<script nonce="${n}">
+  const vscode = acquireVsCodeApi();
+  const out = document.getElementById("out");
+  const input = document.getElementById("input");
+  const send = document.getElementById("send");
+  const stop = document.getElementById("stop");
+  const title = document.getElementById("title");
+  const toBn = (s) => String(s).replace(/[0-9]/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
+  let started = 0;
+
+  function append(text, cls) {
+    const atBottom = out.scrollTop + out.clientHeight >= out.scrollHeight - 4;
+    const span = document.createElement("span");
+    if (cls) span.className = cls;
+    span.textContent = text;
+    out.appendChild(span);
+    if (atBottom) out.scrollTop = out.scrollHeight;
+  }
+  function running(on) {
+    input.disabled = !on; send.disabled = !on; stop.disabled = !on;
+    if (on) input.focus();
+  }
+
+  window.addEventListener("message", (event) => {
+    const m = event.data;
+    if (m.type === "start") {
+      out.textContent = "";
+      title.textContent = "চলছে: " + m.file;
+      started = Date.now();
+      running(true);
+    } else if (m.type === "stdout") append(m.text);
+    else if (m.type === "stderr") append(m.text, "stderr");
+    else if (m.type === "echo") append(m.text, "echo");
+    else if (m.type === "hint") append(m.text, "hint");
+    else if (m.type === "exit") {
+      running(false);
+      const secs = ((Date.now() - started) / 1000).toFixed(2);
+      const ok = m.code === 0;
+      title.textContent = (ok ? "শেষ হয়েছে" : "থেমেছে") + " (" + toBn(secs) + " সেকেন্ড)";
+      append("\\n[প্রোগ্রাম " + (ok ? "শেষ" : "থেমেছে, কোড " + toBn(m.code === null ? "-" : m.code)) + "]\\n", "meta");
+    }
+  });
+
+  document.getElementById("form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    vscode.postMessage({ type: "input", text: input.value });
+    input.value = "";
+  });
+  stop.addEventListener("click", () => vscode.postMessage({ type: "stop" }));
+  document.getElementById("rerun").addEventListener("click", () => vscode.postMessage({ type: "rerun" }));
+  document.getElementById("clear").addEventListener("click", () => { out.textContent = ""; });
+</script>
+</body>
+</html>`;
+  }
+}
+
+async function runCurrentFile(uri) {
+  let file;
+  if (uri && uri.fsPath) {
+    file = uri.fsPath;
+  } else if (vscode.window.activeTextEditor) {
+    const doc = vscode.window.activeTextEditor.document;
+    if (doc.isUntitled) {
+      vscode.window.showWarningMessage("আগে ফাইলটি .jn নামে সেভ করুন।");
+      return;
+    }
+    file = doc.fileName;
+  }
+  if (!file || !file.endsWith(".jn")) {
+    vscode.window.showWarningMessage("একটি .jn ফাইল খুলে তারপর চালান।");
+    return;
+  }
+  const doc = vscode.workspace.textDocuments.find((d) => d.fileName === file);
+  if (doc && doc.isDirty) await doc.save();
+  if (!panel) panel = new JosnaRunPanel();
+  panel.run(file);
+}
+
+async function runInTerminal(uri) {
+  const file = uri && uri.fsPath ? uri.fsPath : vscode.window.activeTextEditor && vscode.window.activeTextEditor.document.fileName;
+  if (!file || !file.endsWith(".jn")) {
+    vscode.window.showWarningMessage("একটি .jn ফাইল খুলে তারপর চালান।");
+    return;
+  }
+  const doc = vscode.workspace.textDocuments.find((d) => d.fileName === file);
+  if (doc && doc.isDirty) await doc.save();
+  let terminal = vscode.window.terminals.find((t) => t.name === "জোছনা");
+  if (!terminal) {
+    terminal = vscode.window.createTerminal({
+      name: "জোছনা",
+      env: { PYTHONIOENCODING: "utf-8" },
+    });
+  }
+  terminal.show();
+  terminal.sendText(`${pythonCommand()} -m josna "${file}"`);
+}
+
+const TERMINAL_SETTINGS = {
+  // DOM রেন্ডারার ব্রাউজারকে দিয়ে লেখা আঁকায়, তাই যুক্তাক্ষর অনেক ভালো দেখায়
+  "terminal.integrated.gpuAcceleration": "off",
+  "terminal.integrated.fontFamily": "Consolas, 'Nirmala UI', 'Noto Sans Bengali', monospace",
+  "terminal.integrated.unicodeVersion": "11",
+  "terminal.integrated.lineHeight": 1.3,
+};
+
+async function fixTerminal() {
+  const choice = await vscode.window.showInformationMessage(
+    "টার্মিনালে বাংলা ভালো দেখানোর জন্য এই সেটিংগুলো বদলাবে: GPU অ্যাক্সিলারেশন বন্ধ, " +
+      "বাংলা ফন্ট (Nirmala UI), ইউনিকোড ১১ আর লাইনের উচ্চতা ১.৩। এতে টার্মিনাল অনেক ভালো দেখাবে, " +
+      "তবে পুরোপুরি নিখুঁত হবে না। নিখুঁত দেখাতে \"জোছনা: চালাও\" (F5) ব্যবহার করুন।",
+    { modal: true },
+    "সব জায়গায় (User)",
+    "শুধু এই প্রোজেক্টে"
+  );
+  if (!choice) return;
+  const target = choice.startsWith("সব")
+    ? vscode.ConfigurationTarget.Global
+    : vscode.ConfigurationTarget.Workspace;
+  const settings = vscode.workspace.getConfiguration();
+  for (const [key, value] of Object.entries(TERMINAL_SETTINGS)) {
+    await settings.update(key, value, target);
+  }
+  vscode.window.showInformationMessage("সেটিং বদলানো হয়েছে। পুরনো টার্মিনাল বন্ধ করে নতুন টার্মিনাল খুলুন।");
+}
+
+function activate(context) {
+  context.subscriptions.push(
+    vscode.commands.registerCommand("josna.run", runCurrentFile),
+    vscode.commands.registerCommand("josna.runInTerminal", runInTerminal),
+    vscode.commands.registerCommand("josna.stop", () => panel && panel.stop()),
+    vscode.commands.registerCommand("josna.fixTerminal", fixTerminal)
+  );
+}
+
+function deactivate() {
+  if (panel) panel.stop();
+}
+
+module.exports = { activate, deactivate, TERMINAL_SETTINGS };

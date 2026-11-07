@@ -8,5 +8,8 @@
     "editor.insertSpaces": true,
     "editor.fontFamily": "Consolas, 'Nirmala UI', 'Noto Sans Bengali', monospace"
   },
-  "terminal.integrated.fontFamily": "Consolas, 'Nirmala UI', 'Noto Sans Bengali', monospace"
+  "terminal.integrated.fontFamily": "Consolas, 'Nirmala UI', 'Noto Sans Bengali', monospace",
+  "terminal.integrated.gpuAcceleration": "off",
+  "terminal.integrated.unicodeVersion": "11",
+  "terminal.integrated.lineHeight": 1.3
 }
