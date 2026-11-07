@@ -22,13 +22,17 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: এআই লাইব্রেরি ইনস্টল (শুধু নতুন পাইথনে)
         if: matrix.python == '3.13'
-        run: python -m pip install numpy scikit-learn jedi
+        run: python -m pip install numpy scikit-learn jedi pandas openpyxl debugpy
       - name: ইউনিট টেস্ট
         run: python -m unittest discover -s tests -v
       - name: উদাহরণে ভুল খোঁজা
         run: python -m josna check --strict examples josna/stdlib josna/lessons tests
       - name: জোছনায় লেখা পরীক্ষা
         run: python -m josna test tests
+      - name: কোড সাজানো আছে কিনা
+        run: python -m josna fmt --check josna/stdlib
+      - name: ওয়েবসাইট তৈরি
+        run: python tools/build_site.py
       - name: VS Code এক্সটেনশনের রানার পরীক্ষা
         if: matrix.python == '3.13'
         run: node editors/vscode/test/run_panel_test.js
