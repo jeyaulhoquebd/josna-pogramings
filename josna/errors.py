@@ -285,3 +285,85 @@ def format_error(exc, tb=None, debug: bool = False) -> str:
     if hint:
         lines.append(f"পরামর্শ: {hint}")
     return "\n".join(lines) + "\n"
+
+
+def _summary(exc, tb) -> str:
+    """এক লাইনে ত্রুটির বাংলা বার্তা (এডিটরে লাল দাগের উপর দেখানোর জন্য)।"""
+    raw = exc.msg if isinstance(exc, SyntaxError) else str(exc)
+    raw = raw or ""
+    if isinstance(exc, SyntaxError):
+        bn = _match(raw, _SYNTAX_MESSAGES)
+    elif isinstance(exc, KeyError) and exc.args:
+        bn = f"চাবি {raw} পাওয়া যায়নি"
+    else:
+        bn = _match(raw, _MESSAGES)
+    text = f"{_type_label(exc)}: {bn or raw}"
+    hint = None if isinstance(exc, SyntaxError) else _hint(exc, tb)
+    if hint:
+        text += f"\nপরামর্শ: {hint}"
+    return text
+
+
+def error_location(exc, tb=None):
+    """ত্রুটিটি কোন .jn ফাইলের কোন লাইন ও কলামে, তা একটি dict এ।
+
+    ফেরত: {"path", "line", "col", "end_col", "message"} (কলাম ০ থেকে),
+    অথবা None যদি ত্রুটিটি কোনো জোছনা ফাইলে না ঘটে থাকে।
+    """
+    from .translator import translate_with_map
+
+    if tb is None:
+        tb = exc.__traceback__
+    if isinstance(exc, SyntaxError):
+        path, line = exc.filename, exc.lineno
+        if not path or not line or not _is_user_file(path):
+            return None
+        source = "".join(linecache.getlines(path))
+        if source:
+            from .checker import check_source
+            for p in check_source(source, path):
+                if p.severity == "error":
+                    return {"path": os.path.abspath(path), "line": p.line, "col": p.col,
+                            "end_col": p.end_col, "message": _summary(exc, tb)}
+        return {"path": os.path.abspath(path), "line": line, "col": 0, "end_col": 0,
+                "message": _summary(exc, tb)}
+
+    frames = [f for f in traceback.extract_tb(tb) if _is_user_file(f.filename)]
+    if not frames:
+        return None
+    f = frames[-1]
+    col = end_col = 0
+    colno = getattr(f, "colno", None)  # পাইথন ৩.১১+, UTF-8 বাইট হিসেবে
+    end_colno = getattr(f, "end_colno", None)
+    source = "".join(linecache.getlines(f.filename))
+    if source and colno is not None and getattr(f, "end_lineno", f.lineno) == f.lineno:
+        _, smap = translate_with_map(source)
+        py_col = smap.byte_col_to_char(f.lineno, colno)
+        _, col = smap.to_source(f.lineno, py_col)
+        if end_colno is not None:
+            py_end = smap.byte_col_to_char(f.lineno, end_colno)
+            _, end_col = smap.to_source(f.lineno, max(py_end - 1, py_col))
+            end_col += 1
+    if end_col <= col:  # পুরো লাইন
+        text = linecache.getline(f.filename, f.lineno)
+        col = len(text) - len(text.lstrip())
+        end_col = len(text.rstrip())
+    path = f.filename if f.filename.startswith("<") else os.path.abspath(f.filename)
+    return {"path": path, "line": f.lineno, "col": col, "end_col": end_col,
+            "message": _summary(exc, tb)}
+
+
+def write_error_file(exc, tb=None) -> None:
+    """JOSNA_ERROR_FILE এ ত্রুটির অবস্থান JSON হিসেবে লেখে (VS Code এক্সটেনশনের জন্য)।"""
+    target = os.environ.get("JOSNA_ERROR_FILE")
+    if not target:
+        return
+    try:
+        import json
+        loc = error_location(exc, tb)
+        if loc is None:
+            return
+        with open(target, "w", encoding="utf-8") as fh:
+            json.dump(loc, fh, ensure_ascii=False)
+    except Exception:  # noqa: BLE001 — এটা না পারলেও প্রোগ্রামের ত্রুটি-বার্তা দেখানো চলবে
+        pass

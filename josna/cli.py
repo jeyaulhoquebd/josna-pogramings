@@ -17,6 +17,7 @@ USAGE = """জোছনা প্রোগ্রামিং ভাষা {versi
   josna check [পথ...]            না চালিয়েই ভুল ও সন্দেহজনক নাম খোঁজো
         --machine                  এডিটরের জন্য path:line:col বিন্যাসে
         --strict                   সতর্কতাকেও ভুল ধরো
+        --json                     ফল JSON আকারে (লাইন ও কলামসহ)
   josna test [পথ...]             test_*.jn / পরীক্ষা_*.jn ফাইলের পরীক্ষা চালাও
         -q                         শুধু ব্যর্থগুলো দেখাও
   josna build [উৎস] -o গন্তব্য     পুরো প্রোজেক্ট সাধারণ পাইথনে রূপান্তর করো
@@ -49,7 +50,8 @@ def _eprint(msg: str):
 
 
 def _guard(fn, debug: bool) -> int:
-    from .errors import format_error
+    from .colors import color_error
+    from .errors import format_error, write_error_file
     try:
         result = fn()
         return result if isinstance(result, int) else 0
@@ -59,7 +61,8 @@ def _guard(fn, debug: bool) -> int:
         _eprint("\nথামানো হয়েছে।")
         return 130
     except BaseException as e:  # noqa: BLE001
-        sys.stderr.write(format_error(e, e.__traceback__, debug=debug))
+        sys.stderr.write(color_error(format_error(e, e.__traceback__, debug=debug), sys.stderr))
+        write_error_file(e, e.__traceback__)
         return 1
 
 
@@ -70,9 +73,14 @@ def _split_flags(args, known):
 
 
 def _cmd_check(args):
-    from .checker import run_check
-    flags, paths = _split_flags(args, {"--machine", "--strict"})
-    return run_check(paths, machine="--machine" in flags, strict="--strict" in flags)
+    from .checker import run_check, serve
+    flags, paths = _split_flags(args, {"--machine", "--strict", "--json", "--serve"})
+    if "--serve" in flags:
+        from .runtime import setup
+        setup()
+        return serve()
+    return run_check(paths, machine="--machine" in flags, strict="--strict" in flags,
+                     as_json="--json" in flags)
 
 
 def _cmd_test(args):

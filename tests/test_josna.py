@@ -296,7 +296,89 @@ class CheckerTests(unittest.TestCase):
             _write(folder, "খারাপ.jn", "যদি\n")
             code, out = _quiet(run_check, [folder], machine=True)
             self.assertEqual(code, 1)
-            self.assertRegex(out, r"খারাপ\.jn:1:1: error: ")
+            self.assertRegex(out, r"খারাপ\.jn:1:\d+: error: ")
+
+    def _span(self, src):
+        from josna.checker import check_source
+        p = check_source(src, "x.jn")[0]
+        return p.severity, p.line, src.splitlines()[p.line - 1][p.col:p.end_col]
+
+    def test_exact_columns_for_red_underline(self):
+        # কিওয়ার্ড রূপান্তরে (যদি → if) কলাম বদলায়, তবু দাগ পড়বে ঠিক শব্দটির নিচে
+        self.assertEqual(self._span("নাম = ১\nযদি সত্য এবং নাম:\n    দেখাও(নমা)\n"),
+                         ("warning", 3, "নমা"))
+        self.assertEqual(self._span("দেখাও('ক')\nফেরত ৫\n"), ("error", 2, "ফেরত ৫"))
+        self.assertEqual(self._span("ফল = যোগফল(১, ২\n"), ("error", 1, "("))
+        self.assertEqual(self._span("যদি সত্য:\nদেখাও(১)\n")[:2], ("error", 2))
+
+    def test_suggests_own_names_first(self):
+        from josna.checker import check_source
+        p = check_source("নাম = 'ক'\nদেখাও(নমা)\n", "x.jn")[0]
+        self.assertIn("'নাম'", p.message)
+
+    def test_source_map(self):
+        from josna.translator import translate_with_map
+        src = "যদি ক এবং না খ:\n    দেখাও(মোট)\n"
+        py, smap = translate_with_map(src)
+        self.assertEqual(py.splitlines()[0], "if ক and not খ:")
+        self.assertEqual(smap.to_source(1, py.index("খ")), (1, src.index("খ")))
+        line2 = py.splitlines()[1]
+        self.assertEqual(smap.to_source(2, line2.index("মোট")), (2, src.splitlines()[1].index("মোট")))
+
+    def test_json_and_serve(self):
+        import json
+        from josna.checker import run_check, serve
+        with tempfile.TemporaryDirectory() as folder:
+            _write(folder, "খারাপ.jn", "দেখাও(অজানা)\n")
+            code, out = _quiet(run_check, [folder], as_json=True)
+            self.assertEqual(code, 0)
+            found = json.loads(out)
+            self.assertEqual(found[0]["code"], "undefined-name")
+            self.assertEqual((found[0]["col"], found[0]["end_col"]), (6, 11))
+        stdin = io.StringIO(json.dumps({"id": 3, "path": "a.jn", "source": "যদি\n"}) + "\nভাঙা\n")
+        stdout = io.StringIO()
+        serve(stdin, stdout)
+        replies = [json.loads(line) for line in stdout.getvalue().splitlines()]
+        self.assertEqual(replies[0]["id"], 3)
+        self.assertEqual(replies[0]["problems"][0]["severity"], "error")
+        self.assertIn("error", replies[1])  # ভাঙা অনুরোধেও পরীক্ষক বন্ধ হয় না
+
+
+class ColorAndErrorFileTests(unittest.TestCase):
+    def test_no_color_when_not_a_terminal(self):
+        from josna import colors
+        self.assertEqual(colors.paint("ভুল", "error", io.StringIO()), "ভুল")
+
+    def test_forced_color_and_no_color(self):
+        from josna import colors
+        old = dict(os.environ)
+        try:
+            os.environ.pop("NO_COLOR", None)
+            os.environ["JOSNA_COLOR"] = "1"
+            report = format_error(ZeroDivisionError("division by zero"))
+            painted = colors.color_error(report, io.StringIO())
+            self.assertIn("\033[1;31m", painted)
+            os.environ["NO_COLOR"] = "1"
+            self.assertEqual(colors.color_error(report, io.StringIO()), report)
+        finally:
+            os.environ.clear()
+            os.environ.update(old)
+
+    def test_error_file_points_at_runtime_error(self):
+        import json
+        import subprocess
+        with tempfile.TemporaryDirectory() as folder:
+            path = _write(folder, "ভাগ.jn", "কাজ ভাগ(ক, খ):\n    ফেরত ক / খ\nভাগ(১, ০)\n")
+            target = os.path.join(folder, "err.json")
+            env = dict(os.environ, JOSNA_ERROR_FILE=target, PYTHONIOENCODING="utf-8",
+                       PYTHONPATH=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+            subprocess.run([sys.executable, "-m", "josna", path], env=env, capture_output=True)
+            with open(target, encoding="utf-8") as fh:
+                loc = json.load(fh)
+            self.assertEqual(loc["line"], 2)
+            if sys.version_info >= (3, 11):  # পুরনো পাইথনে কলাম জানা যায় না
+                self.assertEqual("    ফেরত ক / খ"[loc["col"]:loc["end_col"]], "ক / খ")
+            self.assertIn("শূন্য দিয়ে ভাগ", loc["message"])
 
 
 class BuildTests(unittest.TestCase):

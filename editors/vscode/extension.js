@@ -9,12 +9,17 @@
 
 const vscode = require("vscode");
 const cp = require("child_process");
+const fs = require("fs");
+const os = require("os");
 const path = require("path");
+const { activateDiagnostics, registerTerminalLinks, openLocation } = require("./diagnostics");
 
 const BANGLA_FONTS = "'Nirmala UI', 'Noto Sans Bengali', 'Kalpurush', 'SolaimanLipi', 'Vrinda', sans-serif";
 
 /** @type {JosnaRunPanel | undefined} */
 let panel;
+/** @type {ReturnType<typeof activateDiagnostics> | undefined} */
+let diagnostics;
 
 function config() {
   return vscode.workspace.getConfiguration("josna");
@@ -24,6 +29,40 @@ function pythonCommand() {
   const configured = config().get("pythonPath");
   if (configured) return configured;
   return process.platform === "win32" ? "python" : "python3";
+}
+
+/** জোছনা চালানোর পরিবেশ: UTF-8, সাথে সাথে আউটপুট, আর দরকার হলে PYTHONPATH */
+function josnaEnv(extra) {
+  const env = Object.assign({}, process.env, {
+    PYTHONIOENCODING: "utf-8",
+    PYTHONUNBUFFERED: "1", // আউটপুট সাথে সাথে আসুক
+  }, extra || {});
+  const extraPath = config().get("extraPythonPath");
+  if (extraPath) {
+    env.PYTHONPATH = extraPath + path.delimiter + (env.PYTHONPATH || "");
+  }
+  return env;
+}
+
+function checkServerInfo() {
+  const folders = vscode.workspace.workspaceFolders || [];
+  return {
+    command: pythonCommand(),
+    args: ["-m", "josna", "check", "--serve"],
+    env: josnaEnv(),
+    cwd: folders.length ? folders[0].uri.fsPath : undefined,
+  };
+}
+
+function readErrorFile(file) {
+  try {
+    if (!fs.existsSync(file)) return undefined;
+    const data = JSON.parse(fs.readFileSync(file, "utf8"));
+    fs.unlinkSync(file);
+    return data;
+  } catch (e) {
+    return undefined;
+  }
 }
 
 function nonce() {
@@ -65,6 +104,8 @@ class JosnaRunPanel {
       this.stop();
     } else if (msg.type === "rerun" && this.file) {
       this.run(this.file);
+    } else if (msg.type === "goto" && msg.path) {
+      openLocation(msg.path, msg.line || 1, msg.col || 0);
     }
   }
 
@@ -93,14 +134,10 @@ class JosnaRunPanel {
     if (!config().get("banglaOutput", true)) args.push("--en");
     args.push(file);
 
-    const env = Object.assign({}, process.env, {
-      PYTHONIOENCODING: "utf-8",
-      PYTHONUNBUFFERED: "1", // আউটপুট সাথে সাথে আসুক
-    });
-    const extraPath = config().get("extraPythonPath");
-    if (extraPath) {
-      env.PYTHONPATH = extraPath + path.delimiter + (env.PYTHONPATH || "");
-    }
+    // প্রোগ্রাম ত্রুটিতে থামলে জোছনা এই ফাইলে ত্রুটির লাইন-কলাম লিখে রাখে
+    const errorFile = path.join(os.tmpdir(), `josna-error-${process.pid}-${Date.now()}.json`);
+    const env = josnaEnv({ JOSNA_ERROR_FILE: errorFile });
+    if (diagnostics) diagnostics.clearRuntime();
 
     this.post({ type: "start", file: path.basename(file) });
     this.webview.reveal(undefined, true);
@@ -136,6 +173,11 @@ class JosnaRunPanel {
     });
     proc.on("close", (code) => {
       if (this.process === proc) this.process = undefined;
+      const loc = readErrorFile(errorFile);
+      if (loc && code !== 0) {
+        if (diagnostics) diagnostics.showRuntimeError(loc);
+        this.post({ type: "errorAt", path: loc.path, line: loc.line, col: loc.col });
+      }
       this.post({ type: "exit", code });
     });
   }
@@ -179,6 +221,12 @@ class JosnaRunPanel {
   .echo { color: var(--vscode-textLink-foreground, #3794ff); }
   .hint { color: var(--vscode-editorWarning-foreground, #cca700); }
   .meta { opacity: .6; font-size: .85em; }
+  .goto {
+    display: inline-block; margin: 6px 0 2px; font-size: 13px;
+    background: var(--vscode-inputValidation-errorBackground, #5a1d1d);
+    color: var(--vscode-errorForeground, #f48771);
+    border: 1px solid var(--vscode-inputValidation-errorBorder, #be1100);
+  }
   form { display: flex; gap: 6px; padding: 8px 10px; border-top: 1px solid var(--vscode-panel-border, #444); }
   input {
     flex: 1; font-family: var(--bangla); font-size: ${fontSize}px; padding: 4px 8px;
@@ -233,6 +281,14 @@ class JosnaRunPanel {
     else if (m.type === "stderr") append(m.text, "stderr");
     else if (m.type === "echo") append(m.text, "echo");
     else if (m.type === "hint") append(m.text, "hint");
+    else if (m.type === "errorAt") {
+      const btn = document.createElement("button");
+      btn.className = "goto";
+      btn.textContent = "↪ ভুলের জায়গায় যাও (লাইন " + toBn(m.line) + ")";
+      btn.addEventListener("click", () => vscode.postMessage({ type: "goto", path: m.path, line: m.line, col: m.col }));
+      out.appendChild(btn);
+      out.scrollTop = out.scrollHeight;
+    }
     else if (m.type === "exit") {
       running(false);
       const secs = ((Date.now() - started) / 1000).toFixed(2);
@@ -330,12 +386,20 @@ function activate(context) {
     vscode.commands.registerCommand("josna.run", runCurrentFile),
     vscode.commands.registerCommand("josna.runInTerminal", runInTerminal),
     vscode.commands.registerCommand("josna.stop", () => panel && panel.stop()),
-    vscode.commands.registerCommand("josna.fixTerminal", fixTerminal)
+    vscode.commands.registerCommand("josna.fixTerminal", fixTerminal),
+    vscode.commands.registerCommand("josna.showProblems", () =>
+      vscode.commands.executeCommand("workbench.actions.view.problems")
+    )
   );
+  // টাইপ করার সাথে সাথে ভুলের নিচে লাল দাগ
+  diagnostics = activateDiagnostics(context, checkServerInfo);
+  // টার্মিনালের ত্রুটি-বার্তায় ক্লিক করে ফাইলের লাইনে যাওয়া
+  registerTerminalLinks(context);
 }
 
 function deactivate() {
   if (panel) panel.stop();
+  if (diagnostics) diagnostics.server.dispose();
 }
 
 module.exports = { activate, deactivate, TERMINAL_SETTINGS };

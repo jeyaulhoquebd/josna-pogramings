@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+<defs><mask id="c"><rect width="32" height="32" fill="#fff"/><circle cx="21.50" cy="11.00" r="10.00" fill="#000"/></mask></defs>
+<circle cx="14.50" cy="17.00" r="12.50" fill="#FFC93C" mask="url(#c)"/>
+<path d="M24.00 3.00 Q24.00 8.50 29.50 8.50 Q24.00 8.50 24.00 14.00 Q24.00 8.50 18.50 8.50 Q24.00 8.50 24.00 3.00Z" fill="#FFF1C2"/>
+</svg>

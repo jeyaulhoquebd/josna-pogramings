@@ -8,6 +8,7 @@ import os
 import sys
 
 from . import __version__, output
+from .colors import color_error
 from .errors import format_error
 from .runtime import setup
 from .translator import translate
@@ -35,11 +36,11 @@ class JosnaConsole(code.InteractiveConsole):
 
     def showsyntaxerror(self, filename=None, *args, **kwargs):
         _, value, _ = sys.exc_info()
-        self.write(format_error(value, None, self.debug))
+        self.write(color_error(format_error(value, None, self.debug), sys.stderr))
 
     def showtraceback(self):
         _, value, tb = sys.exc_info()
-        self.write(format_error(value, tb, self.debug))
+        self.write(color_error(format_error(value, tb, self.debug), sys.stderr))
 
 
 def start(debug: bool = False) -> int:

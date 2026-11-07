@@ -15,6 +15,7 @@ import time
 import types
 import unicodedata
 
+from . import colors
 from .errors import bn_num, format_error
 from .files import display_path, iter_jn_files, read_source
 from .runtime import setup
@@ -63,7 +64,7 @@ def run_tests(paths, verbose: bool = True) -> int:
             exec(compile_source(read_source(path), path), namespace)
         except BaseException as e:  # noqa: BLE001
             errored += 1
-            print("  ✗ ফাইলটি লোড করা যায়নি")
+            print(colors.paint("  ✗ ফাইলটি লোড করা যায়নি", "error"))
             reports.append((display_path(path), format_error(e, e.__traceback__)))
             continue
 
@@ -86,18 +87,20 @@ def run_tests(paths, verbose: bool = True) -> int:
                 status = "✓"
             if verbose or not status.startswith("✓"):
                 ms = (time.perf_counter() - t0) * 1000
-                print(f"  {status} {name} ({bn_num(f'{ms:.1f}')} ms)")
+                mark = colors.paint(status, "ok" if status.startswith("✓") else "error")
+                print(f"  {mark} {name} ({bn_num(f'{ms:.1f}')} ms)")
 
     for title, text in reports:
         print("\n" + "─" * 60)
-        print(title)
-        print(text.rstrip())
+        print(colors.paint(title, "error"))
+        print(colors.color_error(text.rstrip(), sys.stdout))
 
     total = passed + failed + errored
     elapsed = time.perf_counter() - start
     print("\n" + "═" * 60)
-    print(
+    summary = (
         f"মোট {bn_num(total)}টি পরীক্ষা: {bn_num(passed)}টি সফল, {bn_num(failed)}টি ব্যর্থ, "
         f"{bn_num(errored)}টি ত্রুটি ({bn_num(f'{elapsed:.2f}')} সেকেন্ড)"
     )
+    print(colors.paint(summary, "ok" if failed == 0 and errored == 0 else "error"))
     return 0 if failed == 0 and errored == 0 else 1

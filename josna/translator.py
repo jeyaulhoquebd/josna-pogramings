@@ -114,35 +114,44 @@ def _scan_string(src: str, i: int, prefix: str):
 
 
 class _Translator:
-    def __init__(self, src: str):
+    def __init__(self, src: str, track: bool = False):
         self.src = src
         self.n = len(src)
         self.i = 0
         self.out: list[str] = []
+        # track=True হলে প্রতিটি আউটপুট অংশ মূল কোডের কোথা থেকে এসেছে তা মনে রাখে
+        # (এডিটরে ভুলের নিচে ঠিক জায়গায় লাল দাগ দেওয়ার জন্য)
+        self.spans: list[tuple[int, int]] | None = [] if track else None
+
+    def emit(self, text: str, start: int, end: int):
+        self.out.append(text)
+        if self.spans is not None:
+            self.spans.append((start, end))
 
     def run(self) -> str:
         src, n = self.src, self.n
         while self.i < n:
             ch = src[self.i]
+            start = self.i
             if ch == "#":
                 end = src.find("\n", self.i)
                 end = n if end == -1 else end
-                self.out.append(src[self.i:end])
+                self.emit(src[self.i:end], start, end)
                 self.i = end
             elif ch in _QUOTES:
                 text, self.i = _scan_string(src, self.i, "")
-                self.out.append(text)
+                self.emit(text, start, self.i)
             elif ch in _DIGITS:
                 self._number()
             elif _is_ident_start(ch):
                 self._word()
             elif ch == "।":
-                self.out.append(";")
+                self.emit(";", start, start + 1)
                 self.i += 1
             elif ch in _ZERO_WIDTH or ch == "﻿":  # BOM: পাইপ করা ইনপুটে আসতে পারে
                 self.i += 1
             else:
-                self.out.append(ch)
+                self.emit(ch, start, start + 1)
                 self.i += 1
         return "".join(self.out)
 
@@ -152,7 +161,7 @@ class _Translator:
             src[j] in _DIGITS or src[j] in "._" or (src[j].isascii() and src[j].isalnum())
         ):
             j += 1
-        self.out.append(src[self.i:j].translate(_BN_TO_ASCII))
+        self.emit(src[self.i:j].translate(_BN_TO_ASCII), self.i, j)
         self.i = j
 
     def _read_word(self, start: int) -> int:
@@ -170,29 +179,29 @@ class _Translator:
         # লেখার উপসর্গ, যেমন f"..." বা r'...'
         if end < self.n and src[end] in _QUOTES and raw.lower() in _STRING_PREFIXES:
             text, self.i = _scan_string(src, end, raw)
-            self.out.append(text)
+            self.emit(text, start, self.i)
             return
 
         word = _clean(raw)
         self.i = end
 
         if word in ALIASES:
-            self.out.append(ALIASES[word])
+            self.emit(ALIASES[word], start, end)
             return
 
         # ডটের ঠিক পরে থাকলে এটি কোনো বৈশিষ্ট্যের নাম, কিওয়ার্ড নয়
         if start > 0 and src[start - 1] == ".":
-            self.out.append(word)
+            self.emit(word, start, end)
             return
 
         if word in PHRASE_HEADS:
-            matched = self._phrase(word, end)
+            matched = self._phrase(word, start, end)
             if matched:
                 return
 
-        self.out.append(KEYWORDS.get(word, word))
+        self.emit(KEYWORDS.get(word, word), start, end)
 
-    def _phrase(self, first: str, end: int) -> bool:
+    def _phrase(self, first: str, start: int, end: int) -> bool:
         src = self.src
         words = [(first, end)]
         pos = end
@@ -208,8 +217,8 @@ class _Translator:
         for length in range(len(words), 1, -1):
             key = tuple(w for w, _ in words[:length])
             if key in PHRASES:
-                self.out.append(PHRASES[key])
                 self.i = words[length - 1][1]
+                self.emit(PHRASES[key], start, self.i)
                 return True
         return False
 
@@ -217,6 +226,78 @@ class _Translator:
 def translate(source: str) -> str:
     """জোছনা সোর্স কোডকে পাইথন সোর্স কোডে রূপান্তর করে।"""
     return _Translator(source).run()
+
+
+def _line_starts(text: str) -> list:
+    starts = [0]
+    for i, ch in enumerate(text):
+        if ch == "\n":
+            starts.append(i + 1)
+    return starts
+
+
+class SourceMap:
+    """রূপান্তরিত পাইথন কোডের অবস্থান থেকে মূল জোছনা কোডের অবস্থান বের করে।
+
+    লাইন নম্বর সবসময় একই থাকে, কিন্তু কলাম বদলায় (যেমন `যদি` → `if`)।
+    লাইন ১ থেকে, কলাম ০ থেকে গোনা হয় (অক্ষর হিসেবে, বাইট নয়)।
+    """
+
+    def __init__(self, source: str, python: str, spans, pieces):
+        self.source = source
+        self.python = python
+        self._src_starts = _line_starts(source)
+        self._py_starts = _line_starts(python)
+        # প্রতিটি পাইথন অক্ষরের জন্য মূল কোডের অবস্থান
+        pos = []
+        for text, (start, end) in zip(pieces, spans):
+            if len(text) == end - start:
+                pos.extend(range(start, end))
+            else:
+                last = max(start, end - 1)
+                pos.extend(min(start + k, last) for k in range(len(text)))
+        pos.append(len(source))
+        self._pos = pos
+
+    def source_line(self, line: int) -> str:
+        lines = self.source.splitlines()
+        return lines[line - 1] if 0 < line <= len(lines) else ""
+
+    def python_line(self, line: int) -> str:
+        lines = self.python.splitlines()
+        return lines[line - 1] if 0 < line <= len(lines) else ""
+
+    def to_source(self, line: int, col: int):
+        """(পাইথন লাইন, কলাম) → (জোছনা লাইন, কলাম)।"""
+        if not self._py_starts:
+            return line, col
+        line = max(1, min(line, len(self._py_starts)))
+        offset = self._py_starts[line - 1] + max(0, col)
+        offset = min(offset, len(self._pos) - 1)
+        src = self._pos[offset]
+        # src কোন লাইনে পড়ে
+        lo, hi = 0, len(self._src_starts) - 1
+        while lo < hi:
+            mid = (lo + hi + 1) // 2
+            if self._src_starts[mid] <= src:
+                lo = mid
+            else:
+                hi = mid - 1
+        return lo + 1, src - self._src_starts[lo]
+
+    def byte_col_to_char(self, line: int, byte_col: int) -> int:
+        """পাইথনের ast কলাম (UTF-8 বাইট) কে অক্ষরের কলামে রূপান্তর।"""
+        text = self.python_line(line)
+        return len(text.encode("utf-8")[:byte_col].decode("utf-8", errors="ignore"))
+
+
+def translate_with_map(source: str):
+    """রূপান্তর করে (পাইথন কোড, SourceMap) ফেরত দেয়।"""
+    if source.startswith("﻿"):
+        source = source[1:]
+    t = _Translator(source, track=True)
+    python = t.run()
+    return python, SourceMap(source, python, t.spans, t.out)
 
 
 def compile_source(source: str, filename: str = "<জোছনা>", mode: str = "exec"):

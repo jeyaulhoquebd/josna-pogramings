@@ -1,16 +1,22 @@
 {
   "name": "josna-language",
   "displayName": "জোছনা (Josna) Language",
-  "description": "জোছনা প্রোগ্রামিং ভাষা: হাইলাইটিং, স্নিপেট, আর নিখুঁত বাংলা আউটপুট প্যানেল",
-  "version": "0.3.0",
+  "description": "জোছনা প্রোগ্রামিং ভাষা: ফাইল আইকন, টাইপ করার সাথে সাথে লাল দাগে ভুল দেখানো, হাইলাইটিং, স্নিপেট, আর নিখুঁত বাংলা আউটপুট প্যানেল",
+  "version": "0.4.0",
   "publisher": "josna",
   "license": "MIT",
+  "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#0C1636",
+    "theme": "dark"
+  },
   "engines": {
     "vscode": "^1.74.0"
   },
   "categories": [
     "Programming Languages",
-    "Snippets"
+    "Snippets",
+    "Linters"
   ],
   "keywords": ["bangla", "bengali", "josna", "জোছনা"],
   "main": "./extension.js",
@@ -23,7 +29,11 @@
         "id": "josna",
         "aliases": ["জোছনা", "Josna"],
         "extensions": [".jn"],
-        "configuration": "./language-configuration.json"
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./images/josna-light.svg",
+          "dark": "./images/josna-dark.svg"
+        }
       }
     ],
     "grammars": [
@@ -56,6 +66,10 @@
       {
         "command": "josna.fixTerminal",
         "title": "জোছনা: টার্মিনালে বাংলা ঠিক করো"
+      },
+      {
+        "command": "josna.showProblems",
+        "title": "জোছনা: সব ভুল দেখাও"
       }
     ],
     "menus": {
@@ -121,6 +135,23 @@
           "type": "number",
           "default": 16,
           "description": "আউটপুট প্যানেলের লেখার আকার।"
+        },
+        "josna.diagnostics.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "টাইপ করার সাথে সাথে ভুল খুঁজে লাল ঢেউ-দাগে দেখাও।"
+        },
+        "josna.diagnostics.undefinedNames": {
+          "type": "string",
+          "enum": ["error", "warning", "information", "off"],
+          "enumDescriptions": [
+            "লাল দাগ (ভুল)",
+            "হলুদ দাগ (সতর্কতা)",
+            "নীল দাগ (তথ্য)",
+            "দেখাবে না"
+          ],
+          "default": "error",
+          "description": "সংজ্ঞায়িত হয়নি এমন নাম (সম্ভবত বানান ভুল) কীভাবে দেখাবে।"
         }
       }
     }
