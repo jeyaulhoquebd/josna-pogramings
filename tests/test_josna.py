@@ -623,6 +623,101 @@ class ChatModuleTests(unittest.TestCase):
         self.assertIn("তুমি শিক্ষক", second["system"])
 
 
+def _tk_available():
+    try:
+        import tkinter
+        root = tkinter.Tk()
+        root.destroy()
+        return True
+    except Exception:  # noqa: BLE001 — ডিসপ্লে নেই (যেমন CI সার্ভার)
+        return False
+
+
+@unittest.skipUnless(_tk_available(), "ডিসপ্লে নেই")
+class GuiModuleTests(unittest.TestCase):
+    def test_window_widgets(self):
+        ns, _ = run(
+            "আমদানি জানালা\n"
+            "জ = জানালা.জানালা('পরীক্ষা')\n"
+            "লে = জ.লেবেল('শুরু')\n"
+            "বা = জ.ইনপুট_বাক্স('১২')\n"
+            "টি = জ.টিক_বক্স('রাজি', শুরুতে=সত্য)\n"
+            "তা = জ.বাছাই_তালিকা(['ক', 'খ'])\n"
+            "ড্র = জ.ড্রপডাউন(['এক', 'দুই'])\n"
+            "চাপ = []\n"
+            "বো = জ.বোতাম('চাপো', লাম্বডা: চাপ.append(বা.সংখ্যা))\n"
+            "লে.মান = ৪২\n"
+            "বো.tk.invoke()\n"
+            "তা.রাখো('গ')\n"
+            "ফল = (লে.মান, চাপ, টি.মান, তা.সব, ড্র.মান)\n"
+            "জ.বন্ধ_করো()\n"
+        )
+        self.assertEqual(ns["ফল"], ("৪২", [12], True, ["ক", "খ", "গ"], "এক"))
+
+    def test_game_engine_steps(self):
+        ns, _ = run(
+            "আমদানি খেলা\n"
+            "খ = খেলা.খেলা('পরীক্ষা', প্রস্থ=২০০, উচ্চতা=১০০)\n"
+            "বল = খ.বৃত্ত(৫০, ৫০, ব্যাসার্ধ=১০).গতি(৫, ০)\n"
+            "দেয়াল = খ.আয়তক্ষেত্র(৮০, ৩০, প্রস্থ=১০, উচ্চতা=৪০)\n"
+            "লেগেছে = []\n"
+            "খ.প্রতি_ধাপে(লাম্বডা: লেগেছে.append(খ.ধাপ) যদি বল.ছুঁয়েছে(দেয়াল) নাহলে কিছুনা)\n"
+            "প্রতিটি _ মধ্যে পরিসর(১০):\n    খ._ধাপ()\n"
+            "বলের_x = বল.x\n"
+            "খ._চাপা_কী.add('Left')\n"
+            "বাম = খ.চাপা('বাম')\n"
+            "খ.শেষ('শেষ')\n"
+            "খ._ধাপ()\n"
+            "শেষের_ধাপ = খ.ধাপ\n"
+            "খ.বন্ধ_করো()\n"
+        )
+        self.assertEqual(ns["বলের_x"], 100)
+        self.assertIn(ns["লেগেছে"][0], (4, 5))  # tk এর সীমায় ১ পিক্সেল বাড়তি থাকে
+        self.assertTrue(ns["বাম"])
+        self.assertEqual(ns["শেষের_ধাপ"], 10)  # শেষ() এর পরে খেলা থামে
+
+
+class WebsiteModuleTests(unittest.TestCase):
+    def test_routes_and_server(self):
+        ns, _ = run(
+            "আমদানি ওয়েবসাইট\n"
+            "সা = ওয়েবসাইট.সাইট()\n"
+            "@সা.পাতা('/হ্যালো/<নাম>')\n"
+            "কাজ হ্যালো(অ, নাম):\n    ফেরত ওয়েবসাইট.নকশা('<p>{{ নাম }}</p>', নাম=নাম)\n"
+            "@সা.পাতা('/বর্গ/<সংখ্যা:ন>')\n"
+            "কাজ বর্গ(অ, ন):\n    ফেরত {'ফল': ন * ন}\n"
+            "@সা.পাতা('/যোগ', পদ্ধতি=['POST'])\n"
+            "কাজ যোগ(অ):\n    ফেরত {'ফল': অ.জেসন['ক'] + অ.জেসন['খ']}\n"
+            "@সা.পাতা('/ফর্ম', পদ্ধতি=['POST'])\n"
+            "কাজ ফর্ম(অ):\n    ফেরত অ.ফর্ম['নাম']\n"
+            "ক = সা.পরীক্ষা('/হ্যালো/<রহিম>')\n"
+            "খ = সা.পরীক্ষা('/বর্গ/১২')\n"
+            "গ = সা.পরীক্ষা('/যোগ', 'POST', তথ্য={'ক': ২, 'খ': ৩})\n"
+            "ঘ = সা.পরীক্ষা('/ফর্ম', 'POST', ফর্ম={'নাম': 'জোছনা'})\n"
+            "ঙ = (সা.পরীক্ষা('/যোগ')[০], সা.পরীক্ষা('/নেই')[০])\n"
+            "সার্ভার = সা.সার্ভার(পোর্ট=০)\n"
+        )
+        self.assertEqual(ns["ক"], (200, "<p>&lt;রহিম&gt;</p>"))
+        self.assertEqual(ns["খ"], (200, '{"ফল": 144}'))
+        self.assertEqual(ns["গ"], (200, '{"ফল": 5}'))
+        self.assertEqual(ns["ঘ"], (200, "জোছনা"))
+        self.assertEqual(ns["ঙ"], (405, 404))
+
+        import threading
+        import urllib.parse
+        import urllib.request
+        server = ns["সার্ভার"]
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            port = server.server_address[1]
+            url = f"http://127.0.0.1:{port}/" + urllib.parse.quote("বর্গ/৯")
+            with urllib.request.urlopen(url) as resp:
+                self.assertEqual(resp.read().decode("utf-8"), '{"ফল": 81}')
+        finally:
+            server.shutdown()
+            server.server_close()
+
+
 class ColorAndErrorFileTests(unittest.TestCase):
     def test_no_color_when_not_a_terminal(self):
         from josna import colors
@@ -929,8 +1024,13 @@ class ExampleTests(unittest.TestCase):
 
     def test_examples_run(self):
         folder = os.path.join(ROOT, "examples")
+        # এগুলো জানালা খোলে, সার্ভার চালায় বা ইনপুট চায় — আলাদা পরীক্ষায় দেখা হয়
+        interactive = {"game.jn", "app_calculator.jn", "game_catch.jn", "turtle_flower.jn", "website.jn"}
+        os.environ["JOSNA_NO_BROWSER"] = "1"
         for name in sorted(os.listdir(folder)):
-            if not name.endswith(".jn") or name == "game.jn":  # game.jn ইনপুট চায়
+            if not name.endswith(".jn") or name in interactive:
+                continue
+            if name == "data_chart.jn" and not _have_module("pandas"):
                 continue
             with self.subTest(example=name):
                 out = io.StringIO()

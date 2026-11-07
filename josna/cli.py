@@ -26,6 +26,11 @@ USAGE = """জোছনা প্রোগ্রামিং ভাষা {versi
   josna শেখো [নম্বর]             বাংলায় প্রোগ্রামিং ও এআই শেখার পাঠ (josna learn)
         --কপি                      পাঠের ফাইল এই ফোল্ডারে কপি করো
   josna doctor                   কম্পিউটারে সব ঠিক আছে কিনা পরীক্ষা করো
+  josna fmt [পথ...]              কোড সুন্দর করে সাজাও (josna সাজাও)
+        --check                    শুধু দেখাও কোনগুলো সাজানো দরকার
+  josna convert ফাইল.py          পাইথন কোড জোছনায় রূপান্তর করো (josna রূপান্তর)
+        -o নতুন.jn                 কোথায় রাখবে
+        --বাংলা-অঙ্ক                সংখ্যাও বাংলা অঙ্কে
 
   josna --python ফাইল.jn         রূপান্তরিত পাইথন কোড দেখাও
   josna --debug ...              পূর্ণ পাইথন traceback সহ চালাও
@@ -125,6 +130,90 @@ def _cmd_learn(args):
     return run_learn(args)
 
 
+def _cmd_fmt(args):
+    from .errors import bn_num
+    from .files import display_path, iter_jn_files, read_source
+    from .formatter import format_source
+    flags, paths = _split_flags(args, {"--check", "--stdout"})
+    files = iter_jn_files(paths or ["."])
+    changed = []
+    for path in files:
+        source = read_source(path)
+        formatted = format_source(source)
+        if "--stdout" in flags:
+            sys.stdout.write(formatted)
+            continue
+        if formatted != source.replace("\r\n", "\n"):
+            changed.append(path)
+            if "--check" not in flags:
+                with open(path, "w", encoding="utf-8", newline="\n") as fh:
+                    fh.write(formatted)
+    if "--stdout" in flags:
+        return 0
+    for path in changed:
+        print(("সাজানো দরকার: " if "--check" in flags else "সাজানো হলো: ") + display_path(path))
+    if "--check" in flags:
+        print(f"{bn_num(len(files))}টি ফাইলের {bn_num(len(changed))}টি সাজানো দরকার।" if changed
+              else f"{bn_num(len(files))}টি ফাইলই সাজানো আছে।")
+        return 1 if changed else 0
+    print(f"{bn_num(len(files))}টি ফাইল দেখা হলো, {bn_num(len(changed))}টি সাজানো হলো।")
+    return 0
+
+
+def _cmd_convert(args):
+    from .convert import ConvertError, python_to_josna
+    flags, rest = _split_flags(args, {"--bangla-digits", "--বাংলা-অঙ্ক", "--no-methods", "--stdout"})
+    out = None
+    if "-o" in rest:
+        i = rest.index("-o")
+        if i + 1 >= len(rest):
+            _eprint("ত্রুটি: -o এর পরে ফাইল বা ফোল্ডারের নাম দিন।")
+            return 2
+        out = rest[i + 1]
+        rest = rest[:i] + rest[i + 2:]
+    if not rest:
+        _eprint("ব্যবহার:  josna convert ফাইল.py [-o নতুন.jn] [--বাংলা-অঙ্ক] [--no-methods] [--stdout]")
+        return 2
+    sources = []
+    for item in rest:
+        if os.path.isdir(item):
+            for folder, dirs, names in os.walk(item):
+                dirs[:] = [d for d in dirs if not d.startswith((".", "__")) and d not in ("venv", ".venv", "node_modules")]
+                sources += [os.path.join(folder, n) for n in sorted(names) if n.endswith(".py")]
+        elif os.path.isfile(item):
+            sources.append(item)
+        else:
+            _eprint(f"ত্রুটি: '{item}' পাওয়া যায়নি।")
+            return 2
+    options = dict(bangla_digits=bool(flags & {"--bangla-digits", "--বাংলা-অঙ্ক"}),
+                   methods="--no-methods" not in flags)
+    failed = 0
+    for src in sources:
+        with open(src, encoding="utf-8-sig") as fh:
+            code = fh.read()
+        try:
+            converted = python_to_josna(code, **options)
+        except ConvertError as e:
+            _eprint(f"রূপান্তর হয়নি: {src}: {e}")
+            failed += 1
+            continue
+        if "--stdout" in flags:
+            sys.stdout.write(converted)
+            continue
+        if out and len(sources) == 1 and not os.path.isdir(out):
+            target = out
+        elif out:
+            base = rest[0] if os.path.isdir(rest[0]) else os.path.dirname(src)
+            target = os.path.join(out, os.path.relpath(os.path.splitext(src)[0] + ".jn", base))
+        else:
+            target = os.path.splitext(src)[0] + ".jn"
+        os.makedirs(os.path.dirname(os.path.abspath(target)), exist_ok=True)
+        with open(target, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(converted)
+        print(f"রূপান্তর হলো: {src} → {target}")
+    return 1 if failed else 0
+
+
 def _cmd_doctor(args):
     from .doctor import run_doctor
     return run_doctor()
@@ -140,6 +229,11 @@ COMMANDS = {
     "শেখো": _cmd_learn,
     "doctor": _cmd_doctor,
     "ডাক্তার": _cmd_doctor,
+    "fmt": _cmd_fmt,
+    "format": _cmd_fmt,
+    "সাজাও": _cmd_fmt,
+    "convert": _cmd_convert,
+    "রূপান্তর": _cmd_convert,
 }
 
 
