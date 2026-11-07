@@ -11,11 +11,18 @@ import unicodedata
 
 from . import output
 
+
+def _input(prompt=""):
+    """ইনপুট: input এর মতো, তবে শুরুতে আসা অদৃশ্য BOM অক্ষর বাদ দেয়
+    (উইন্ডোজ PowerShell থেকে পাইপ করলে এটা আসে)।"""
+    return input(prompt).lstrip("﻿")
+
+
 _RAW = {
     # ইনপুট / আউটপুট
     "দেখাও": output.show,
     "বাংলা_আউটপুট": output.set_bangla,
-    "ইনপুট": input,
+    "ইনপুট": _input,
     "খোলো": open,
     # ধরন ও রূপান্তর
     "পূর্ণসংখ্যা": int,

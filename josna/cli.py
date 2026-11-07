@@ -5,19 +5,27 @@ from __future__ import annotations
 import os
 import sys
 
-from . import __version__
-from .errors import format_error
-from .translator import translate
+from ._version import __version__
 
-USAGE = """জোছনা প্রোগ্রামিং ভাষা
+USAGE = """জোছনা প্রোগ্রামিং ভাষা {version}
 
 ব্যবহার:
   josna                          ইন্টারঅ্যাকটিভ মোড (REPL)
-  josna ফাইল.jn [আর্গুমেন্ট...]    ফাইল চালাও
+  josna ফাইল.jn [আর্গুমেন্ট...]    ফাইল চালাও  (josna run ফাইল.jn ও চলে)
   josna -c "কোড"                 সরাসরি কোড চালাও
+
+  josna check [পথ...]            না চালিয়েই ভুল ও সন্দেহজনক নাম খোঁজো
+        --machine                  এডিটরের জন্য path:line:col বিন্যাসে
+        --strict                   সতর্কতাকেও ভুল ধরো
+  josna test [পথ...]             test_*.jn / পরীক্ষা_*.jn ফাইলের পরীক্ষা চালাও
+        -q                         শুধু ব্যর্থগুলো দেখাও
+  josna build [উৎস] -o গন্তব্য     পুরো প্রোজেক্ট সাধারণ পাইথনে রূপান্তর করো
+  josna new নাম                  নতুন প্রোজেক্ট তৈরি করো
+  josna jupyter                  Jupyter এ "জোছনা" কার্নেল ইনস্টল করো
+
   josna --python ফাইল.jn         রূপান্তরিত পাইথন কোড দেখাও
-  josna --debug ফাইল.jn          পূর্ণ পাইথন traceback সহ চালাও
-  josna --en ফাইল.jn             আউটপুটে ইংরেজি সংখ্যা ও True/False দেখাও
+  josna --debug ...              পূর্ণ পাইথন traceback সহ চালাও
+  josna --en ...                 আউটপুটে ইংরেজি সংখ্যা ও True/False দেখাও
   josna --version                সংস্করণ দেখাও
 
 josna ইনস্টল না করে থাকলে "josna" এর জায়গায় "python -m josna" লিখুন।
@@ -38,9 +46,10 @@ def _eprint(msg: str):
 
 
 def _guard(fn, debug: bool) -> int:
+    from .errors import format_error
     try:
-        fn()
-        return 0
+        result = fn()
+        return result if isinstance(result, int) else 0
     except SystemExit as e:
         return e.code
     except KeyboardInterrupt:
@@ -51,17 +60,69 @@ def _guard(fn, debug: bool) -> int:
         return 1
 
 
+def _split_flags(args, known):
+    flags = {a for a in args if a in known}
+    rest = [a for a in args if a not in known]
+    return flags, rest
+
+
+def _cmd_check(args):
+    from .checker import run_check
+    flags, paths = _split_flags(args, {"--machine", "--strict"})
+    return run_check(paths, machine="--machine" in flags, strict="--strict" in flags)
+
+
+def _cmd_test(args):
+    from .testing import run_tests
+    flags, paths = _split_flags(args, {"-q", "--quiet"})
+    return run_tests(paths, verbose=not flags)
+
+
+def _cmd_build(args):
+    from .builder import build
+    out = "build"
+    rest = []
+    i = 0
+    while i < len(args):
+        if args[i] in ("-o", "--out"):
+            if i + 1 >= len(args):
+                _eprint("ত্রুটি: -o এর পরে গন্তব্য ফোল্ডারের নাম দিন।")
+                return 2
+            out = args[i + 1]
+            i += 2
+        else:
+            rest.append(args[i])
+            i += 1
+    return build(rest[0] if rest else ".", out)
+
+
+def _cmd_new(args):
+    from .scaffold import new_project
+    if not args:
+        _eprint("ত্রুটি: প্রোজেক্টের নাম দিন, যেমন:  josna new আমার_প্রোজেক্ট")
+        return 2
+    return new_project(args[0])
+
+
+def _cmd_jupyter(args):
+    from .jupyter import install_kernel
+    return install_kernel()
+
+
+COMMANDS = {
+    "check": _cmd_check,
+    "test": _cmd_test,
+    "build": _cmd_build,
+    "new": _cmd_new,
+    "jupyter": _cmd_jupyter,
+}
+
+
 def main(argv=None):
     _fix_streams()
     args = list(sys.argv[1:] if argv is None else argv)
     debug = bool(os.environ.get("JOSNA_DEBUG"))
 
-    if args and args[0] in ("-h", "--help", "সাহায্য"):
-        print(USAGE)
-        return 0
-    if args and args[0] in ("-V", "--version"):
-        print(f"জোছনা {__version__} (পাইথন {sys.version.split()[0]})")
-        return 0
     while args and args[0] in ("--debug", "--en"):
         if args[0] == "--debug":
             debug = True
@@ -70,13 +131,25 @@ def main(argv=None):
             set_bangla(False)
         args = args[1:]
 
+    if args and args[0] in ("-h", "--help", "help", "সাহায্য"):
+        print(USAGE.format(version=__version__))
+        return 0
+    if args and args[0] in ("-V", "--version", "version"):
+        print(f"জোছনা {__version__} (পাইথন {sys.version.split()[0]})")
+        return 0
+
     if args and args[0] in ("-p", "--python"):
         if len(args) < 2:
             _eprint("ত্রুটি: --python এর পরে একটি .jn ফাইলের নাম দিন।")
             return 2
-        with open(args[1], encoding="utf-8-sig") as f:
-            sys.stdout.write(translate(f.read()))
+        from .files import read_source
+        from .translator import translate
+        sys.stdout.write(translate(read_source(args[1])))
         return 0
+
+    if args and args[0] in COMMANDS and not os.path.isfile(args[0]):
+        command = COMMANDS[args[0]]
+        return _guard(lambda: command(args[1:]), debug)
 
     from .runtime import run_file, run_source
 
@@ -94,8 +167,14 @@ def main(argv=None):
             sys.path.insert(0, os.getcwd())
         return _guard(lambda: run_source(source, "<জোছনা -c>"), debug)
 
+    if args[0] == "run":
+        args = args[1:]
+        if not args:
+            _eprint("ত্রুটি: run এর পরে একটি .jn ফাইলের নাম দিন।")
+            return 2
+
     path = args[0]
     if not os.path.isfile(path):
-        _eprint(f"ত্রুটি: '{path}' ফাইলটি পাওয়া যায়নি।")
+        _eprint(f"ত্রুটি: '{path}' ফাইলটি পাওয়া যায়নি। সাহায্যের জন্য:  josna --help")
         return 2
     return _guard(lambda: run_file(path, args[1:]), debug)

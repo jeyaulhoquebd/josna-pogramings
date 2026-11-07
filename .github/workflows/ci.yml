@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    name: পরীক্ষা (${{ matrix.os }}, পাইথন ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+    env:
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: এআই লাইব্রেরি ইনস্টল (শুধু নতুন পাইথনে)
+        if: matrix.python == '3.13'
+        run: python -m pip install numpy scikit-learn
+      - name: ইউনিট টেস্ট
+        run: python -m unittest discover -s tests -v
+      - name: উদাহরণে ভুল খোঁজা
+        run: python -m josna check --strict examples josna/stdlib
+      - name: জোছনায় লেখা পরীক্ষা
+        run: python -m josna test tests
+      - name: প্যাকেজ তৈরি ও ইনস্টল
+        run: |
+          python -m pip install build
+          python -m build
+          python -m pip install dist/*.whl
+          cd ${{ runner.temp }}
+          josna --version
+          josna -c "আমদানি গণিত; দেখাও(গণিত.ফ্যাক্টরিয়াল(৫))"
+        shell: bash

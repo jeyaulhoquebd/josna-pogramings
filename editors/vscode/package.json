@@ -1,16 +1,18 @@
 {
   "name": "josna-language",
   "displayName": "জোছনা (Josna) Language",
-  "description": "জোছনা প্রোগ্রামিং ভাষার (.jn) সিনট্যাক্স হাইলাইটিং",
-  "version": "0.1.0",
+  "description": "জোছনা প্রোগ্রামিং ভাষার (.jn) সিনট্যাক্স হাইলাইটিং ও স্নিপেট",
+  "version": "0.2.0",
   "publisher": "josna",
   "license": "MIT",
   "engines": {
     "vscode": "^1.60.0"
   },
   "categories": [
-    "Programming Languages"
+    "Programming Languages",
+    "Snippets"
   ],
+  "keywords": ["bangla", "bengali", "josna", "জোছনা"],
   "contributes": {
     "languages": [
       {
@@ -25,6 +27,12 @@
         "language": "josna",
         "scopeName": "source.josna",
         "path": "./syntaxes/josna.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "josna",
+        "path": "./snippets/josna.json"
       }
     ]
   }

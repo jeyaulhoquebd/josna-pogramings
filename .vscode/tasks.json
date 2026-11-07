@@ -39,6 +39,37 @@
       "problemMatcher": []
     },
     {
+      "label": "জোছনা: ভুল খোঁজো (Problems প্যানেলে দেখাও)",
+      "type": "shell",
+      "command": "python",
+      "args": ["-m", "josna", "check", "--machine", "."],
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": { "PYTHONIOENCODING": "utf-8" }
+      },
+      "presentation": { "reveal": "silent", "panel": "dedicated", "clear": true },
+      "problemMatcher": {
+        "owner": "josna",
+        "fileLocation": "absolute",
+        "pattern": {
+          "regexp": "^(.*):(\\d+):(\\d+): (error|warning): (.*)$",
+          "file": 1, "line": 2, "column": 3, "severity": 4, "message": 5
+        }
+      }
+    },
+    {
+      "label": "জোছনা: .jn পরীক্ষাগুলো চালাও",
+      "type": "shell",
+      "command": "python",
+      "args": ["-m", "josna", "test", "${workspaceFolder}"],
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": { "PYTHONIOENCODING": "utf-8" }
+      },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
       "label": "জোছনা: সব টেস্ট চালাও",
       "type": "shell",
       "command": "python",

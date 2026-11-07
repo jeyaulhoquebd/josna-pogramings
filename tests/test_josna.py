@@ -218,6 +218,232 @@ class ErrorMessageTests(unittest.TestCase):
         self.assertIn("লাইন ২", msg)
 
 
+def _write(folder, name, text):
+    path = os.path.join(folder, name)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+    return path
+
+
+def _quiet(fn, *args, **kwargs):
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+        result = fn(*args, **kwargs)
+    return result, out.getvalue()
+
+
+class CacheTests(unittest.TestCase):
+    def setUp(self):
+        self._saved = sys.dont_write_bytecode
+        sys.dont_write_bytecode = False  # PYTHONDONTWRITEBYTECODE সেট থাকলেও পরীক্ষা চলুক
+
+    def tearDown(self):
+        sys.dont_write_bytecode = self._saved
+
+    def test_cache_respects_dont_write_bytecode(self):
+        from josna.cache import cache_path, load_code
+        sys.dont_write_bytecode = True
+        with tempfile.TemporaryDirectory() as folder:
+            path = _write(folder, "খ.jn", "ক = ১\n")
+            load_code(path)
+            self.assertFalse(os.path.exists(cache_path(path)))
+
+    def test_cache_written_and_invalidated(self):
+        from josna.cache import cache_path, load_code
+        with tempfile.TemporaryDirectory() as folder:
+            path = _write(folder, "মডিউল.jn", "ক = ১\n")
+            ns = {}
+            exec(load_code(path), ns)
+            self.assertEqual(ns["ক"], 1)
+            self.assertTrue(os.path.isfile(cache_path(path)))
+            # ফাইল বদলালে পুরনো ক্যাশ ব্যবহার হবে না
+            _write(folder, "মডিউল.jn", "ক = ২২\n")
+            os.utime(path, ns=(1, 1))
+            ns = {}
+            exec(load_code(path), ns)
+            self.assertEqual(ns["ক"], 22)
+
+
+class CheckerTests(unittest.TestCase):
+    def test_clean_file(self):
+        from josna.checker import check_source
+        self.assertEqual(check_source("ক = ১\nদেখাও(ক)\n", "x.jn"), [])
+
+    def test_syntax_error(self):
+        from josna.checker import check_source
+        problems = check_source("ক = ১\nযদি ক > ১\n    পাস\n", "x.jn")
+        self.assertEqual([(p.severity, p.line) for p in problems], [("error", 2)])
+
+    def test_typo_warning_with_suggestion(self):
+        from josna.checker import check_source
+        problems = check_source("মোট = ৫\nদেখাও(মোঠ)\n", "x.jn")
+        self.assertEqual(len(problems), 1)
+        self.assertEqual(problems[0].severity, "warning")
+        self.assertIn("মোট", problems[0].message)
+
+    def test_names_from_all_scopes_are_known(self):
+        from josna.checker import check_source
+        src = ("আমদানি os\nকাজ ফ(ক, *খ, **গ):\n    ফেরত [x প্রতিটি x মধ্যে খ]\n"
+               "চেষ্টা:\n    পাস\nধরো ত্রুটি হিসেবে ভুল:\n    দেখাও(ভুল, os)\n")
+        self.assertEqual(check_source(src, "x.jn"), [])
+
+    def test_run_check_exit_codes(self):
+        from josna.checker import run_check
+        with tempfile.TemporaryDirectory() as folder:
+            _write(folder, "ভালো.jn", "দেখাও(১)\n")
+            self.assertEqual(_quiet(run_check, [folder])[0], 0)
+            _write(folder, "খারাপ.jn", "যদি\n")
+            code, out = _quiet(run_check, [folder], machine=True)
+            self.assertEqual(code, 1)
+            self.assertRegex(out, r"খারাপ\.jn:1:1: error: ")
+
+
+class BuildTests(unittest.TestCase):
+    def test_build_runs_with_plain_python(self):
+        import subprocess
+        from josna.builder import build
+        with tempfile.TemporaryDirectory() as folder:
+            src = os.path.join(folder, "উৎস")
+            _write(src, "সহায়ক.jn", "কাজ দ্বিগুণ(ক):\n    ফেরত ক * ২\n")
+            _write(src, "main.jn", "আমদানি সহায়ক\nআমদানি গণিত\nদেখাও(সহায়ক.দ্বিগুণ(২১), গণিত.মৌলিক_কিনা(৭))\n")
+            _write(src, "তথ্য.txt", "কিছু তথ্য")
+            out = os.path.join(folder, "ফল")
+            code, _ = _quiet(build, src, out)
+            self.assertEqual(code, 0)
+            self.assertTrue(os.path.isfile(os.path.join(out, "তথ্য.txt")))
+            env = dict(os.environ, PYTHONPATH=ROOT, PYTHONIOENCODING="utf-8")
+            result = subprocess.run([sys.executable, os.path.join(out, "main.py")],
+                                    capture_output=True, env=env, cwd=out)
+            self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8", "replace"))
+            self.assertEqual(result.stdout.decode("utf-8").strip(), "৪২ সত্য")
+
+    def test_future_import_stays_first(self):
+        from josna.builder import HEADER, to_python
+        py = to_python("থেকে __future__ আমদানি annotations\nক = ১\n")
+        self.assertTrue(py.startswith("from __future__ import annotations\n" + HEADER))
+
+
+class TestRunnerTests(unittest.TestCase):
+    def test_pass_fail_and_error(self):
+        from josna.testing import run_tests
+        with tempfile.TemporaryDirectory() as folder:
+            _write(folder, "test_ভালো.jn", "কাজ পরীক্ষা_ক():\n    নিশ্চিত ১ + ১ == ২\n")
+            self.assertEqual(_quiet(run_tests, [folder])[0], 0)
+            _write(folder, "পরীক্ষা_খারাপ.jn",
+                   "আমদানি পরীক্ষা\nকাজ পরীক্ষা_খ():\n    পরীক্ষা.সমান(১, ২)\n"
+                   "কাজ test_গ():\n    ১ / ০\nকাজ সাধারণ_কাজ():\n    তোলো ত্রুটি()\n")
+            code, out = _quiet(run_tests, [folder])
+            self.assertEqual(code, 1)
+            self.assertIn("১টি সফল, ১টি ব্যর্থ, ১টি ত্রুটি", out)
+            self.assertIn("প্রত্যাশিত ২", out)
+
+    def test_josna_stdlib_tests(self):
+        from josna.testing import run_tests
+        code, out = _quiet(run_tests, [os.path.join(ROOT, "tests")])
+        self.assertEqual(code, 0, out)
+
+    def test_no_tests_found(self):
+        from josna.testing import run_tests
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertEqual(_quiet(run_tests, [folder])[0], 5)
+
+
+class ScaffoldTests(unittest.TestCase):
+    def test_new_project_tests_pass(self):
+        import json
+        from josna.scaffold import new_project
+        from josna.testing import run_tests
+        with tempfile.TemporaryDirectory() as folder:
+            project = os.path.join(folder, "নতুন_প্রোজেক্ট")
+            self.assertEqual(_quiet(new_project, project)[0], 0)
+            for name in ("main.jn", "test_main.jn", "README.md", os.path.join(".vscode", "tasks.json")):
+                self.assertTrue(os.path.isfile(os.path.join(project, name)), name)
+            with open(os.path.join(project, ".vscode", "tasks.json"), encoding="utf-8") as f:
+                json.load(f)
+            code, out = _quiet(run_tests, [project])
+            sys.modules.pop("main", None)
+            self.assertEqual(code, 0, out)
+            self.assertEqual(_quiet(new_project, project)[0], 2)  # আগে থেকেই আছে
+
+
+class WebTests(unittest.TestCase):
+    def test_get_and_post_json(self):
+        import json
+        import threading
+        from http.server import BaseHTTPRequestHandler, HTTPServer
+
+        class Handler(BaseHTTPRequestHandler):
+            def _reply(self, payload):
+                body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def do_GET(self):
+                self._reply({"পথ": self.path})
+
+            def do_POST(self):
+                data = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                self._reply({"পেয়েছি": data})
+
+            def log_message(self, *args):
+                pass
+
+        server = HTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        url = f"http://127.0.0.1:{server.server_port}/api"
+        try:
+            ns, _ = run(
+                "আমদানি ওয়েব\n"
+                f'ক = ওয়েব.জেসন_আনো("{url}", প্রশ্ন={{"পাতা": ২}})\n'
+                f'খ = ওয়েব.পাঠাও("{url}", {{"নাম": "রহিম"}})\n'
+            )
+        finally:
+            server.shutdown()
+            server.server_close()
+        self.assertTrue(ns["ক"]["পথ"].endswith("=2"))
+        self.assertEqual(ns["খ"], {"পেয়েছি": {"নাম": "রহিম"}})
+
+
+class IPythonTests(unittest.TestCase):
+    def test_transform_and_register(self):
+        from josna import ipython
+
+        class FakeShell:
+            input_transformers_cleanup = []
+
+        shell = FakeShell()
+        ipython.load(shell)
+        ipython.load(shell)  # দুবার লোড করলেও একবারই যোগ হয়
+        self.assertEqual(shell.input_transformers_cleanup, [ipython.transform_lines])
+        self.assertEqual(ipython.transform_lines(["যদি সত্য:\n", "    দেখাও(১)\n"]),
+                         ["if True:\n", "    দেখাও(1)\n"])
+        ipython.unload(shell)
+        self.assertEqual(shell.input_transformers_cleanup, [])
+
+
+class CliTests(unittest.TestCase):
+    def test_version_and_help(self):
+        from josna.cli import main
+        code, out = _quiet(main, ["--version"])
+        self.assertEqual(code, 0)
+        self.assertIn("জোছনা", out)
+        self.assertEqual(_quiet(main, ["--help"])[0], 0)
+
+    def test_missing_file(self):
+        from josna.cli import main
+        self.assertEqual(_quiet(main, ["নেই.jn"])[0], 2)
+
+    def test_runtime_error_exit_code(self):
+        from josna.cli import main
+        code, out = _quiet(main, ["-c", "১ / ০"])
+        self.assertEqual(code, 1)
+        self.assertIn("শূন্য দিয়ে ভাগ", out)
+
+
 class ExampleTests(unittest.TestCase):
     """examples/ ফোল্ডারের প্রোগ্রামগুলো ত্রুটি ছাড়া চলে কিনা।"""
 

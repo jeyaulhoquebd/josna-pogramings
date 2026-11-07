@@ -4,27 +4,37 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "josna"
-version = "0.1.0"
+dynamic = ["version"]
 description = "জোছনা — বাংলায় লেখা যায় এমন পাইথন-ভিত্তিক প্রোগ্রামিং ভাষা"
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
 keywords = ["bangla", "bengali", "programming-language", "transpiler", "education"]
 classifiers = [
+    "Development Status :: 4 - Beta",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
     "Natural Language :: Bengali",
+    "Operating System :: OS Independent",
+    "Intended Audience :: Education",
+    "Intended Audience :: Developers",
     "Topic :: Software Development :: Compilers",
+    "Topic :: Software Development :: Interpreters",
     "Topic :: Education",
 ]
 
 [project.optional-dependencies]
 ai = ["numpy", "scikit-learn"]
+jupyter = ["ipykernel"]
 
 [project.scripts]
 josna = "josna.cli:main"
 
 [tool.setuptools]
 packages = ["josna"]
+
+[tool.setuptools.dynamic]
+version = { attr = "josna._version.__version__" }
 
 [tool.setuptools.package-data]
 josna = ["stdlib/*.jn"]
