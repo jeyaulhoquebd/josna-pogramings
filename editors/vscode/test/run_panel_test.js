@@ -243,6 +243,23 @@ function waitFor(pred, ms = 20000) {
   assert.strictEqual(links[0].data.line, 12);
   assert.strictEqual(links[0].data.file, "examples\\hello.jn");
 
+  // চার্ট প্যানেলে ছবি হিসেবে আসে (চিহ্ন আলাদা হয়ে যায়, লেখায় মিশে না)
+  posted.length = 0;
+  fs.writeFileSync(file, "দেখাও('আগে')\nআমদানি চার্ট\nচার্ট.বার(['ক', 'খ'], [১, ২], শিরোনাম='পরীক্ষা').দেখাও()\nদেখাও('পরে')\n", "utf8");
+  messageHandler({ type: "rerun" });
+  await waitFor(() => posted.some((m) => m.type === "exit"));
+  const rich = posted.filter((m) => m.type === "rich");
+  assert.strictEqual(rich.length, 1, "একটি চার্ট আসার কথা: " + JSON.stringify(posted).slice(0, 400));
+  assert.strictEqual(rich[0].payload.kind, "svg");
+  assert.ok(rich[0].payload.svg.includes("পরীক্ষা"));
+  const plain = posted.filter((m) => m.type === "stdout").map((m) => m.text).join("");
+  assert.ok(plain.includes("আগে") && plain.includes("পরে") && !plain.includes("JOSNA:"), plain);
+  // ভাঙা টুকরোয় আসা চিহ্নও ঠিকমতো জোড়া লাগে
+  posted.length = 0;
+  ext._panel().onStdout("ক\u001eJOS");
+  ext._panel().onStdout('NA:{"kind":"table","columns":["ক"],"rows":[["১"]]}\u001f\nখ');
+  assert.deepStrictEqual(posted.map((m) => m.type), ["stdout", "rich", "stdout"]);
+
   // লম্বা প্রোগ্রাম থামানো
   posted.length = 0;
   fs.writeFileSync(file, "আমদানি time\nযতক্ষণ সত্য:\n    time.sleep(০.১)\n", "utf8");

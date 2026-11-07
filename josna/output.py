@@ -95,8 +95,36 @@ def format_value(obj, inner: bool = False) -> str:
     return _value(obj, inner, set())
 
 
+def _rich_table(obj):
+    """টেবিলের মতো বস্তু (জোছনার টেবিল বা pandas DataFrame) হলে (কলাম, সারি, শিরোনাম)।"""
+    hook = getattr(type(obj), "_josna_table_", None)
+    if hook is not None:
+        return hook(obj)
+    kind = type(obj)
+    if kind.__name__ == "DataFrame" and kind.__module__.startswith("pandas"):
+        head = obj.head(50)
+        rows = [[format_value(v.item() if hasattr(v, "item") else v) for v in row]
+                for row in head.itertuples(index=False)]
+        return [str(c) for c in obj.columns], rows, ""
+    return None
+
+
 def show(*values, sep=" ", end="\n", file=None, flush=False):
-    """দেখাও: print এর মতো, তবে বাংলা আউটপুট চালু থাকলে মানগুলো বাংলায় দেখায়।"""
+    """দেখাও: print এর মতো, তবে বাংলা আউটপুট চালু থাকলে মানগুলো বাংলায় দেখায়।
+
+    VS Code প্যানেল বা নোটবুকে একটি টেবিল (বা চার্ট) দেখাতে বললে আসল টেবিল/ছবি হিসেবে দেখায়।
+    """
+    if len(values) == 1 and file is None:
+        obj = values[0]
+        if hasattr(type(obj), "_josna_table_") or type(obj).__name__ == "DataFrame" or hasattr(obj, "_repr_svg_"):
+            from . import rich
+            if rich.in_panel() or rich.in_notebook():
+                if hasattr(obj, "_repr_svg_"):
+                    rich.show_svg(obj._repr_svg_(), getattr(obj, "title", ""))
+                    return
+                table = _rich_table(obj)
+                if table is not None and rich.show_table(*table):
+                    return
     if _enabled:
         values = [format_value(v) for v in values]
     print(*values, sep=sep, end=end, file=file, flush=flush)

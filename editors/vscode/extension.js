@@ -15,7 +15,9 @@ const path = require("path");
 const { activateDiagnostics, registerTerminalLinks, openLocation } = require("./diagnostics");
 const { activateIntellisense } = require("./intellisense");
 
-const BANGLA_FONTS = "'Nirmala UI', 'Noto Sans Bengali', 'Kalpurush', 'SolaimanLipi', 'Vrinda', sans-serif";
+const RICH_START = "\u001eJOSNA:";
+const RICH_END = "\u001f";
+const BANGLA_FONTS ="'Nirmala UI', 'Noto Sans Bengali', 'Kalpurush', 'SolaimanLipi', 'Vrinda', sans-serif";
 
 /** @type {JosnaRunPanel | undefined} */
 let panel;
@@ -105,9 +107,56 @@ class JosnaRunPanel {
       this.stop();
     } else if (msg.type === "rerun" && this.file) {
       this.run(this.file);
+    } else if (msg.type === "saveSvg" && msg.svg) {
+      this.saveSvg(msg.svg, msg.title);
     } else if (msg.type === "goto" && msg.path) {
       openLocation(msg.path, msg.line || 1, msg.col || 0);
     }
+  }
+
+  async saveSvg(svg, title) {
+    const base = this.file ? path.dirname(this.file) : os.homedir();
+    const name = (title || "চার্ট").replace(/[\\/:*?"<>|]/g, "_") + ".svg";
+    const uri = await vscode.window.showSaveDialog({
+      defaultUri: vscode.Uri.file(path.join(base, name)),
+      filters: { "SVG ছবি": ["svg"], "ওয়েব পাতা": ["html"] },
+    });
+    if (!uri) return;
+    let text = svg;
+    if (uri.fsPath.toLowerCase().endsWith(".html")) {
+      text = `<!doctype html><meta charset="utf-8"><title>${title || "চার্ট"}</title><body style="margin:0;display:flex;justify-content:center">${svg}</body>`;
+    }
+    fs.writeFileSync(uri.fsPath, text, "utf8");
+    vscode.window.showInformationMessage(`চার্ট রাখা হয়েছে: ${uri.fsPath}`);
+  }
+
+  /** stdout থেকে টেবিল/চার্টের চিহ্ন (\x1eJOSNA:{json}\x1f) আলাদা করে প্যানেলে পাঠাও */
+  onStdout(text) {
+    let s = (this.pendingRich || "") + text;
+    this.pendingRich = "";
+    for (;;) {
+      const i = s.indexOf(RICH_START);
+      if (i < 0) break;
+      const j = s.indexOf(RICH_END, i);
+      if (j < 0) {
+        if (i > 0) this.post({ type: "stdout", text: s.slice(0, i) });
+        this.pendingRich = s.slice(i);
+        return;
+      }
+      if (i > 0) this.post({ type: "stdout", text: s.slice(0, i) });
+      try {
+        this.post({ type: "rich", payload: JSON.parse(s.slice(i + RICH_START.length, j)) });
+      } catch (e) {
+        /* ভাঙা চিহ্ন — বাদ */
+      }
+      s = s.slice(j + 1).replace(/^\r?\n/, "");
+    }
+    const partial = s.lastIndexOf("\u001e");
+    if (partial >= 0 && RICH_START.startsWith(s.slice(partial, partial + RICH_START.length))) {
+      this.pendingRich = s.slice(partial);
+      s = s.slice(0, partial);
+    }
+    if (s) this.post({ type: "stdout", text: s });
   }
 
   stop() {
@@ -137,7 +186,9 @@ class JosnaRunPanel {
 
     // প্রোগ্রাম ত্রুটিতে থামলে জোছনা এই ফাইলে ত্রুটির লাইন-কলাম লিখে রাখে
     const errorFile = path.join(os.tmpdir(), `josna-error-${process.pid}-${Date.now()}.json`);
-    const env = josnaEnv({ JOSNA_ERROR_FILE: errorFile });
+    // JOSNA_PANEL=1: টেবিল আর চার্ট প্যানেলে আসল টেবিল/ছবি হিসেবে আসবে
+    const env = josnaEnv({ JOSNA_ERROR_FILE: errorFile, JOSNA_PANEL: "1" });
+    this.pendingRich = "";
     if (diagnostics) diagnostics.clearRuntime();
 
     this.post({ type: "start", file: path.basename(file) });
@@ -154,7 +205,7 @@ class JosnaRunPanel {
     this.process = proc;
     proc.stdout.setEncoding("utf8");
     proc.stderr.setEncoding("utf8");
-    proc.stdout.on("data", (text) => this.post({ type: "stdout", text }));
+    proc.stdout.on("data", (text) => this.onStdout(text));
     proc.stderr.on("data", (text) => {
       this.post({ type: "stderr", text });
       if (text.includes("No module named josna")) {
@@ -190,7 +241,7 @@ class JosnaRunPanel {
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-${n}';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'nonce-${n}';">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <style>
   :root { --bangla: ${BANGLA_FONTS}; }
@@ -222,6 +273,15 @@ class JosnaRunPanel {
   .echo { color: var(--vscode-textLink-foreground, #3794ff); }
   .hint { color: var(--vscode-editorWarning-foreground, #cca700); }
   .meta { opacity: .6; font-size: .85em; }
+  .rich { display: block; margin: 8px 0 12px; white-space: normal; }
+  .rich img { max-width: 100%; height: auto; border-radius: 10px; background: #fff;
+    box-shadow: 0 1px 6px rgba(0,0,0,.25); }
+  .rich .tools { margin-top: 4px; }
+  table.josna { border-collapse: collapse; font-size: .92em; margin: 2px 0; }
+  table.josna caption { text-align: left; opacity: .75; padding: 2px 0 6px; font-size: .9em; }
+  table.josna th, table.josna td { border: 1px solid var(--vscode-panel-border, #555); padding: 3px 10px; text-align: left; }
+  table.josna th { background: var(--vscode-editorWidget-background, #252526); font-weight: 600; }
+  table.josna tr:nth-child(even) td { background: var(--vscode-list-hoverBackground, rgba(128,128,128,.08)); }
   .goto {
     display: inline-block; margin: 6px 0 2px; font-size: 13px;
     background: var(--vscode-inputValidation-errorBackground, #5a1d1d);
@@ -266,6 +326,42 @@ class JosnaRunPanel {
     out.appendChild(span);
     if (atBottom) out.scrollTop = out.scrollHeight;
   }
+  // টেবিল আর চার্ট: সব লেখা textContent দিয়ে বসানো, তাই প্রোগ্রামের আউটপুট কোড চালাতে পারে না
+  function showRich(p) {
+    const box = document.createElement("div");
+    box.className = "rich";
+    if (p.kind === "table") {
+      const table = document.createElement("table");
+      table.className = "josna";
+      if (p.title) { const cap = document.createElement("caption"); cap.textContent = p.title; table.appendChild(cap); }
+      const head = document.createElement("tr");
+      (p.columns || []).forEach((c) => { const th = document.createElement("th"); th.textContent = c; head.appendChild(th); });
+      const thead = document.createElement("thead"); thead.appendChild(head); table.appendChild(thead);
+      const tbody = document.createElement("tbody");
+      (p.rows || []).forEach((r) => {
+        const tr = document.createElement("tr");
+        r.forEach((v) => { const td = document.createElement("td"); td.textContent = v; tr.appendChild(td); });
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      box.appendChild(table);
+    } else if (p.kind === "svg") {
+      const img = document.createElement("img");
+      img.alt = p.title || "চার্ট";
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(p.svg);
+      box.appendChild(img);
+      const tools = document.createElement("div");
+      tools.className = "tools";
+      const save = document.createElement("button");
+      save.textContent = "চার্টটি ফাইলে রাখো";
+      save.addEventListener("click", () => vscode.postMessage({ type: "saveSvg", svg: p.svg, title: p.title || "" }));
+      tools.appendChild(save);
+      box.appendChild(tools);
+    } else return;
+    const atBottom = out.scrollTop + out.clientHeight >= out.scrollHeight - 4;
+    out.appendChild(box);
+    if (atBottom || p.kind === "svg") out.scrollTop = out.scrollHeight;
+  }
   function running(on) {
     input.disabled = !on; send.disabled = !on; stop.disabled = !on;
     if (on) input.focus();
@@ -282,6 +378,7 @@ class JosnaRunPanel {
     else if (m.type === "stderr") append(m.text, "stderr");
     else if (m.type === "echo") append(m.text, "echo");
     else if (m.type === "hint") append(m.text, "hint");
+    else if (m.type === "rich") showRich(m.payload);
     else if (m.type === "errorAt") {
       const btn = document.createElement("button");
       btn.className = "goto";
@@ -405,4 +502,4 @@ function deactivate() {
   if (diagnostics) diagnostics.server.dispose();
 }
 
-module.exports = { activate, deactivate, TERMINAL_SETTINGS };
+module.exports = { activate, deactivate, TERMINAL_SETTINGS, _panel: () => panel };

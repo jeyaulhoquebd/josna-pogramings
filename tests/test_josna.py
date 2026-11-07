@@ -428,6 +428,201 @@ class IntelliSenseTests(unittest.TestCase):
         self.assertEqual([i["label"] for i in reply["items"]], ["মধ্যে"])
 
 
+class ChartTests(unittest.TestCase):
+    def setUp(self):
+        from josna.runtime import setup
+        setup()
+        os.environ["JOSNA_NO_BROWSER"] = "1"
+
+    def test_all_chart_kinds_make_valid_svg(self):
+        import xml.dom.minidom
+        _, out = run(
+            "আমদানি চার্ট\n"
+            "ফল = [চার্ট.বার(['ক', 'খ'], [৩, ৫], শিরোনাম='বার'),\n"
+            "      চার্ট.বার(['ক', 'খ'], {'২০২৪': [১, ২], '২০২৫': [৩, ৪]}),\n"
+            "      চার্ট.রেখা([১, ২, ৩], [২, ৪, ৩], x_নাম='দিন'),\n"
+            "      চার্ট.রেখা(['জানু', 'ফেব্রু'], {'চাল': [১, ২], 'ডাল': [২, ১]}),\n"
+            "      চার্ট.বিন্দু([১, ২, ৩], [৩, ১, ২], দল=['ক', 'খ', 'ক']),\n"
+            "      চার্ট.পাই(['ক', 'খ', 'গ'], [১, ১, ২]),\n"
+            "      চার্ট.হিস্টোগ্রাম([১, ২, ২, ৩, ৩, ৩, ৪], ভাগ=৪)]\n"
+            "প্রতিটি চ মধ্যে ফল:\n    দেখাও(চ.ছবি)\n"
+        )
+        svgs = [s for s in out.split("\n<svg")]
+        self.assertEqual(out.count("<svg "), 7)
+        for block in out.split("</svg>")[:-1]:
+            xml.dom.minidom.parseString(block[block.index("<svg"):] + "</svg>")
+        self.assertIn("বার", out)
+        self.assertIn("২০২৫", out)  # দলের নাম লেজেন্ডে
+        self.assertTrue(svgs)
+
+    def test_panel_mode_emits_marker(self):
+        from josna import rich
+        old = os.environ.get("JOSNA_PANEL")
+        os.environ["JOSNA_PANEL"] = "1"
+        try:
+            _, out = run("আমদানি চার্ট\nচার্ট.পাই(['ক'], [১], শিরোনাম='শি').দেখাও()\n")
+        finally:
+            if old is None:
+                os.environ.pop("JOSNA_PANEL")
+        self.assertTrue(out.startswith(rich.START))
+        import json
+        payload = json.loads(out[len(rich.START):out.index(rich.END)])
+        self.assertEqual((payload["kind"], payload["title"]), ("svg", "শি"))
+
+    def test_nice_ticks(self):
+        from josna.svgchart import nice_ticks
+        self.assertEqual(nice_ticks(0, 95), [0, 20, 40, 60, 80, 100])
+        self.assertEqual(nice_ticks(5, 5)[0] <= 5 <= nice_ticks(5, 5)[-1], True)
+
+
+@unittest.skipUnless(_have_module("pandas"), "pandas নেই")
+class DataModuleTests(unittest.TestCase):
+    def setUp(self):
+        from josna.runtime import setup
+        setup()
+
+    def test_analysis(self):
+        ns, out = run(
+            "আমদানি ডেটা\n"
+            "ট = ডেটা.নমুনা('ছাত্র')\n"
+            "গ = ট.গড়('গণিত')\n"
+            "ভালো = ট.যেখানে('গণিত', '>=', ৯০)\n"
+            "নাম = ভালো.কলাম('নাম')\n"
+            "দল = ট.দলে_ভাগ('শাখা').গণনা()\n"
+            "ট.নতুন_কলাম('মোট', লাম্বডা স: স['গণিত'] + স['বাংলা'])\n"
+            "শীর্ষ = ট.শীর্ষ('মোট', ১).কলাম('নাম')[০]\n"
+            "বিবরণ = ট.বিবরণ().কলাম('মাপ')\n"
+            "মধ্যে_আছে = ট.যেখানে('শাখা', 'মধ্যে', ['বাণিজ্য']).সারি_সংখ্যা\n"
+            "দেখাও(ট.প্রথম(২))\n"
+        )
+        self.assertAlmostEqual(ns["গ"], 76.6)
+        self.assertEqual(ns["নাম"], ["সুমি", "তানিয়া"])
+        self.assertEqual(dict(zip(ns["দল"].কলাম("শাখা"), ns["দল"].কলাম("সংখ্যা"))),
+                         {"বাণিজ্য": 3, "বিজ্ঞান": 4, "মানবিক": 3})
+        self.assertEqual(ns["শীর্ষ"], "তানিয়া")
+        self.assertIn("গড়", ns["বিবরণ"])
+        self.assertEqual(ns["মধ্যে_আছে"], 3)
+        self.assertIn("রহিম", out)
+        self.assertIn("৮৫", out)  # বাংলা অঙ্কে
+
+    def test_save_and_open_roundtrip(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for ext in ("csv", "json", "xlsx"):
+                if ext == "xlsx" and not _have_module("openpyxl"):
+                    continue
+                path = os.path.join(folder, f"ক.{ext}").replace("\\", "/")
+                ns, _ = run(
+                    "আমদানি ডেটা\n"
+                    f"ডেটা.নতুন({{'নাম': ['ক', 'খ'], 'বয়স': [১০, ১২]}}).সংরক্ষণ('{path}')\n"
+                    f"ফেরত_আসা = ডেটা.খোলো('{path}').কলাম('বয়স')\n"
+                )
+                self.assertEqual(ns["ফেরত_আসা"], [10, 12], ext)
+
+    def test_panel_table(self):
+        from josna import rich
+        os.environ["JOSNA_PANEL"] = "1"
+        try:
+            _, out = run("আমদানি ডেটা\nদেখাও(ডেটা.নমুনা('আবহাওয়া'))\n")
+        finally:
+            os.environ.pop("JOSNA_PANEL")
+        import json
+        payload = json.loads(out[len(rich.START):out.index(rich.END)])
+        self.assertEqual(payload["kind"], "table")
+        self.assertEqual(payload["columns"][0], "শহর")
+        self.assertEqual(payload["rows"][0][1], "৩২.৫")
+
+
+class LanguageModuleTests(unittest.TestCase):
+    def setUp(self):
+        from josna.runtime import setup
+        setup()
+
+    def test_transliteration(self):
+        from josna.bnlp import to_bangla
+        cases = {"ami bhalo achi": "আমি ভালো আছি", "pakhi": "পাখি", "chhobi": "ছবি", "shikkhok": "শিক্ষক",
+                 "biggan": "বিজ্ঞান", "bakyo": "বাক্য", "Thakur": "ঠাকুর", "2024 sal": "2024 সাল"}
+        for latin, bangla in cases.items():
+            self.assertEqual(to_bangla(latin), bangla, latin)
+
+    def test_sentiment(self):
+        ns, _ = run(
+            "আমদানি ভাষা\n"
+            "ক = ভাষা.মনোভাব('খাবারটা খুব মজার ছিল')\n"
+            "খ = ভাষা.মনোভাব('সিনেমাটা ভালো না')\n"
+            "গ = ভাষা.মনোভাব('ঢাকা বাংলাদেশের রাজধানী')\n"
+            "ঘ = ভাষা.মনোভাব('সে খুশি নয়')\n"
+            "শব্দ = ভাষা.বেশি_আসা_শব্দ('আমি ভাত খাই। ভাত ভালো।', ১)\n"
+        )
+        self.assertEqual((ns["ক"], ns["খ"], ns["গ"], ns["ঘ"]), ("ইতিবাচক", "নেতিবাচক", "নিরপেক্ষ", "নেতিবাচক"))
+        self.assertEqual(ns["শব্দ"], [("ভাত", 2)])
+
+    @unittest.skipUnless(_have_module("sklearn"), "scikit-learn নেই")
+    def test_text_classifier(self):
+        ns, _ = run(
+            "আমদানি ভাষা\n"
+            "বাক্য, উত্তর = ভাষা.নমুনা_বাক্য()\n"
+            "ম = ভাষা.লেখা_শ্রেণীবিভাজক().শেখো(বাক্য, উত্তর)\n"
+            "ফল = ম.অনুমান(['আজকের খাবার দারুণ মজার', 'বাসটা দেরিতে এলো, খুব বিরক্ত'])\n"
+            "নি = ম.নির্ভুলতা(বাক্য, উত্তর)\n"
+        )
+        self.assertEqual(ns["ফল"], ["ইতিবাচক", "নেতিবাচক"])
+        self.assertGreater(ns["নি"], 0.9)
+
+
+class _FakeStream:
+    def __init__(self, text, record):
+        self.text, self.record = text, record
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    @property
+    def text_stream(self):
+        yield from (self.text[:3], self.text[3:])
+
+    def get_final_message(self):
+        import types
+        block = types.SimpleNamespace(type="text", text=self.text)
+        return types.SimpleNamespace(content=[block], stop_reason="end_turn")
+
+
+class ChatModuleTests(unittest.TestCase):
+    def test_assistant_keeps_history_and_uses_fallbacks(self):
+        import types
+        from josna.runtime import setup
+        setup()
+        calls = []
+
+        def stream(**kwargs):
+            calls.append(kwargs)
+            return _FakeStream(f"উত্তর {len(calls)}", calls)
+
+        client = types.SimpleNamespace(beta=types.SimpleNamespace(messages=types.SimpleNamespace(stream=stream)))
+        import builtins
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            ns = run_source(
+                "আমদানি চ্যাট\n"
+                "বট = চ্যাট.সহকারী('তুমি শিক্ষক', চিন্তা='কম', ক্লায়েন্ট=নকল)\n"
+                "প্রথম = বট.বলো('হ্যালো')\n"
+                "দ্বিতীয় = বট.জিজ্ঞেস_করো('আবার')\n",
+                FILENAME, {"নকল": client, "__builtins__": builtins, "__name__": "__main__"},
+            )
+        self.assertEqual((ns["প্রথম"], ns["দ্বিতীয়"]), ("উত্তর 1", "উত্তর 2"))
+        self.assertIn("উত্তর 1", buf.getvalue())       # বলো() লেখা দেখায়
+        self.assertNotIn("উত্তর 2", buf.getvalue())    # জিজ্ঞেস_করো() চুপচাপ
+        second = calls[1]
+        self.assertEqual(second["model"], "claude-opus-5-5")
+        self.assertEqual(second["fallbacks"], "default")
+        self.assertEqual(second["betas"], ["server-side-fallback-2026-07-01"])
+        self.assertEqual(second["output_config"], {"effort": "low"})
+        self.assertEqual([m["role"] for m in second["messages"]], ["user", "assistant", "user"])
+        self.assertIn("তুমি শিক্ষক", second["system"])
+
+
 class ColorAndErrorFileTests(unittest.TestCase):
     def test_no_color_when_not_a_terminal(self):
         from josna import colors
