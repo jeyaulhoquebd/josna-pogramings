@@ -39,7 +39,25 @@ class SignatureInformation { constructor(label, doc) { this.label = label; this.
 class ParameterInformation { constructor(label) { this.label = label; } }
 class Hover { constructor(contents, range) { this.contents = contents; this.range = range; } }
 
+class Location { constructor(uri, range) { this.uri = uri; this.range = range; } }
+class WorkspaceEdit {
+  constructor() { this.edits = []; }
+  replace(uri, range, text) { this.edits.push({ uri, range, text }); }
+}
+class DocumentSymbol {
+  constructor(name, detail, kind, range, selectionRange) { Object.assign(this, { name, detail, kind, range, selectionRange, children: [] }); }
+}
+const TextEdit = { replace: (range, newText) => ({ range, newText }) };
+class DebugAdapterExecutable { constructor(command, args, options) { Object.assign(this, { command, args, options }); } }
+
 const fakeVscode = {
+  Location, WorkspaceEdit, DocumentSymbol, TextEdit, DebugAdapterExecutable,
+  SymbolKind: { Class: 4, Method: 5, Function: 11, Variable: 12, Constant: 13 },
+  debug: {
+    registerDebugConfigurationProvider: (t, p) => { providers.debugConfig = p; return { dispose() {} }; },
+    registerDebugAdapterDescriptorFactory: (t, f) => { providers.adapter = f; return { dispose() {} }; },
+    startDebugging: async () => true,
+  },
   CompletionItem, CompletionList, SnippetString, MarkdownString,
   SignatureHelp, SignatureInformation, ParameterInformation, Hover,
   CompletionItemKind: { Text: 0, Method: 1, Function: 2, Field: 4, Variable: 5, Class: 6, Module: 8,
@@ -55,6 +73,11 @@ const fakeVscode = {
     registerCompletionItemProvider: (sel, p, ...triggers) => { providers.completion = p; providers.triggers = triggers; return { dispose() {} }; },
     registerSignatureHelpProvider: (sel, p) => { providers.signature = p; return { dispose() {} }; },
     registerHoverProvider: (sel, p) => { providers.hover = p; return { dispose() {} }; },
+    registerDefinitionProvider: (sel, p) => { providers.definition = p; return { dispose() {} }; },
+    registerReferenceProvider: (sel, p) => { providers.references = p; return { dispose() {} }; },
+    registerRenameProvider: (sel, p) => { providers.rename = p; return { dispose() {} }; },
+    registerDocumentSymbolProvider: (sel, p) => { providers.symbols = p; return { dispose() {} }; },
+    registerDocumentFormattingEditProvider: (sel, p) => { providers.formatting = p; return { dispose() {} }; },
     createDiagnosticCollection: (name) => {
       const map = new Map();
       collections[name] = map;
@@ -236,6 +259,36 @@ function waitFor(pred, ms = 20000) {
   assert.strictEqual(sig.activeParameter, 0, "*মানগুলো সব মান নেয়");
   const hov = await providers.hover.provideHover(editorDoc("যদি সত্য:"), { line: 0, character: 1 }, token);
   assert.ok(hov.contents.value.includes("if"), "যদি এর বাংলা ব্যাখ্যা");
+
+  // সংজ্ঞায় যাও, নাম বদল, রূপরেখা, কোড সাজানো
+  const navSrc = "মোট = ০\nকাজ যোগ(ক, খ):\n    ফেরত ক + খ\nমোট = যোগ(মোট, ১)\n";
+  const navDoc = Object.assign(editorDoc(navSrc), {
+    lineCount: 5,
+    getWordRangeAtPosition: (pos) => new Range(pos.line, 0, pos.line, 3),
+  });
+  const defs = await providers.definition.provideDefinition(navDoc, { line: 3, character: 7 }, token);
+  assert.strictEqual(defs[0].range.start.line, 1, "যোগ এর সংজ্ঞা লাইন ২ এ");
+  assert.strictEqual(defs[0].range.start.character, 4);
+  const refs = await providers.references.provideReferences(navDoc, { line: 0, character: 1 }, {}, token);
+  assert.strictEqual(refs.length, 3, "মোট তিনবার আছে");
+  const edit = await providers.rename.provideRenameEdits(navDoc, { line: 0, character: 1 }, "সমষ্টি", token);
+  assert.strictEqual(edit.edits.length, 3);
+  assert.ok(edit.edits.every((e) => e.text === "সমষ্টি"));
+  await assert.rejects(providers.rename.provideRenameEdits(navDoc, { line: 0, character: 1 }, "যদি", token), /কিওয়ার্ড/);
+  const syms = await providers.symbols.provideDocumentSymbols(navDoc, token);
+  assert.deepStrictEqual(syms.map((s) => s.name), ["মোট", "যোগ"]);
+  const fmtEdits = await providers.formatting.provideDocumentFormattingEdits(
+    Object.assign(editorDoc("যদি সত্য :\n  দেখাও(১,২)\n"), { lineCount: 3 }), {}, token);
+  assert.strictEqual(fmtEdits[0].newText, "যদি সত্য:\n    দেখাও(১, ২)\n");
+
+  // ডিবাগার: কনফিগারেশন debugpy এর রূপে
+  const dbg = providers.debugConfig.resolveDebugConfigurationWithSubstitutedVariables(undefined,
+    { type: "josna", request: "launch", name: "ক", program: file });
+  assert.strictEqual(dbg.module, "josna");
+  assert.deepStrictEqual(dbg.args, [file]);
+  assert.ok(dbg.rules.some((r) => r.module === "josna" && r.include === false));
+  const adapter = providers.adapter.createDebugAdapterDescriptor();
+  assert.ok(adapter && adapter.args.join(" ") === "-m debugpy.adapter", "debugpy adapter চালু হবে");
 
   // টার্মিনালের ত্রুটি-বার্তায় ক্লিকযোগ্য লিঙ্ক
   const links = linkProvider.provideTerminalLinks({ line: '  ফাইল "examples\\hello.jn", লাইন ১২, মূল অংশে' });

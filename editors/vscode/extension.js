@@ -14,6 +14,7 @@ const os = require("os");
 const path = require("path");
 const { activateDiagnostics, registerTerminalLinks, openLocation } = require("./diagnostics");
 const { activateIntellisense } = require("./intellisense");
+const { activateTools } = require("./tools");
 
 const RICH_START = "\u001eJOSNA:";
 const RICH_END = "\u001f";
@@ -23,6 +24,7 @@ const BANGLA_FONTS ="'Nirmala UI', 'Noto Sans Bengali', 'Kalpurush', 'SolaimanLi
 let panel;
 /** @type {ReturnType<typeof activateDiagnostics> | undefined} */
 let diagnostics;
+let tools;
 
 function config() {
   return vscode.workspace.getConfiguration("josna");
@@ -493,6 +495,8 @@ function activate(context) {
   diagnostics = activateDiagnostics(context, checkServerInfo);
   // সাজেশন, প্যারামিটারের ইঙ্গিত আর বাংলা ব্যাখ্যা (একই পাইথন সার্ভার দিয়ে)
   activateIntellisense(context, diagnostics.server);
+  // ডিবাগার, F12, নাম বদল, রূপরেখা, কোড সাজানো, পাইথন থেকে রূপান্তর
+  tools = activateTools(context, diagnostics.server, { pythonCommand, josnaEnv });
   // টার্মিনালের ত্রুটি-বার্তায় ক্লিক করে ফাইলের লাইনে যাওয়া
   registerTerminalLinks(context);
 }
@@ -502,4 +506,4 @@ function deactivate() {
   if (diagnostics) diagnostics.server.dispose();
 }
 
-module.exports = { activate, deactivate, TERMINAL_SETTINGS, _panel: () => panel };
+module.exports = { activate, deactivate, TERMINAL_SETTINGS, _panel: () => panel, _tools: () => tools };

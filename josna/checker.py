@@ -216,7 +216,7 @@ def _handle(req: dict) -> dict:
             return {"text": python_to_josna(source, bangla_digits=bool(req.get("bangla_digits")))}
         except ConvertError as e:
             return {"error_bn": str(e)}
-    if op in ("definition", "references", "symbols"):
+    if op in ("definition", "references", "symbols", "rename"):
         from . import navigate
         return navigate.handle(op, source, line, col, path, req)
     raise ValueError(f"অজানা কাজ: {op}")
