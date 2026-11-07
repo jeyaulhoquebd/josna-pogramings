@@ -1,0 +1,99 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Josna",
+  "scopeName": "source.josna",
+  "fileTypes": ["jn"],
+  "patterns": [
+    { "include": "#comment" },
+    { "include": "#string" },
+    { "include": "#decorator" },
+    { "include": "#function-def" },
+    { "include": "#class-def" },
+    { "include": "#storage" },
+    { "include": "#control" },
+    { "include": "#logical" },
+    { "include": "#constant" },
+    { "include": "#builtin" },
+    { "include": "#number" }
+  ],
+  "repository": {
+    "comment": {
+      "name": "comment.line.number-sign.josna",
+      "match": "#.*$"
+    },
+    "string": {
+      "patterns": [
+        {
+          "name": "string.quoted.triple.josna",
+          "begin": "(?<![\\p{L}\\p{M}\\p{N}_])(?i:[rbfu]{0,2})\"\"\"",
+          "end": "\"\"\"",
+          "patterns": [{ "include": "#escape" }]
+        },
+        {
+          "name": "string.quoted.triple.josna",
+          "begin": "(?<![\\p{L}\\p{M}\\p{N}_])(?i:[rbfu]{0,2})'''",
+          "end": "'''",
+          "patterns": [{ "include": "#escape" }]
+        },
+        {
+          "name": "string.quoted.double.josna",
+          "begin": "(?<![\\p{L}\\p{M}\\p{N}_])(?i:[rbfu]{0,2})\"",
+          "end": "\"|$",
+          "patterns": [{ "include": "#escape" }]
+        },
+        {
+          "name": "string.quoted.single.josna",
+          "begin": "(?<![\\p{L}\\p{M}\\p{N}_])(?i:[rbfu]{0,2})'",
+          "end": "'|$",
+          "patterns": [{ "include": "#escape" }]
+        }
+      ]
+    },
+    "escape": {
+      "name": "constant.character.escape.josna",
+      "match": "\\\\."
+    },
+    "decorator": {
+      "name": "entity.name.function.decorator.josna",
+      "match": "^\\s*@[\\p{L}\\p{M}\\p{N}_.]+"
+    },
+    "function-def": {
+      "match": "(?<![\\p{L}\\p{M}\\p{N}_])(কাজ|ফাংশন|def)\\s+([\\p{L}_][\\p{L}\\p{M}\\p{N}_]*)",
+      "captures": {
+        "1": { "name": "storage.type.function.josna" },
+        "2": { "name": "entity.name.function.josna" }
+      }
+    },
+    "class-def": {
+      "match": "(?<![\\p{L}\\p{M}\\p{N}_])(শ্রেণী|শ্রেণি|class)\\s+([\\p{L}_][\\p{L}\\p{M}\\p{N}_]*)",
+      "captures": {
+        "1": { "name": "storage.type.class.josna" },
+        "2": { "name": "entity.name.type.class.josna" }
+      }
+    },
+    "storage": {
+      "name": "storage.type.josna",
+      "match": "(?<![\\p{L}\\p{M}\\p{N}_])(কাজ|ফাংশন|শ্রেণী|শ্রেণি|লাম্বডা|def|class|lambda)(?![\\p{L}\\p{M}\\p{N}_])"
+    },
+    "control": {
+      "name": "keyword.control.josna",
+      "match": "(?<![\\p{L}\\p{M}\\p{N}_])(নাহলেযদি|নাহলে|অন্যথা(?:\\x{09DF}|\\x{09AF}\\x{09BC})|যদি|যতক্ষণ|প্রতিটি|মধ্যে|ফেরত|থামো|চালি(?:\\x{09DF}|\\x{09AF}\\x{09BC})েযাও|পাস|চেষ্টা|ধরো|অবশেষে|তোলো|সাথে|আমদানি|থেকে|হিসেবে|ফলন|অপেক্ষা|অসমল(?:\\x{09DF}|\\x{09AF}\\x{09BC})|মিলাও|ক্ষেত্রে|নিশ্চিত|মুছো|বৈশ্বিক|অস্থানী(?:\\x{09DF}|\\x{09AF}\\x{09BC})|if|elif|else|while|for|in|return|break|continue|pass|try|except|finally|raise|with|import|from|as|yield|await|async|match|case|assert|del|global|nonlocal)(?![\\p{L}\\p{M}\\p{N}_])"
+    },
+    "logical": {
+      "name": "keyword.operator.logical.josna",
+      "match": "(?<![\\p{L}\\p{M}\\p{N}_])(এবং|অথবা|না|হলো|and|or|not|is)(?![\\p{L}\\p{M}\\p{N}_])"
+    },
+    "constant": {
+      "name": "constant.language.josna",
+      "match": "(?<![\\p{L}\\p{M}\\p{N}_])(সত্য|মিথ্যা|কিছুনা|True|False|None)(?![\\p{L}\\p{M}\\p{N}_])"
+    },
+    "builtin": {
+      "name": "support.function.builtin.josna",
+      "match": "(?<![\\p{L}\\p{M}\\p{N}_.])(দেখাও|ইনপুট|খোলো|পূর্ণসংখ্যা|দশমিক|লেখা|বুলিয়ান|তালিকা|অভিধান|সেট|টাপল|বস্তু|ধরন|দৈর্ঘ্য|পরিসর|যোগফল|সর্বোচ্চ|সর্বনিম্ন|পরম|গোল|ঘাত|সাজাও|উল্টাও|গণনা|জোড়া|মানচিত্র|ছাঁকো|সব|যেকোনো|পরবর্তী|অক্ষর|অক্ষরকোড|উদাহরণকিনা|বৈশিষ্ট্যআছে|সাহায্য|প্রস্থান|অভিভাবক|print|input|len|range|int|float|str|list|dict|set|tuple|open|super)(?![\\p{L}\\p{M}\\p{N}_])"
+    },
+    "number": {
+      "name": "constant.numeric.josna",
+      "match": "(?<![\\p{L}\\p{M}\\p{N}_])[0-9০-৯][0-9০-৯_.a-zA-Z]*"
+    }
+  }
+}

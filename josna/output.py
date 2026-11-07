@@ -1,0 +1,100 @@
+"""বাংলা আউটপুট: `দেখাও` দিয়ে দেখানো মানগুলো বাংলায় সাজানো।
+
+* সংখ্যা → বাংলা অঙ্ক:            5 → ৫,  75.0 → ৭৫.০
+* True / False / None →            সত্য / মিথ্যা / কিছুনা
+* তালিকা, টাপল, সেট, অভিধানের ভিতরের মানও একইভাবে
+* লেখা (string) বা অন্য বস্তুর লেখায় আলাদা করে থাকা ইংরেজি সংখ্যাও
+  বাংলা হয় (যেমন f"{ক} টাকা"), তবে শব্দের সাথে লাগানো অঙ্ক বদলায় না
+  (file2.txt, x2, 0x1f অপরিবর্তিত থাকে)
+
+এটা শুধু দেখানোর সময় হয়। ভিতরের হিসাব, `লেখা()`, `print()` আগের মতোই থাকে।
+বন্ধ করতে: কোডে `বাংলা_আউটপুট(মিথ্যা)`, অথবা `josna --en ফাইল.jn`,
+অথবা পরিবেশ চলক JOSNA_OUTPUT=en।
+"""
+
+from __future__ import annotations
+
+import builtins
+import os
+import re
+import sys
+
+_TO_BN = str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯")
+
+# আলাদা করে থাকা সংখ্যা: আগে-পরে ইংরেজি অক্ষর, অঙ্ক বা _ নেই
+_NUMBER = re.compile(
+    r"(?<![A-Za-z0-9_])[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?(?![A-Za-z0-9_])"
+)
+
+_enabled = os.environ.get("JOSNA_OUTPUT", "").lower() not in ("en", "english", "0", "off")
+
+
+def set_bangla(on: bool = True):
+    """বাংলা আউটপুট চালু (সত্য) বা বন্ধ (মিথ্যা) করে।"""
+    global _enabled
+    _enabled = bool(on)
+
+
+def is_bangla() -> bool:
+    return _enabled
+
+
+def bn_text(text: str) -> str:
+    """লেখার ভিতরে আলাদা করে থাকা ইংরেজি সংখ্যাগুলো বাংলা অঙ্কে বদলায়।"""
+    return _NUMBER.sub(lambda m: m.group(0).translate(_TO_BN), text)
+
+
+def _value(obj, inner: bool, seen: set) -> str:
+    if obj is True:
+        return "সত্য"
+    if obj is False:
+        return "মিথ্যা"
+    if obj is None:
+        return "কিছুনা"
+    if isinstance(obj, (int, float, complex)) and not isinstance(obj, bool):
+        return repr(obj).translate(_TO_BN)
+    if isinstance(obj, str):
+        return repr(obj) if inner else bn_text(obj)
+
+    kind = type(obj)
+    if kind in (list, tuple, set, frozenset, dict):
+        if id(obj) in seen:
+            return "[...]" if kind is list else "{...}"
+        seen = seen | {id(obj)}
+        if kind is dict:
+            items = ", ".join(f"{_value(k, True, seen)}: {_value(v, True, seen)}" for k, v in obj.items())
+            return "{" + items + "}"
+        parts = [_value(x, True, seen) for x in obj]
+        if kind is list:
+            return "[" + ", ".join(parts) + "]"
+        if kind is tuple:
+            return "(" + parts[0] + ",)" if len(parts) == 1 else "(" + ", ".join(parts) + ")"
+        if not parts:
+            return "set()" if kind is set else "frozenset()"
+        body = "{" + ", ".join(parts) + "}"
+        return body if kind is set else f"frozenset({body})"
+
+    # অন্য সব বস্তু (নিজের শ্রেণী, numpy অ্যারে ...): তার নিজের লেখা, সংখ্যা বাংলায়
+    return bn_text(repr(obj) if inner else str(obj))
+
+
+def format_value(obj, inner: bool = False) -> str:
+    """একটি মানকে বাংলা আউটপুটের লেখায় রূপান্তর করে।"""
+    return _value(obj, inner, set())
+
+
+def show(*values, sep=" ", end="\n", file=None, flush=False):
+    """দেখাও: print এর মতো, তবে বাংলা আউটপুট চালু থাকলে মানগুলো বাংলায় দেখায়।"""
+    if _enabled:
+        values = [format_value(v) for v in values]
+    print(*values, sep=sep, end=end, file=file, flush=flush)
+
+
+def displayhook(value):
+    """REPL এ এক্সপ্রেশনের ফল দেখানোর জন্য।"""
+    if value is None:
+        return
+    builtins._ = None
+    text = format_value(value, inner=True) if _enabled else repr(value)
+    sys.stdout.write(text + "\n")
+    builtins._ = value

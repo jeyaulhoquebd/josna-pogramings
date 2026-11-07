@@ -1,0 +1,12 @@
+{
+  "files.associations": {
+    "*.jn": "josna"
+  },
+  "files.encoding": "utf8",
+  "[josna]": {
+    "editor.tabSize": 4,
+    "editor.insertSpaces": true,
+    "editor.fontFamily": "Consolas, 'Nirmala UI', 'Noto Sans Bengali', monospace"
+  },
+  "terminal.integrated.fontFamily": "Consolas, 'Nirmala UI', 'Noto Sans Bengali', monospace"
+}

@@ -1,0 +1,31 @@
+{
+  "name": "josna-language",
+  "displayName": "জোছনা (Josna) Language",
+  "description": "জোছনা প্রোগ্রামিং ভাষার (.jn) সিনট্যাক্স হাইলাইটিং",
+  "version": "0.1.0",
+  "publisher": "josna",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.60.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "josna",
+        "aliases": ["জোছনা", "Josna"],
+        "extensions": [".jn"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "josna",
+        "scopeName": "source.josna",
+        "path": "./syntaxes/josna.tmLanguage.json"
+      }
+    ]
+  }
+}
