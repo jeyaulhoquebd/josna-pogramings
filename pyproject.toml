@@ -43,4 +43,4 @@ packages = ["josna"]
 version = { attr = "josna._version.__version__" }
 
 [tool.setuptools.package-data]
-josna = ["stdlib/*.jn", "lessons/*.jn"]
+josna = ["stdlib/*.jn", "lessons/*.jn", "site/*.html"]

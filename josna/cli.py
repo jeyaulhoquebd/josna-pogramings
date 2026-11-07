@@ -31,6 +31,7 @@ USAGE = """জোছনা প্রোগ্রামিং ভাষা {versi
   josna convert ফাইল.py          পাইথন কোড জোছনায় রূপান্তর করো (josna রূপান্তর)
         -o নতুন.jn                 কোথায় রাখবে
         --বাংলা-অঙ্ক                সংখ্যাও বাংলা অঙ্কে
+  josna খেলার_মাঠ                ব্রাউজারে খেলার মাঠ, শব্দকোষ আর পাঠ খোলো (josna playground)
 
   josna --python ফাইল.jn         রূপান্তরিত পাইথন কোড দেখাও
   josna --debug ...              পূর্ণ পাইথন traceback সহ চালাও
@@ -214,6 +215,36 @@ def _cmd_convert(args):
     return 1 if failed else 0
 
 
+def _cmd_playground(args):
+    """খেলার মাঠ (ওয়েবসাইট) নিজের কম্পিউটারে খোলো।"""
+    import functools
+    import threading
+    import webbrowser
+    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+    folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), "site")
+    if not os.path.isfile(os.path.join(folder, "index.html")):
+        _eprint("খেলার মাঠের ফাইল পাওয়া যায়নি। জোছনার ফোল্ডারে চালান:  python tools/build_site.py")
+        return 1
+
+    class Quiet(SimpleHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+    port = int(args[0]) if args and args[0].isdigit() else 0
+    server = ThreadingHTTPServer(("127.0.0.1", port), functools.partial(Quiet, directory=folder))
+    url = f"http://localhost:{server.server_address[1]}/"
+    print(f"জোছনার খেলার মাঠ চলছে: {url}   (থামাতে Ctrl+C)")
+    print("প্রথমবার কোড চালাতে ইন্টারনেট লাগে (ব্রাউজারে পাইথন নামানোর জন্য)।")
+    threading.Timer(0.5, lambda: webbrowser.open(url)).start()
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("\nবন্ধ হলো।")
+    finally:
+        server.server_close()
+    return 0
+
+
 def _cmd_doctor(args):
     from .doctor import run_doctor
     return run_doctor()
@@ -234,6 +265,8 @@ COMMANDS = {
     "সাজাও": _cmd_fmt,
     "convert": _cmd_convert,
     "রূপান্তর": _cmd_convert,
+    "playground": _cmd_playground,
+    "খেলার_মাঠ": _cmd_playground,
 }
 
 

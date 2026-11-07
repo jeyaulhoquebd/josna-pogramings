@@ -1,8 +1,8 @@
 {
   "name": "josna-language",
   "displayName": "জোছনা (Josna) Language",
-  "description": "জোছনা প্রোগ্রামিং ভাষা: বাংলায় বুদ্ধিমান সাজেশন (IntelliSense), লাল দাগে ভুল দেখানো, ফাইল আইকন, হাইলাইটিং, স্নিপেট, আর নিখুঁত বাংলা আউটপুট প্যানেল",
-  "version": "0.5.0",
+  "description": "জোছনা প্রোগ্রামিং ভাষা: বাংলায় সাজেশন, লাল দাগে ভুল, ডিবাগার, F12/নাম বদল, কোড সাজানো, পাইথন থেকে রূপান্তর, টেবিল-চার্টসহ নিখুঁত বাংলা আউটপুট প্যানেল",
+  "version": "0.6.0",
   "publisher": "josna",
   "license": "MIT",
   "icon": "images/icon.png",
@@ -16,7 +16,9 @@
   "categories": [
     "Programming Languages",
     "Snippets",
-    "Linters"
+    "Linters",
+    "Debuggers",
+    "Formatters"
   ],
   "keywords": ["bangla", "bengali", "josna", "জোছনা"],
   "main": "./extension.js",
