@@ -26,6 +26,7 @@ classifiers = [
 [project.optional-dependencies]
 ai = ["numpy", "scikit-learn"]
 jupyter = ["ipykernel"]
+editor = ["jedi"]
 
 [project.scripts]
 josna = "josna.cli:main"

@@ -13,6 +13,7 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { activateDiagnostics, registerTerminalLinks, openLocation } = require("./diagnostics");
+const { activateIntellisense } = require("./intellisense");
 
 const BANGLA_FONTS = "'Nirmala UI', 'Noto Sans Bengali', 'Kalpurush', 'SolaimanLipi', 'Vrinda', sans-serif";
 
@@ -393,6 +394,8 @@ function activate(context) {
   );
   // টাইপ করার সাথে সাথে ভুলের নিচে লাল দাগ
   diagnostics = activateDiagnostics(context, checkServerInfo);
+  // সাজেশন, প্যারামিটারের ইঙ্গিত আর বাংলা ব্যাখ্যা (একই পাইথন সার্ভার দিয়ে)
+  activateIntellisense(context, diagnostics.server);
   // টার্মিনালের ত্রুটি-বার্তায় ক্লিক করে ফাইলের লাইনে যাওয়া
   registerTerminalLinks(context);
 }

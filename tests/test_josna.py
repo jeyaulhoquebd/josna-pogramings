@@ -18,6 +18,11 @@ from josna.keywords import ALIASES, KEYWORDS  # noqa: E402
 FILENAME = "<জোছনা-পরীক্ষা>"
 
 
+def _have_module(name):
+    import importlib.util
+    return importlib.util.find_spec(name) is not None
+
+
 def run(source):
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
@@ -342,6 +347,85 @@ class CheckerTests(unittest.TestCase):
         self.assertEqual(replies[0]["id"], 3)
         self.assertEqual(replies[0]["problems"][0]["severity"], "error")
         self.assertIn("error", replies[1])  # ভাঙা অনুরোধেও পরীক্ষক বন্ধ হয় না
+
+
+class IntelliSenseTests(unittest.TestCase):
+    def _complete(self, src, trigger=""):
+        from josna.complete import complete
+        lines = src.split("\n")
+        items = complete(src, len(lines), len(lines[-1]), "x.jn", trigger)["items"]
+        return [i["label"] for i in sorted(items, key=lambda i: (i["sort"], i["label"]))]
+
+    def test_block_followers_come_first(self):
+        self.assertEqual(set(self._complete("যদি ক:\n    পাস\nন")[:2]), {"নাহলে", "নাহলে যদি"})
+        self.assertEqual(set(self._complete("চেষ্টা:\n    পাস\nধ")[:2]), {"ধরো", "অবশেষে"})
+
+    def test_next_word_after_space(self):
+        self.assertEqual(self._complete("প্রতিটি ফল ", " "), ["মধ্যে"])
+        self.assertEqual(self._complete("থেকে গণিত ", " "), ["আমদানি"])
+        self.assertEqual(self._complete("নাহলে ", " "), ["যদি"])
+        self.assertEqual(self._complete("ক = ১ ", " "), [])  # সাধারণ স্পেসে কিছু ভেসে উঠবে না
+
+    def test_english_and_roman_find_bangla_keywords(self):
+        from josna.complete import complete
+        items = {i["label"]: i for i in complete("i", 1, 1, "x.jn")["items"]}
+        self.assertIn("if", items["যদি"]["filter"])
+        self.assertIn("jodi", items["যদি"]["filter"])
+        self.assertIn("print", items["দেখাও"]["filter"])
+        self.assertEqual(items["দেখাও"]["insert"], "দেখাও($0)")
+
+    def test_own_names_and_nothing_in_strings(self):
+        labels = self._complete("মোট = ০\nকাজ যোগ(ক, খ):\n    ফেরত ক\nদেখাও(ম")
+        self.assertIn("মোট", labels)
+        self.assertIn("যোগ", labels)
+        self.assertEqual(self._complete("দেখাও('দে"), [])
+        self.assertEqual(self._complete("# মন্তব্য দে"), [])
+
+    def test_josna_module_and_self_members(self):
+        labels = self._complete("আমদানি গণিত\nগণিত.")
+        self.assertIn("ফ্যাক্টরিয়াল", labels)
+        self.assertIn("মৌলিক_কিনা", labels)
+        src = "শ্রেণী ছাত্র:\n    কাজ __শুরু__(নিজ, নাম):\n        নিজ.নাম = নাম\n    কাজ ক(নিজ):\n        ফেরত নিজ."
+        self.assertEqual(set(self._complete(src)), {"নাম", "ক"})
+
+    def test_import_suggests_josna_libraries(self):
+        labels = self._complete("আমদানি ", " ")
+        for name in ("গণিত", "বাংলা", "এআই"):
+            self.assertIn(name, labels)
+
+    @unittest.skipUnless(_have_module("jedi"), "jedi নেই")
+    def test_list_methods_in_bangla(self):
+        labels = self._complete("ফল = [১, ২]\nফল.যো")
+        self.assertIn("যোগকরো", labels)
+
+    def test_signature_help(self):
+        from josna.complete import signature
+        s = signature("দেখাও('ক', ", 1, 11, "x.jn")
+        self.assertEqual(s["params"][0], "*মানগুলো")
+        self.assertEqual(s["active"], 0)
+        s = signature("দেখাও('ক', sep=", 1, 15, "x.jn")
+        self.assertEqual(s["active"], 1)
+        src = "কাজ যোগ(ক, খ=২):\n    ফেরত ক\nযোগ(১, "
+        s = signature(src, 3, 7, "x.jn")
+        self.assertEqual((s["label"], s["active"]), ("যোগ(ক, খ=2)", 1))
+        self.assertIsNone(signature("ক = ১", 1, 5, "x.jn"))
+
+    def test_hover_in_bangla(self):
+        from josna.complete import hover
+        self.assertIn("`if`", hover("যদি সত্য:", 1, 1, "x.jn")["md"])
+        self.assertIn("elif", hover("নাহলে যদি ক:", 1, 7, "x.jn")["md"])
+        h = hover("কাজ যোগ(ক):\n    '''যোগ করে'''\n    ফেরত ক\nযোগ(১)", 4, 1, "x.jn")
+        self.assertIn("যোগ করে", h["md"])
+
+    def test_server_handles_complete(self):
+        import json
+        from josna.checker import serve
+        req = {"id": 1, "op": "complete", "path": "x.jn", "source": "প্রতিটি ক ", "line": 1, "col": 11,
+               "trigger": " "}
+        out = io.StringIO()
+        serve(io.StringIO(json.dumps(req) + "\n"), out)
+        reply = json.loads(out.getvalue())
+        self.assertEqual([i["label"] for i in reply["items"]], ["মধ্যে"])
 
 
 class ColorAndErrorFileTests(unittest.TestCase):

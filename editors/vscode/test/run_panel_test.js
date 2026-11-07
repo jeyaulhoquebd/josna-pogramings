@@ -29,7 +29,21 @@ class Diagnostic {
   constructor(range, message, severity) { this.range = range; this.message = message; this.severity = severity; }
 }
 
+const providers = {};
+class CompletionItem { constructor(label, kind) { this.label = label; this.kind = kind; } }
+class CompletionList { constructor(items, isIncomplete) { this.items = items; this.isIncomplete = isIncomplete; } }
+class SnippetString { constructor(value) { this.value = value; } }
+class MarkdownString { constructor(value) { this.value = value; } }
+class SignatureHelp { constructor() { this.signatures = []; } }
+class SignatureInformation { constructor(label, doc) { this.label = label; this.documentation = doc; } }
+class ParameterInformation { constructor(label) { this.label = label; } }
+class Hover { constructor(contents, range) { this.contents = contents; this.range = range; } }
+
 const fakeVscode = {
+  CompletionItem, CompletionList, SnippetString, MarkdownString,
+  SignatureHelp, SignatureInformation, ParameterInformation, Hover,
+  CompletionItemKind: { Text: 0, Method: 1, Function: 2, Field: 4, Variable: 5, Class: 6, Module: 8,
+    Property: 9, Keyword: 13, Snippet: 14, Constant: 20 },
   ViewColumn: { Beside: -2, One: 1 },
   ConfigurationTarget: { Global: 1, Workspace: 2 },
   DiagnosticSeverity: { Error: 0, Warning: 1, Information: 2, Hint: 3 },
@@ -38,6 +52,9 @@ const fakeVscode = {
   Diagnostic,
   Uri: { file: (p) => ({ fsPath: p, scheme: "file", toString: () => "file://" + p }) },
   languages: {
+    registerCompletionItemProvider: (sel, p, ...triggers) => { providers.completion = p; providers.triggers = triggers; return { dispose() {} }; },
+    registerSignatureHelpProvider: (sel, p) => { providers.signature = p; return { dispose() {} }; },
+    registerHoverProvider: (sel, p) => { providers.hover = p; return { dispose() {} }; },
     createDiagnosticCollection: (name) => {
       const map = new Map();
       collections[name] = map;
@@ -182,6 +199,43 @@ function waitFor(pred, ms = 20000) {
   const clean = await server.check("z.jn", "দেখাও('সব ঠিক')\n");
   assert.deepStrictEqual(clean, []);
   server.dispose();
+
+  // সাজেশন (IntelliSense) — এক্সটেনশনের নিজের সার্ভার দিয়ে
+  const token = { isCancellationRequested: false };
+  const editorDoc = (text) => ({
+    isUntitled: false,
+    uri: { fsPath: path.join(dir, "সাজেশন.jn") },
+    getText: () => text,
+  });
+  const at = (text) => {
+    const lines = text.split("\n");
+    return { line: lines.length - 1, character: lines[lines.length - 1].length };
+  };
+  const suggest = async (text, trigger) => {
+    const list = await providers.completion.provideCompletionItems(editorDoc(text), at(text), token,
+      { triggerCharacter: trigger });
+    return list.items.slice().sort((a, b) => (a.sortText < b.sortText ? -1 : 1));
+  };
+  assert.deepStrictEqual(providers.triggers, [".", " "]);
+  let got = await suggest("যদি ক > ১:\n    দেখাও(ক)\nনা");
+  assert.ok(["নাহলে", "নাহলে যদি"].includes(got[0].label), "যদি ব্লকের পরে নাহলে আগে: " + got[0].label);
+  got = await suggest("প্রতিটি ফল ", " ");
+  assert.deepStrictEqual(got.map((i) => i.label), ["মধ্যে"], "স্পেসের পরে শুধু পরের শব্দ");
+  got = await suggest("দেখ");
+  const show = got.find((i) => i.label === "দেখাও");
+  assert.ok(show && show.insertText.value === "দেখাও($0)" && show.command, "দেখাও( বসবে আর ইঙ্গিত দেখাবে");
+  assert.ok(show.filterText.includes("print"), "ইংরেজি print লিখলেও দেখাও আসবে");
+  const yadi = got.find((i) => i.label === "যদি");
+  assert.ok(yadi && yadi.filterText.includes("if") && yadi.filterText.includes("jodi"));
+  got = await suggest("আমদানি গণিত\nগণিত.");
+  assert.ok(got.some((i) => i.label === "ফ্যাক্টরিয়াল"), "গণিত মডিউলের কাজ আসবে");
+  got = await suggest("ফল = [১, ২]\nফল.যো");
+  assert.ok(got.some((i) => i.label === "যোগকরো"), "তালিকার বাংলা মেথড আসবে");
+  const sig = await providers.signature.provideSignatureHelp(editorDoc("দেখাও('ক', "), at("দেখাও('ক', "), token);
+  assert.strictEqual(sig.signatures[0].label, 'দেখাও(*মানগুলো, sep=" ", end="\\n")');
+  assert.strictEqual(sig.activeParameter, 0, "*মানগুলো সব মান নেয়");
+  const hov = await providers.hover.provideHover(editorDoc("যদি সত্য:"), { line: 0, character: 1 }, token);
+  assert.ok(hov.contents.value.includes("if"), "যদি এর বাংলা ব্যাখ্যা");
 
   // টার্মিনালের ত্রুটি-বার্তায় ক্লিকযোগ্য লিঙ্ক
   const links = linkProvider.provideTerminalLinks({ line: '  ফাইল "examples\\hello.jn", লাইন ১২, মূল অংশে' });

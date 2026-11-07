@@ -1,8 +1,8 @@
 {
   "name": "josna-language",
   "displayName": "জোছনা (Josna) Language",
-  "description": "জোছনা প্রোগ্রামিং ভাষা: ফাইল আইকন, টাইপ করার সাথে সাথে লাল দাগে ভুল দেখানো, হাইলাইটিং, স্নিপেট, আর নিখুঁত বাংলা আউটপুট প্যানেল",
-  "version": "0.4.0",
+  "description": "জোছনা প্রোগ্রামিং ভাষা: বাংলায় বুদ্ধিমান সাজেশন (IntelliSense), লাল দাগে ভুল দেখানো, ফাইল আইকন, হাইলাইটিং, স্নিপেট, আর নিখুঁত বাংলা আউটপুট প্যানেল",
+  "version": "0.5.0",
   "publisher": "josna",
   "license": "MIT",
   "icon": "images/icon.png",
@@ -113,6 +113,19 @@
         "when": "editorLangId == josna && !inDebugMode"
       }
     ],
+    "configurationDefaults": {
+      "[josna]": {
+        "editor.wordBasedSuggestions": "off",
+        "editor.suggest.snippetsPreventQuickSuggestions": false,
+        "editor.quickSuggestions": {
+          "other": "on",
+          "comments": "off",
+          "strings": "off"
+        },
+        "editor.suggestOnTriggerCharacters": true,
+        "editor.parameterHints.enabled": true
+      }
+    },
     "configuration": {
       "title": "জোছনা",
       "properties": {
@@ -135,6 +148,11 @@
           "type": "number",
           "default": 16,
           "description": "আউটপুট প্যানেলের লেখার আকার।"
+        },
+        "josna.intellisense.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "টাইপ করার সময় সাজেশন, প্যারামিটারের ইঙ্গিত আর মাউস রাখলে বাংলা ব্যাখ্যা দেখাও।"
         },
         "josna.diagnostics.enabled": {
           "type": "boolean",

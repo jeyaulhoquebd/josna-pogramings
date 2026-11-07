@@ -96,23 +96,32 @@ class CheckServer {
       if (!waiter) continue;
       this.pending.delete(reply.id);
       if (reply.error) waiter.reject(new Error(reply.error));
-      else waiter.resolve(reply.problems || []);
+      else waiter.resolve(reply);
     }
   }
 
-  /** @returns {Promise<Array<object>>} */
-  check(filePath, source) {
-    if (!this.ensure()) return Promise.resolve([]);
+  /**
+   * যেকোনো অনুরোধ পাঠাও (op: check, complete, resolve, signature, hover)।
+   * @returns {Promise<object>} পুরো উত্তর
+   */
+  request(payload) {
+    if (!this.ensure()) return Promise.resolve(undefined);
     const id = this.nextId++;
     return new Promise((resolve, reject) => {
       this.pending.set(id, { resolve, reject });
       try {
-        this.proc.stdin.write(JSON.stringify({ id, path: filePath, source }) + "\n");
+        this.proc.stdin.write(JSON.stringify(Object.assign({ id }, payload)) + "\n");
       } catch (e) {
         this.pending.delete(id);
         reject(e);
       }
     });
+  }
+
+  /** @returns {Promise<Array<object>>} */
+  async check(filePath, source) {
+    const reply = await this.request({ op: "check", path: filePath, source });
+    return (reply && reply.problems) || [];
   }
 
   reset() {

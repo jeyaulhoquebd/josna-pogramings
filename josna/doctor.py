@@ -17,6 +17,7 @@ _OPTIONAL = [
     ("pandas", "pandas", "টেবিল আকারের ডেটা বিশ্লেষণ (CSV, Excel)"),
     ("matplotlib", "matplotlib", "গ্রাফ আঁকা"),
     ("ipykernel", "ipykernel", "Jupyter নোটবুকে জোছনা"),
+    ("jedi", "jedi", "VS Code এ numpy সহ পাইথন লাইব্রেরির সাজেশন"),
     ("torch", "torch", "ডিপ লার্নিং (PyTorch)"),
 ]
 

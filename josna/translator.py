@@ -285,6 +285,16 @@ class SourceMap:
                 hi = mid - 1
         return lo + 1, src - self._src_starts[lo]
 
+    def to_python(self, line: int, col: int):
+        """(জোছনা লাইন, কলাম) → (পাইথন লাইন, কলাম)। এডিটরের কার্সর অনুবাদের জন্য।"""
+        import bisect
+        line = max(1, min(line, len(self._src_starts)))
+        offset = self._src_starts[line - 1] + max(0, col)
+        p = bisect.bisect_left(self._pos, offset)
+        p = min(p, len(self.python))
+        lo = bisect.bisect_right(self._py_starts, p) - 1
+        return lo + 1, p - self._py_starts[lo]
+
     def byte_col_to_char(self, line: int, byte_col: int) -> int:
         """পাইথনের ast কলাম (UTF-8 বাইট) কে অক্ষরের কলামে রূপান্তর।"""
         text = self.python_line(line)

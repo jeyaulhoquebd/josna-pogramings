@@ -11,6 +11,7 @@ from __future__ import annotations
 import ast
 import builtins
 import difflib
+import io
 import json
 import sys
 from dataclasses import asdict, dataclass
@@ -168,22 +169,56 @@ def _check_path(path: str) -> list:
 def serve(stdin=None, stdout=None) -> int:
     """এডিটরের জন্য চলতে থাকা পরীক্ষক।
 
-    প্রতি লাইনে একটি JSON অনুরোধ: {"id": .., "path": .., "source": ..}
-    প্রতি লাইনে একটি JSON উত্তর:  {"id": .., "problems": [...]}
+    প্রতি লাইনে একটি JSON অনুরোধ: {"id": .., "op": .., "path": .., "source": .., "line": .., "col": ..}
+    প্রতি লাইনে একটি JSON উত্তর:  {"id": .., ...}
+
+    op: "check" (ভুল খোঁজা, ডিফল্ট), "complete" (সাজেশন), "resolve" (সাজেশনের ব্যাখ্যা),
+        "signature" (প্যারামিটারের ইঙ্গিত), "hover" (মাউস রাখলে ব্যাখ্যা)।
     একবার চালু হলে প্রতিবার পাইথন চালু করার সময় বাঁচে, তাই টাইপ করার সাথে সাথে ফল আসে।
     """
     stdin = stdin or sys.stdin
     stdout = stdout or sys.stdout
+    # আমদানি করা লাইব্রেরি কিছু ছাপলে বা ইনপুট চাইলে যেন উত্তরের ধারা নষ্ট না হয়
+    saved = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = sys.stderr, io.StringIO()
+    if stdin is saved[1]:  # সত্যিকারের এডিটর-সার্ভার: jedi আগেই গরম করে রাখো
+        from .complete import warm_up
+        warm_up()
+    try:
+        _serve_loop(stdin, stdout)
+    finally:
+        sys.stdout, sys.stdin = saved
+    return 0
+
+
+def _handle(req: dict) -> dict:
+    from . import complete as comp
+    op = req.get("op", "check")
+    path = req.get("path") or "<জোছনা>"
+    source = req["source"] if "source" in req else read_source(path)
+    line, col = int(req.get("line", 1)), int(req.get("col", 0))
+    if op == "check":
+        return {"problems": [asdict(p) for p in check_source(source, path)]}
+    if op == "complete":
+        return comp.complete(source, line, col, path, req.get("trigger") or "")
+    if op == "resolve":
+        return {"doc": comp.resolve(req.get("data"))}
+    if op == "signature":
+        return {"signature": comp.signature(source, line, col, path)}
+    if op == "hover":
+        return {"hover": comp.hover(source, line, col, path)}
+    raise ValueError(f"অজানা কাজ: {op}")
+
+
+def _serve_loop(stdin, stdout):
     for raw in stdin:
         raw = raw.strip()
         if not raw:
             continue
         try:
             req = json.loads(raw)
-            path = req.get("path") or "<জোছনা>"
-            source = req["source"] if "source" in req else read_source(path)
-            problems = [asdict(p) for p in check_source(source, path)]
-            reply = {"id": req.get("id"), "problems": problems}
+            reply = _handle(req)
+            reply["id"] = req.get("id")
         except Exception as e:  # noqa: BLE001 — পরীক্ষক কখনও বন্ধ হবে না
             reply = {"id": None, "error": f"{type(e).__name__}: {e}"}
             try:
