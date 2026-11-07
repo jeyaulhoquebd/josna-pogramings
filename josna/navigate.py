@@ -207,14 +207,14 @@ def rename(source: str, line: int, col: int, new_name: str):
     """নাম বদলানোর জায়গাগুলো, অথবা {"error": কারণ}।"""
     tok = _word_at(source, line, col)
     if tok is None:
-        return {"error": "এখানে কোনো নাম নেই"}
+        return {"error_bn": "এখানে কোনো নাম নেই"}
     new = _n(new_name.strip())
     if not new or not new.isidentifier():
-        return {"error": f"'{new_name}' বৈধ নাম নয় (অক্ষর, অঙ্ক আর _ দিয়ে হয়, অঙ্ক দিয়ে শুরু নয়)"}
+        return {"error_bn": f"'{new_name}' বৈধ নাম নয় (অক্ষর, অঙ্ক আর _ দিয়ে হয়, অঙ্ক দিয়ে শুরু নয়)"}
     if new in KEYWORDS or keyword.iskeyword(new) or new in ALIASES:
-        return {"error": f"'{new}' একটি কিওয়ার্ড বা সংরক্ষিত নাম, অন্য নাম দিন"}
+        return {"error_bn": f"'{new}' একটি কিওয়ার্ড বা সংরক্ষিত নাম, অন্য নাম দিন"}
     if tok[3] in KEYWORDS or tok[3] in ALIASES:
-        return {"error": "কিওয়ার্ড বা বিশেষ নাম বদলানো যায় না"}
+        return {"error_bn": "কিওয়ার্ড বা বিশেষ নাম বদলানো যায় না"}
     return {"edits": references(source, line, col), "text": new}
 
 

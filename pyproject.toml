@@ -12,6 +12,7 @@ license = { text = "MIT" }
 keywords = ["bangla", "bengali", "programming-language", "transpiler", "education"]
 classifiers = [
     "Development Status :: 4 - Beta",
+    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
     "Natural Language :: Bengali",
@@ -25,8 +26,12 @@ classifiers = [
 
 [project.optional-dependencies]
 ai = ["numpy", "scikit-learn"]
+data = ["pandas", "openpyxl"]
+chat = ["anthropic"]
+deep = ["torch"]
 jupyter = ["ipykernel"]
-editor = ["jedi"]
+editor = ["jedi", "debugpy"]
+all = ["numpy", "scikit-learn", "pandas", "openpyxl", "anthropic", "ipykernel", "jedi", "debugpy"]
 
 [project.scripts]
 josna = "josna.cli:main"

@@ -718,6 +718,108 @@ class WebsiteModuleTests(unittest.TestCase):
             server.server_close()
 
 
+class ConvertTests(unittest.TestCase):
+    PY = (
+        "import math\n"
+        "class P:\n"
+        "    def __init__(self, x):\n"
+        "        super().__init__()\n"
+        "        self.items = []\n"
+        "def main():\n"
+        "    nums = [3, 1]\n"
+        "    nums.append(2)\n"
+        "    for i, n in enumerate(sorted(nums)):\n"
+        "        if n > 1 and not n == 5:\n"
+        "            print(i, n, sep=': ')\n"
+        "        elif n is None:\n"
+        "            pass\n"
+        "    print(f'{len(nums)} টি')  # মন্তব্য অক্ষত\n"
+        "    return ' '.join(['a']).upper()\n"
+    )
+
+    def test_converts_and_runs_the_same(self):
+        from josna.convert import python_to_josna
+        out = python_to_josna(self.PY)
+        for bn in ("আমদানি math", "শ্রেণী P", "কাজ __শুরু__(self, x)", "অভিভাবক().__শুরু__()",
+                   ".যোগকরো(2)", "প্রতিটি i, n মধ্যে গণনা(সাজাও(nums))", "নাহলে যদি n হলো কিছুনা",
+                   "দেখাও(i, n, sep=': ')", "f'{দৈর্ঘ্য(nums)} টি'", "# মন্তব্য অক্ষত", ".জুড়ে(['a']).বড়হাতের()"):
+            self.assertIn(bn, out)
+        ns, printed = run(out + "ফল = main()\n")
+        self.assertEqual(ns["ফল"], "A")
+        self.assertEqual(printed, "১: ২\n২: ৩\n৩ টি\n")
+
+    def test_shadowed_builtins_and_digits(self):
+        from josna.convert import python_to_josna
+        self.assertEqual(python_to_josna("list = [1]\nprint(list)\n"), "list = [1]\nদেখাও(list)\n")
+        self.assertEqual(python_to_josna("x = 25 * 0x1F\n", bangla_digits=True), "x = ২৫ * 0x1F\n")
+        self.assertIn("মিলাও x:", python_to_josna("match x:\n    case 1:\n        pass\n"))
+        self.assertIn("match = 3", python_to_josna("match = 3\n"))  # নরম কিওয়ার্ড নাম হিসেবে
+
+    def test_bad_python_gives_bangla_error(self):
+        from josna.convert import ConvertError, python_to_josna
+        with self.assertRaises(ConvertError) as ctx:
+            python_to_josna("def f(:\n")
+        self.assertIn("লাইন", str(ctx.exception))
+
+    def test_cli(self):
+        with tempfile.TemporaryDirectory() as folder:
+            src = _write(folder, "a.py", "print(len('abc'))\n")
+            from josna.cli import main
+            code, _ = _quiet(main, ["convert", src])
+            self.assertEqual(code, 0)
+            with open(os.path.join(folder, "a.jn"), encoding="utf-8") as fh:
+                self.assertEqual(fh.read(), "দেখাও(দৈর্ঘ্য('abc'))\n")
+
+
+class FormatterTests(unittest.TestCase):
+    def test_formats_and_keeps_meaning(self):
+        from josna.formatter import format_source
+        messy = ("কাজ যোগ(ক,খ=২):\n  ফল=ক+খ   \n  যদি ফল==৫ :# মন্তব্য\n        দেখাও('ক,খ',sep='')\n"
+                 "  ফেরত ফল\n\n\n\n\nদেখাও(যোগ(১,২))")
+        expected = ("কাজ যোগ(ক, খ=২):\n    ফল = ক+খ\n    যদি ফল == ৫:  # মন্তব্য\n        দেখাও('ক,খ', sep='')\n"
+                    "    ফেরত ফল\n\n\nদেখাও(যোগ(১, ২))\n")
+        self.assertEqual(format_source(messy), expected)
+        self.assertEqual(format_source(expected), expected)  # দ্বিতীয়বার কিছু বদলায় না
+
+    def test_broken_code_is_left_alone(self):
+        from josna.formatter import format_source
+        self.assertEqual(format_source("যদি ক\n  দেখাও(১)\n"), "যদি ক\n  দেখাও(১)\n")
+
+    def test_examples_are_stable(self):
+        from josna.formatter import format_source
+        for name in os.listdir(os.path.join(ROOT, "examples")):
+            if name.endswith(".jn"):
+                with open(os.path.join(ROOT, "examples", name), encoding="utf-8") as fh:
+                    once = format_source(fh.read())
+                self.assertEqual(format_source(once), once, name)
+
+
+class NavigateTests(unittest.TestCase):
+    SRC = ("মোট = ০\nকাজ যোগ(ক, খ):\n    '''মোট নয়'''\n    ফেরত ক + খ  # মোট\n"
+           "শ্রেণী ছাত্র:\n    কাজ __শুরু__(নিজ, নাম):\n        নিজ.নাম = নাম\n    কাজ পরিচয়(নিজ):\n"
+           "        ফেরত নিজ.নাম\nমোট = যোগ(মোট, ১)\n")
+
+    def test_definition_references_rename_symbols(self):
+        from josna import navigate as nv
+        line10 = self.SRC.split("\n")[9]
+        self.assertEqual(nv.definition(self.SRC, 10, line10.index("যোগ"))[0]["line"], 2)
+        self.assertEqual(nv.definition(self.SRC, 10, line10.rindex("মোট"))[0]["line"], 1)
+        self.assertEqual(nv.definition(self.SRC, 9, 18)[0]["line"], 7)  # নিজ.নাম → নিজ.নাম = নাম
+        refs = nv.references(self.SRC, 1, 0)
+        self.assertEqual([r["line"] for r in refs], [1, 10, 10])  # লেখা আর মন্তব্যের মোট বাদ
+        self.assertIn("error_bn", nv.rename(self.SRC, 1, 0, "যদি"))
+        self.assertEqual(len(nv.rename(self.SRC, 1, 0, "সমষ্টি")["edits"]), 3)
+        syms = nv.symbols(self.SRC)
+        self.assertEqual([s["name"] for s in syms], ["মোট", "যোগ", "ছাত্র"])
+        self.assertEqual([c["name"] for c in syms[2]["children"]], ["__শুরু__", "পরিচয়"])
+
+    def test_josna_module_definition(self):
+        from josna import navigate as nv
+        src = "আমদানি গণিত\nগণিত.মৌলিক_কিনা(৭)\n"
+        found = nv.definition(src, 2, 7, "x.jn")[0]
+        self.assertTrue(found["path"].endswith("গণিত.jn"))
+
+
 class ColorAndErrorFileTests(unittest.TestCase):
     def test_no_color_when_not_a_terminal(self):
         from josna import colors

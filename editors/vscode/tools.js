@@ -63,7 +63,7 @@ function activateTools(context, server, env) {
     async provideRenameEdits(doc, pos, newName) {
       const reply = await ask(Object.assign(base(doc, pos), { op: "rename", new_name: newName }));
       if (!reply) return undefined;
-      if (reply.error) throw new Error(reply.error);
+      if (reply.error_bn) throw new Error(reply.error_bn);
       const edit = new vscode.WorkspaceEdit();
       for (const loc of reply.edits || []) edit.replace(doc.uri, rangeOf(loc), reply.text);
       return edit;
