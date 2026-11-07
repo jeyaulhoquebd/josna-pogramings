@@ -22,6 +22,9 @@ USAGE = """জোছনা প্রোগ্রামিং ভাষা {versi
   josna build [উৎস] -o গন্তব্য     পুরো প্রোজেক্ট সাধারণ পাইথনে রূপান্তর করো
   josna new নাম                  নতুন প্রোজেক্ট তৈরি করো
   josna jupyter                  Jupyter এ "জোছনা" কার্নেল ইনস্টল করো
+  josna শেখো [নম্বর]             বাংলায় প্রোগ্রামিং ও এআই শেখার পাঠ (josna learn)
+        --কপি                      পাঠের ফাইল এই ফোল্ডারে কপি করো
+  josna doctor                   কম্পিউটারে সব ঠিক আছে কিনা পরীক্ষা করো
 
   josna --python ফাইল.jn         রূপান্তরিত পাইথন কোড দেখাও
   josna --debug ...              পূর্ণ পাইথন traceback সহ চালাও
@@ -109,12 +112,26 @@ def _cmd_jupyter(args):
     return install_kernel()
 
 
+def _cmd_learn(args):
+    from .learn import run_learn
+    return run_learn(args)
+
+
+def _cmd_doctor(args):
+    from .doctor import run_doctor
+    return run_doctor()
+
+
 COMMANDS = {
     "check": _cmd_check,
     "test": _cmd_test,
     "build": _cmd_build,
     "new": _cmd_new,
     "jupyter": _cmd_jupyter,
+    "learn": _cmd_learn,
+    "শেখো": _cmd_learn,
+    "doctor": _cmd_doctor,
+    "ডাক্তার": _cmd_doctor,
 }
 
 

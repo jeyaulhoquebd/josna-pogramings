@@ -44,15 +44,27 @@ def bn_text(text: str) -> str:
     return _NUMBER.sub(lambda m: m.group(0).translate(_TO_BN), text)
 
 
+def _is_numpy_scalar(obj) -> bool:
+    kind = type(obj)
+    return kind.__module__ == "numpy" and getattr(obj, "ndim", None) == 0 and hasattr(obj, "item")
+
+
 def _value(obj, inner: bool, seen: set) -> str:
+    if _is_numpy_scalar(obj):
+        # np.float64(77.5) এর বদলে শুধু ৭৭.৫
+        obj = obj.item()
     if obj is True:
         return "সত্য"
     if obj is False:
         return "মিথ্যা"
     if obj is None:
         return "কিছুনা"
-    if isinstance(obj, (int, float, complex)) and not isinstance(obj, bool):
-        return repr(obj).translate(_TO_BN)
+    if isinstance(obj, int) and not isinstance(obj, bool):
+        return int.__repr__(obj).translate(_TO_BN)
+    if isinstance(obj, float):
+        return float.__repr__(obj).translate(_TO_BN)
+    if isinstance(obj, complex):
+        return complex.__repr__(obj).translate(_TO_BN)
     if isinstance(obj, str):
         return repr(obj) if inner else bn_text(obj)
 

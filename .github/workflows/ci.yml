@@ -26,7 +26,7 @@ jobs:
       - name: ইউনিট টেস্ট
         run: python -m unittest discover -s tests -v
       - name: উদাহরণে ভুল খোঁজা
-        run: python -m josna check --strict examples josna/stdlib
+        run: python -m josna check --strict examples josna/stdlib josna/lessons tests
       - name: জোছনায় লেখা পরীক্ষা
         run: python -m josna test tests
       - name: VS Code এক্সটেনশনের রানার পরীক্ষা

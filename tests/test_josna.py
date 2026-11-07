@@ -459,6 +459,91 @@ class RealIPythonTests(unittest.TestCase):
         self.assertIn("নাম-ত্রুটি", out.getvalue())
 
 
+def _have(*modules):
+    import importlib.util
+    return all(importlib.util.find_spec(m) is not None for m in modules)
+
+
+class LearnTests(unittest.TestCase):
+    def test_lessons_are_numbered_and_described(self):
+        from josna.learn import lessons
+        found = lessons()
+        self.assertGreaterEqual(len(found), 10)
+        self.assertEqual([l.number for l in found], list(range(1, len(found) + 1)))
+        for lesson in found:
+            self.assertTrue(lesson.title, lesson.path)
+            self.assertTrue(lesson.explanation, lesson.path)
+
+    def test_list_and_bad_number(self):
+        from josna.learn import run_learn
+        self.assertEqual(_quiet(run_learn, [])[0], 0)
+        self.assertEqual(_quiet(run_learn, ["৯৯"])[0], 2)
+        self.assertEqual(_quiet(run_learn, ["abc"])[0], 2)
+
+    def test_every_lesson_runs(self):
+        from josna.learn import lessons, run_learn
+        for lesson in lessons():
+            with self.subTest(lesson=lesson.number):
+                if lesson.missing():
+                    self.skipTest(f"লাইব্রেরি নেই: {lesson.missing()}")
+                code, out = _quiet(run_learn, [str(lesson.number)])
+                self.assertEqual(code, 0, out)
+                self.assertIn("ফলাফল", out)
+
+    def test_copy(self):
+        from josna.learn import run_learn
+        with tempfile.TemporaryDirectory() as folder:
+            old = os.getcwd()
+            os.chdir(folder)
+            try:
+                self.assertEqual(_quiet(run_learn, ["১", "--কপি"])[0], 0)
+                self.assertTrue(os.path.isfile("পাঠ_১.jn"))
+                self.assertEqual(_quiet(run_learn, ["১", "--কপি"])[0], 2)  # আগে থেকেই আছে
+            finally:
+                os.chdir(old)
+
+
+@unittest.skipUnless(_have("numpy", "sklearn"), "numpy/scikit-learn নেই")
+class AIModuleTests(unittest.TestCase):
+    def test_all_methods_and_datasets(self):
+        ns, _ = run(
+            "আমদানি এআই\n"
+            "ত = এআই.ডেটাসেট(\"আইরিস\")\n"
+            "ক, খ, গ, ঘ = এআই.প্রশিক্ষণ_পরীক্ষা_ভাগ(ত.X, ত.y)\n"
+            "ক, খ = এআই.মাপ_ঠিক_করো(ক, খ)\n"
+            "ফল = {প: এআই.শ্রেণীবিভাজক(প).শেখো(ক, গ).নির্ভুলতা(খ, ঘ)\n"
+            "      প্রতিটি প মধ্যে [\"বন\", \"গাছ\", \"প্রতিবেশী\", \"লজিস্টিক\", \"নিউরাল\"]}\n"
+            "সব_ডেটা = {ন: দৈর্ঘ্য(এআই.ডেটাসেট(ন)) প্রতিটি ন মধ্যে এআই.ডেটাসেটগুলো()}\n"
+            "দল = এআই.দল_বিভাজক(৩).শেখো(ত.X).দল(ত.X)\n"
+            "রেখা = এআই.রেখা_অনুমানকারী().শেখো([[১], [২], [৩]], [২, ৪, ৬]).অনুমান([[১০]])[০]\n"
+            "ব্যাখ্যা = এআই.শ্রেণীবিভাজক(\"নিউরাল\").ব্যাখ্যা()\n"
+        )
+        for method, accuracy in ns["ফল"].items():
+            self.assertGreater(accuracy, 0.85, method)
+        self.assertEqual(len(ns["সব_ডেটা"]), 5)
+        self.assertEqual(len(set(ns["দল"])), 3)
+        self.assertAlmostEqual(ns["রেখা"], 20.0, places=5)
+        self.assertIn("নিউরাল", ns["ব্যাখ্যা"])
+
+    def test_untrained_and_bad_method(self):
+        msg = error_text("আমদানি এআই\nএআই.শ্রেণীবিভাজক().অনুমান([[১, ২, ৩, ৪]])\n")
+        self.assertIn("শেখো", msg)
+        msg = error_text("আমদানি এআই\nএআই.শ্রেণীবিভাজক(\"জাদু\")\n")
+        self.assertIn("পদ্ধতি নেই", msg)
+
+    def test_numpy_scalars_print_cleanly(self):
+        _, out = run("আমদানি numpy হিসেবে np\nদেখাও(np.float64(৭৭.৫), [np.int64(৯), np.bool_(সত্য)])\n")
+        self.assertEqual(out, "৭৭.৫ [৯, সত্য]\n")
+
+
+class DoctorTests(unittest.TestCase):
+    def test_runs(self):
+        from josna.doctor import run_doctor
+        code, out = _quiet(run_doctor)
+        self.assertIn(code, (0, 1))
+        self.assertIn("পাইথন", out)
+
+
 class CliTests(unittest.TestCase):
     def test_version_and_help(self):
         from josna.cli import main

@@ -1,0 +1,99 @@
+"""`josna doctor`: জোছনা চালানোর জন্য কম্পিউটারে সব ঠিক আছে কিনা পরীক্ষা।"""
+
+from __future__ import annotations
+
+import importlib.util
+import os
+import shutil
+import subprocess
+import sys
+
+from ._version import __version__
+
+_OPTIONAL = [
+    # (আমদানির নাম, pip নাম, কী কাজে লাগে)
+    ("numpy", "numpy", "সংখ্যার হিসাব, এআই এর ভিত্তি (পাঠ ৪–১০)"),
+    ("sklearn", "scikit-learn", "মেশিন লার্নিং — এআই মডিউল (পাঠ ৫–১০)"),
+    ("pandas", "pandas", "টেবিল আকারের ডেটা বিশ্লেষণ (CSV, Excel)"),
+    ("matplotlib", "matplotlib", "গ্রাফ আঁকা"),
+    ("ipykernel", "ipykernel", "Jupyter নোটবুকে জোছনা"),
+    ("torch", "torch", "ডিপ লার্নিং (PyTorch)"),
+]
+
+
+def _ok(msg):
+    print(f"  ✓ {msg}")
+
+
+def _warn(msg, fix=None):
+    print(f"  ⚠ {msg}")
+    if fix:
+        print(f"      সমাধান: {fix}")
+
+
+def _bad(msg, fix=None):
+    print(f"  ✗ {msg}")
+    if fix:
+        print(f"      সমাধান: {fix}")
+
+
+def run_doctor() -> int:
+    problems = 0
+    print(f"জোছনা ডাক্তার — সংস্করণ {__version__}\n")
+
+    print("মূল জিনিস:")
+    if sys.version_info >= (3, 9):
+        _ok(f"পাইথন {sys.version.split()[0]} ({sys.executable})")
+    else:
+        problems += 1
+        _bad(f"পাইথন {sys.version.split()[0]} — অন্তত ৩.৯ দরকার", "https://www.python.org/downloads/")
+
+    encoding = (getattr(sys.stdout, "encoding", "") or "").lower()
+    if "utf" in encoding:
+        _ok(f"আউটপুটের এনকোডিং {encoding}")
+    else:
+        _warn(f"আউটপুটের এনকোডিং {encoding or 'অজানা'} — বাংলা ভেঙে যেতে পারে",
+              "পরিবেশ চলক PYTHONIOENCODING=utf-8 দিন (josna কমান্ড নিজে থেকেই ঠিক করে নেয়)")
+
+    josna_cmd = shutil.which("josna")
+    if josna_cmd:
+        _ok(f"josna কমান্ড পাওয়া গেছে ({josna_cmd})")
+    else:
+        _warn("josna কমান্ড PATH এ নেই — 'python -m josna' দিয়ে চালাতে হবে",
+              "জোছনার ফোল্ডারে চালান: pip install -e .  তারপর Scripts ফোল্ডারটি PATH এ যোগ করুন")
+
+    print("\nঐচ্ছিক লাইব্রেরি:")
+    for module, pip_name, purpose in _OPTIONAL:
+        if importlib.util.find_spec(module) is not None:
+            _ok(f"{pip_name} — {purpose}")
+        else:
+            _warn(f"{pip_name} নেই — {purpose}", f"pip install {pip_name}")
+
+    print("\nএডিটর:")
+    code = shutil.which("code")
+    if not code:
+        _warn("VS Code এর 'code' কমান্ড পাওয়া যায়নি", "https://code.visualstudio.com থেকে VS Code ইনস্টল করুন")
+    else:
+        try:
+            result = subprocess.run([code, "--list-extensions"], capture_output=True, text=True, timeout=20,
+                                    shell=sys.platform == "win32")
+            installed = "josna.josna-language" in result.stdout
+        except (OSError, subprocess.SubprocessError):
+            installed = None
+        if installed:
+            _ok("VS Code এ জোছনা এক্সটেনশন ইনস্টল আছে (F5 চাপলে নিখুঁত বাংলা আউটপুট)")
+        elif installed is False:
+            _warn("VS Code এ জোছনা এক্সটেনশন নেই",
+                  "code --install-extension editors/josna-language-<সংস্করণ>.vsix")
+        else:
+            _warn("VS Code এক্সটেনশন পরীক্ষা করা গেল না")
+
+    if os.environ.get("JOSNA_NO_CACHE"):
+        print("\nনোট: JOSNA_NO_CACHE চালু আছে — .jn মডিউল প্রতিবার নতুন করে কম্পাইল হবে।")
+
+    print()
+    if problems:
+        print(f"{problems}টি জরুরি সমস্যা আছে। উপরের সমাধান দেখুন।")
+        return 1
+    print("সব ঠিক আছে! শুরু করতে:  josna শেখো")
+    return 0
