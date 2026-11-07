@@ -42,6 +42,7 @@ COMMON_WORDS = {
     "sundor": "সুন্দর", "khushi": "খুশি", "dukkho": "দুঃখ", "porbo": "পড়বো", "pori": "পড়ি",
     "lekha": "লেখা", "kolkata": "কলকাতা", "rajdhani": "রাজধানী", "swami": "স্বামী",
     "shikkha": "শিক্ষা", "desh": "দেশ", "manush": "মানুষ", "boi": "বই", "school": "স্কুল",
+    "shonar": "সোনার", "sonar": "সোনার", "ma": "মা", "baba": "বাবা", "bhai": "ভাই", "bon": "বোন",
     "program": "প্রোগ্রাম", "programming": "প্রোগ্রামিং", "computer": "কম্পিউটার",
 }
 

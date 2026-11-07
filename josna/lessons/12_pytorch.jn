@@ -1,0 +1,61 @@
+# পাঠ ১২: PyTorch — পেশাদার ডিপ লার্নিং লাইব্রেরি
+# দরকার: torch scikit-learn
+#
+# পাঠ ১১ এ যে নেটওয়ার্ক নিজের হাতে বানিয়েছিলাম, PyTorch দিয়ে সেটা কয়েক লাইনে হয়।
+# PyTorch নিজেই "পিছনে চলা" (backpropagation) হিসাব করে — একে বলে autograd।
+# ChatGPT, Claude, ছবি আঁকার এআই — বেশিরভাগ আধুনিক এআই এই ধরনের লাইব্রেরিতে বানানো।
+#
+# PyTorch এর মূল চারটি জিনিস:
+#   • টেনসর (tensor): numpy অ্যারের মতো, তবে ঢাল (gradient) মনে রাখে, GPU তেও চলে
+#   • nn.Sequential: স্তরগুলো সাজিয়ে একটি মডেল
+#   • ক্ষতির কাজ (loss): CrossEntropyLoss — সফটম্যাক্স আর ক্রস-এনট্রপি একসাথে
+#   • অপ্টিমাইজার: Adam — প্রতিটি ওজন কতটা বদলাবে, নিজেই ঠিক করে
+
+আমদানি torch
+থেকে torch আমদানি nn
+থেকে sklearn.datasets আমদানি load_digits
+থেকে sklearn.model_selection আমদানি train_test_split
+
+torch.manual_seed(০)
+ডেটা = load_digits()
+X_শেখা, X_পরীক্ষা, y_শেখা, y_পরীক্ষা = train_test_split(
+    ডেটা.data / ১৬.০, ডেটা.target, test_size=০.২, random_state=০)
+
+# numpy থেকে টেনসর
+X_শেখা = torch.tensor(X_শেখা, dtype=torch.float32)
+X_পরীক্ষা = torch.tensor(X_পরীক্ষা, dtype=torch.float32)
+y_শেখা = torch.tensor(y_শেখা)
+y_পরীক্ষা = torch.tensor(y_পরীক্ষা)
+
+মডেল = nn.Sequential(
+    nn.Linear(৬৪, ১২৮), nn.ReLU(),
+    nn.Dropout(০.১),                 # শেখার সময় কিছু নিউরন বন্ধ রাখে: মুখস্থ (overfitting) কমায়
+    nn.Linear(১২৮, ৬৪), nn.ReLU(),
+    nn.Linear(৬৪, ১০),
+)
+ওজনের_সংখ্যা = যোগফল(প.numel() প্রতিটি প মধ্যে মডেল.parameters())
+দেখাও(f"মডেলে মোট {ওজনের_সংখ্যা}টি ওজন শিখবে\n")
+
+ক্ষতির_কাজ = nn.CrossEntropyLoss()
+অপ্টিমাইজার = torch.optim.Adam(মডেল.parameters(), lr=০.০০৫)
+
+প্রতিটি যুগ মধ্যে পরিসর(১, ২১):
+    মডেল.train()
+    ক্রম = torch.randperm(দৈর্ঘ্য(X_শেখা))
+    প্রতিটি শুরু মধ্যে পরিসর(০, দৈর্ঘ্য(ক্রম), ৩২):
+        i = ক্রম[শুরু:শুরু + ৩২]
+        অপ্টিমাইজার.zero_grad()                      # আগের ঢাল মুছে ফেলা
+        ক্ষতি = ক্ষতির_কাজ(মডেল(X_শেখা[i]), y_শেখা[i])
+        ক্ষতি.backward()                              # PyTorch নিজেই পিছনে চলে
+        অপ্টিমাইজার.step()                            # ওজন ঠিক করা
+
+    যদি যুগ % ৫ == ০:
+        মডেল.eval()
+        সাথে torch.no_grad():
+            নির্ভুলতা = (মডেল(X_পরীক্ষা).argmax(১) == y_পরীক্ষা).float().mean().item()
+        দেখাও(f"যুগ {যুগ:>২}:  শেষ ক্ষতি = {ক্ষতি.item():.৩f}   পরীক্ষায় নির্ভুলতা = {নির্ভুলতা * ১০০:.১f}%")
+
+# শেখা মডেল ফাইলে রাখা আর আবার খোলা যায়
+torch.save(মডেল.state_dict(), "অঙ্ক_চেনা_মডেল.pt")
+দেখাও("\nমডেল রাখা হয়েছে: অঙ্ক_চেনা_মডেল.pt")
+দেখাও("আবার খুলতে:  মডেল.load_state_dict(torch.load(\"অঙ্ক_চেনা_মডেল.pt\"))")
