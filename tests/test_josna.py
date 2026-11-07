@@ -425,6 +425,40 @@ class IPythonTests(unittest.TestCase):
         self.assertEqual(shell.input_transformers_cleanup, [])
 
 
+try:
+    import IPython  # noqa: F401
+    HAVE_IPYTHON = True
+except ImportError:
+    HAVE_IPYTHON = False
+
+
+@unittest.skipUnless(HAVE_IPYTHON, "IPython ইনস্টল নেই")
+class RealIPythonTests(unittest.TestCase):
+    def setUp(self):
+        from IPython.core.interactiveshell import InteractiveShell
+        self.shell = InteractiveShell.instance()
+        self.shell.run_line_magic("load_ext", "josna")
+
+    def tearDown(self):
+        self.shell.run_line_magic("unload_ext", "josna")
+        from IPython.core.interactiveshell import InteractiveShell
+        InteractiveShell.clear_instance()
+
+    def test_cell_runs_and_result_is_bangla(self):
+        result = self.shell.run_cell("কাজ বর্গ(ন):\n    ফেরত ন * ন\nফল = বর্গ(১২)\n")
+        self.assertTrue(result.success)
+        self.assertEqual(self.shell.user_ns["ফল"], 144)
+        text = self.shell.display_formatter.formatters["text/plain"](self.shell.user_ns["ফল"])
+        self.assertEqual(text, "১৪৪")
+
+    def test_error_is_bangla(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            result = self.shell.run_cell("দেখাও(অজানা_নাম)\n")
+        self.assertFalse(result.success)
+        self.assertIn("নাম-ত্রুটি", out.getvalue())
+
+
 class CliTests(unittest.TestCase):
     def test_version_and_help(self):
         from josna.cli import main

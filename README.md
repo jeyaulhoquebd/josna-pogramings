@@ -268,7 +268,11 @@ pip install ipykernel
 josna jupyter
 ```
 
-তারপর Jupyter বা VS Code এর নোটবুকে কার্নেল হিসেবে **"জোছনা (Josna)"** বেছে নিন।
+তারপর Jupyter বা VS Code এর নোটবুকে কার্নেল হিসেবে **"জোছনা (Josna)"** বেছে নিন। নোটবুকে যা পাবেন:
+- **সেলের ফল বাংলায়:** যেমন `১৪৪`, `[১, ৪, ৯]`, `সত্য`
+- **ত্রুটির বার্তা বাংলায়**
+
+নমুনা নোটবুক: [examples/notebook.ipynb](examples/notebook.ipynb)।
 
 ## ৭.২ প্রোডাকশনে চালানো (সার্ভার, Docker)
 

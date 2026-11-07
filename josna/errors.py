@@ -166,10 +166,19 @@ _PIP_NAMES = {
 
 
 def _is_user_file(filename) -> bool:
-    return bool(filename) and (filename.endswith(".jn") or filename.startswith("<জোছনা"))
+    if not filename:
+        return False
+    return (
+        filename.endswith(".jn")
+        or filename.startswith("<জোছনা")
+        or filename.startswith("<ipython-input")  # IPython সেল
+        or "ipykernel_" in filename               # Jupyter নোটবুকের সেল
+    )
 
 
 def _display_path(filename: str) -> str:
+    if "ipykernel_" in filename or filename.startswith("<ipython-input"):
+        return "নোটবুকের সেল"
     if filename.startswith("<"):
         return filename
     try:
