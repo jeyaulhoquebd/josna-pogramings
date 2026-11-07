@@ -13,7 +13,7 @@ import os
 import sys
 import unicodedata
 
-from .translator import compile_source
+from .cache import load_code
 
 EXT = ".jn"
 
@@ -60,8 +60,7 @@ class JosnaLoader(importlib.abc.Loader):
             return f.read()
 
     def exec_module(self, module):
-        code = compile_source(self.get_source(self.fullname), self.path)
-        exec(code, module.__dict__)
+        exec(load_code(self.path), module.__dict__)
 
 
 class JosnaFinder(importlib.abc.MetaPathFinder):

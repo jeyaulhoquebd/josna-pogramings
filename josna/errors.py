@@ -227,6 +227,12 @@ def _hint(exc, tb):
     return None
 
 
+def syntax_message(exc: SyntaxError) -> str:
+    """বাক্যগঠন-ত্রুটির বার্তা বাংলায় (অনুবাদ না থাকলে মূল বার্তা)।"""
+    raw = exc.msg or ""
+    return _match(raw, _SYNTAX_MESSAGES) or raw
+
+
 def format_error(exc, tb=None, debug: bool = False) -> str:
     """একটি ত্রুটিকে বাংলায় সাজানো বার্তায় রূপান্তর করে।"""
     if tb is None:
