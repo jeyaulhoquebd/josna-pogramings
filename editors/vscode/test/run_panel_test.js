@@ -322,6 +322,16 @@ function waitFor(pred, ms = 20000) {
   await waitFor(() => posted.some((m) => m.type === "exit"));
 
   assert.ok(ext.TERMINAL_SETTINGS["terminal.integrated.gpuAcceleration"] === "off");
+
+  // ওয়েবসাইটের (খেলার মাঠ) স্ক্রিপ্টে যেন বাক্যগঠনের ভুল না থাকে
+  const sitePath = path.resolve(__dirname, "..", "..", "..", "docs", "site-body.html");
+  if (fs.existsSync(sitePath)) {
+    const site = fs.readFileSync(sitePath, "utf8");
+    const scripts = [...site.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+    assert.ok(scripts.length >= 1, "খেলার মাঠের স্ক্রিপ্ট থাকার কথা");
+    scripts.forEach((s) => assert.doesNotThrow(() => new Function(s), "খেলার মাঠের স্ক্রিপ্ট বৈধ জাভাস্ক্রিপ্ট হতে হবে"));
+    assert.ok(site.includes("_josna_check"), "খেলার মাঠে ভুল খোঁজার ব্যবস্থা থাকার কথা");
+  }
   fs.rmSync(dir, { recursive: true, force: true });
   console.log("সব পরীক্ষা সফল ✓");
   process.exit(0);

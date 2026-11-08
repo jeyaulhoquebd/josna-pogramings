@@ -23,6 +23,7 @@ sys.path.insert(0, ROOT)
 from josna import __version__  # noqa: E402
 from josna.complete import _params_of  # noqa: E402
 from josna.convert import DUNDER_TO_BN  # noqa: E402
+from josna.builtins_bn import BN_BUILTINS  # noqa: E402
 from josna.docs_bn import BUILTIN_DOCS, KEYWORD_DOCS, METHOD_DOCS  # noqa: E402
 from josna.keywords import ALIASES, KEYWORDS  # noqa: E402
 from josna.learn import lessons  # noqa: E402
@@ -99,7 +100,10 @@ def collect():
 
     keywords = [{"bn": bn, "en": en, "roman": roman, "desc": desc, "example": ex}
                 for bn, (en, roman, desc, ex) in KEYWORD_DOCS.items()]
-    builtins_ = [{"bn": bn, "params": params, "desc": desc, "example": ex}
+    english = {"দেখাও": "print", "ইনপুট": "input"}
+    builtins_ = [{"bn": bn, "params": params, "desc": desc, "example": ex,
+                  "en": english.get(bn) or getattr(BN_BUILTINS.get(bn), "__name__", ""),
+                  "is_class": isinstance(BN_BUILTINS.get(bn), type)}
                  for bn, (params, desc, ex) in BUILTIN_DOCS.items()]
     methods = [{"bn": bn, "en": ALIASES.get(bn, ""), "desc": desc} for bn, desc in METHOD_DOCS.items()]
     modules = [module_info(p) for p in sorted(glob.glob(os.path.join(ROOT, "josna", "stdlib", "*.jn")))]

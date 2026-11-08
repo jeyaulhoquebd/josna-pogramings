@@ -9,7 +9,7 @@
   --accent: #a8690f; --accent-ink: #ffffff; --accent-soft: #f7ebd2;
   --night: #0f1b38; --night-ink: #eef1fb; --night-muted: #a9b3d3; --moon: #f2c14e;
   --code-bg: #f7f8fc; --c-kw: #9a5b00; --c-bi: #2f55c4; --c-str: #26794a; --c-com: #8790aa; --c-num: #b0306a; --c-fn: #6a3fb8;
-  --ok: #26794a; --err: #c0392b;
+  --ok: #26794a; --err: #c0392b; --warn: #b8640b;
   --display: "Tiro Bangla", "Nirmala UI", "Noto Serif Bengali", serif;
   --body: "Hind Siliguri", "Nirmala UI", "Noto Sans Bengali", system-ui, sans-serif;
   --mono: "JetBrains Mono", "Hind Siliguri", "Nirmala UI", ui-monospace, monospace;
@@ -19,14 +19,14 @@
   --accent: #f2c14e; --accent-ink: #1a1405; --accent-soft: #2b2714;
   --night: #070d1f; --night-ink: #eef1fb; --night-muted: #9aa4c5; --moon: #f2c14e;
   --code-bg: #0e1630; --c-kw: #f2c14e; --c-bi: #8fb0ff; --c-str: #7fd4a0; --c-com: #6c7799; --c-num: #ff8fb8; --c-fn: #c9a4ff;
-  --ok: #7fd4a0; --err: #ff8a7a; color-scheme: dark;
+  --ok: #7fd4a0; --err: #ff8a7a; --warn: #f2a65a; color-scheme: dark;
 } }
 :root[data-theme="dark"] {
   --bg: #0b1226; --surface: #121b36; --ink: #e7ebf7; --muted: #9aa4c5; --line: #26335a;
   --accent: #f2c14e; --accent-ink: #1a1405; --accent-soft: #2b2714;
   --night: #070d1f; --night-ink: #eef1fb; --night-muted: #9aa4c5; --moon: #f2c14e;
   --code-bg: #0e1630; --c-kw: #f2c14e; --c-bi: #8fb0ff; --c-str: #7fd4a0; --c-com: #6c7799; --c-num: #ff8fb8; --c-fn: #c9a4ff;
-  --ok: #7fd4a0; --err: #ff8a7a; color-scheme: dark;
+  --ok: #7fd4a0; --err: #ff8a7a; --warn: #f2a65a; color-scheme: dark;
 }
 * { box-sizing: border-box; }
 body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.65; margin: 0; }
@@ -63,11 +63,44 @@ button:disabled { opacity: .55; cursor: progress; }
 @media (max-width: 820px) { .play { grid-template-columns: minmax(0, 1fr); } }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
 .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 14px; border-bottom: 1px solid var(--line); font-size: .85rem; color: var(--muted); }
-.editor { position: relative; flex: 1; min-height: 360px; background: var(--code-bg); }
-.editor pre, .editor textarea { position: absolute; inset: 0; margin: 0; padding: 14px 16px; border: 0; font-size: 15px; line-height: 1.7; white-space: pre; overflow: auto; tab-size: 4; font-family: var(--mono); }
-.editor pre { pointer-events: none; color: var(--ink); }
-.editor textarea { resize: none; background: transparent; color: transparent; caret-color: var(--ink); outline: none; }
-.editor textarea::selection { background: color-mix(in srgb, var(--accent) 30%, transparent); color: transparent; }
+.editor { display: flex; flex: 1; min-height: 380px; background: var(--code-bg); }
+.gutter { flex: none; width: 3.4em; overflow: hidden; padding: 14px 8px 14px 0; text-align: right; color: var(--c-com); border-right: 1px solid var(--line); font-family: var(--mono); font-size: 13px; line-height: calc(15px * 1.7); user-select: none; font-variant-numeric: tabular-nums; }
+.gutter div { height: calc(15px * 1.7); }
+.gutter .bad { color: var(--err); font-weight: 600; }
+.gutter .bad::before { content: "●"; font-size: 9px; margin-right: 3px; vertical-align: 2px; }
+.area { position: relative; flex: 1; min-width: 0; }
+.area pre, .area textarea, .mirror { position: absolute; inset: 0; margin: 0; padding: 14px 16px; border: 0; font-size: 15px; line-height: 1.7; white-space: pre; overflow: auto; tab-size: 4; font-family: var(--mono); font-variant-ligatures: none; }
+.area pre { pointer-events: none; color: var(--ink); }
+#marks { color: transparent; }
+#marks .wave { text-decoration: underline wavy var(--err); text-decoration-skip-ink: none; text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
+#marks .wave.warn { text-decoration-color: var(--warn); }
+.area textarea { resize: none; background: transparent; color: transparent; caret-color: var(--ink); outline: none; }
+.area textarea::selection { background: color-mix(in srgb, var(--accent) 30%, transparent); color: transparent; }
+.mirror { visibility: hidden; inset: 0 auto auto 0; overflow: hidden; height: auto; }
+
+/* সাজেশনের তালিকা */
+.suggest { position: absolute; z-index: 5; min-width: 260px; max-width: min(440px, 92%); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 28px rgba(9, 16, 40, .22); overflow: hidden; font-family: var(--body); }
+.suggest ul { list-style: none; margin: 0; padding: 4px; max-height: 236px; overflow-y: auto; }
+.suggest li { display: flex; align-items: baseline; gap: 8px; padding: 3px 10px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+.suggest li[aria-selected="true"] { background: var(--accent-soft); }
+.suggest .lbl { font-family: var(--mono); font-size: 14.5px; }
+.suggest .lbl b { color: var(--accent); }
+.suggest .kind { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0 7px; }
+.suggest .det { margin-left: auto; font-family: var(--mono); font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; max-width: 45%; }
+.suggest .doc { border-top: 1px solid var(--line); padding: 7px 12px 9px; font-size: 13.5px; color: var(--muted); white-space: pre-line; max-height: 120px; overflow-y: auto; }
+.suggest .doc:empty { display: none; }
+.sig { position: absolute; z-index: 4; background: var(--night); color: var(--night-ink); border-radius: 8px; padding: 4px 10px; font-family: var(--mono); font-size: 13.5px; white-space: nowrap; box-shadow: 0 4px 16px rgba(9, 16, 40, .25); max-width: 92%; overflow: hidden; text-overflow: ellipsis; }
+.sig b { color: var(--moon); text-decoration: underline; }
+.sig small { display: block; font-family: var(--body); color: var(--night-muted); white-space: normal; }
+
+/* ভুলের তালিকা */
+.problems { border-top: 1px solid var(--line); padding: 6px 14px 8px; font-size: .88rem; display: grid; gap: 2px; }
+.problems .ok { color: var(--ok); }
+.problems .wait { color: var(--muted); }
+.problems button { all: unset; cursor: pointer; display: block; color: var(--err); padding: 1px 0; }
+.problems button.warn { color: var(--warn); }
+.problems button:hover, .problems button:focus-visible { text-decoration: underline; }
+.problems .where { font-family: var(--mono); font-size: .8rem; opacity: .85; margin-right: 6px; }
 .stdin { border-top: 1px solid var(--line); padding: 8px 14px 12px; }
 .stdin label { font-size: .82rem; color: var(--muted); display: block; margin-bottom: 4px; }
 .stdin textarea { width: 100%; height: 3.6em; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-family: var(--mono); font-size: 14px; resize: vertical; }
@@ -166,9 +199,17 @@ footer { color: var(--muted); font-size: .85rem; padding-block: 0 32px; }
       <div class="panel">
         <div class="panel-head"><span>কোড</span><span id="lines" class="kbd"></span></div>
         <div class="editor">
-          <pre id="hl" aria-hidden="true"></pre>
-          <textarea id="code" class="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="জোছনা কোড"></textarea>
+          <div class="gutter" id="gutter" aria-hidden="true"></div>
+          <div class="area" id="area">
+            <pre id="hl" aria-hidden="true"></pre>
+            <pre id="marks" aria-hidden="true"></pre>
+            <textarea id="code" class="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"
+              aria-label="জোছনা কোড" aria-autocomplete="list" aria-controls="suggest-list"></textarea>
+            <div class="suggest" id="suggest" hidden><ul id="suggest-list" role="listbox" aria-label="সাজেশন"></ul><div class="doc" id="suggest-doc"></div></div>
+            <div class="sig" id="sig" hidden></div>
+          </div>
         </div>
+        <div class="problems" id="problems" aria-live="polite"><span class="wait">ভুল খোঁজার ব্যবস্থা চালু হচ্ছে…</span></div>
         <div class="stdin">
           <label for="stdin">ইনপুট() এর উত্তর — প্রতি লাইনে একটি</label>
           <textarea id="stdin" spellcheck="false">জোছনা</textarea>
@@ -341,32 +382,456 @@ pip install "josna[all]"</pre></div></div>
   });
 
   // ── খেলার মাঠের এডিটর ──
-  const code = $("code"), hl = $("hl");
+  const code = $("code"), hl = $("hl"), marks = $("marks"), gutter = $("gutter"), area = $("area");
+  const pop = $("suggest"), popList = $("suggest-list"), popDoc = $("suggest-doc"), sigBox = $("sig");
+  const ID = "[\\p{L}\\p{M}_][\\p{L}\\p{M}\\p{N}_\\u200c\\u200d]*";
+  const re = (src, flags) => new RegExp(src, "u" + (flags || ""));
+  let problems = [];          // টাইপ করার সময়ের ভুল (ব্রাউজারের পাইথন পরীক্ষক থেকে)
+  let runtimeProblem = null;  // শেষবার চালানোর সময়ের ত্রুটি
+
+  function syncScroll() {
+    hl.scrollTop = marks.scrollTop = code.scrollTop;
+    hl.scrollLeft = marks.scrollLeft = code.scrollLeft;
+    gutter.scrollTop = code.scrollTop;
+  }
+  function allProblems() { return runtimeProblem ? problems.concat([runtimeProblem]) : problems; }
+
+  // ভুলের নিচে লাল ঢেউ-দাগ, আর লাইন নম্বরে লাল চিহ্ন
+  function paintMarks() {
+    const lines = code.value.split("\n");
+    const byLine = new Map();
+    allProblems().forEach((p) => { if (!byLine.has(p.line)) byLine.set(p.line, []); byLine.get(p.line).push(p); });
+    marks.innerHTML = lines.map((text, i) => {
+      const ps = (byLine.get(i + 1) || []).slice().sort((a, b) => a.col - b.col);
+      if (!ps.length) return esc(text);
+      let out = "", pos = 0;
+      ps.forEach((p) => {
+        const s = Math.max(pos, Math.min(p.col || 0, text.length));
+        const e = Math.max(s + 1, Math.min(p.end_col || 0, text.length));
+        out += esc(text.slice(pos, s)) + '<span class="wave">' + esc(text.slice(s, e) || " ") + "</span>";
+        pos = e;
+      });
+      return out + esc(text.slice(pos));
+    }).join("\n") + "\n";
+    gutter.innerHTML = lines.map((_, i) => "<div" + (byLine.has(i + 1) ? ' class="bad"' : "") + ">" + bn(i + 1) + "</div>").join("") + "<div></div>";
+    syncScroll();
+  }
   function paint() {
     hl.innerHTML = highlight(code.value) + "\n";
-    const count = code.value.split("\n").length;
-    $("lines").textContent = bn(count) + " লাইন";
+    $("lines").textContent = bn(code.value.split("\n").length) + " লাইন";
+    paintMarks();
   }
-  function setCode(src) { code.value = src.replace(/\s+$/, "") + "\n"; paint(); }
-  code.addEventListener("input", paint);
-  code.addEventListener("scroll", () => { hl.scrollTop = code.scrollTop; hl.scrollLeft = code.scrollLeft; });
+  function setCode(src) {
+    code.value = src.replace(/\s+$/, "") + "\n";
+    runtimeProblem = null; problems = [];
+    paint(); renderProblems(); scheduleCheck(0);
+  }
+
+  // কার্সরের পর্দার অবস্থান (একই ফন্টের অদৃশ্য নকল দিয়ে মাপা)
+  const mirror = document.createElement("div");
+  mirror.className = "mirror";
+  mirror.setAttribute("aria-hidden", "true");
+  area.appendChild(mirror);
+  function caretXY(index) {
+    mirror.textContent = code.value.slice(0, index);
+    const m = document.createElement("span");
+    m.textContent = "​";
+    mirror.appendChild(m);
+    return { x: m.offsetLeft - code.scrollLeft, y: m.offsetTop - code.scrollTop, h: m.offsetHeight || 25 };
+  }
+
+  // ── সাজেশন ──
+  const STATEMENT = new Set(["যদি", "যতক্ষণ", "প্রতিটি", "কাজ", "শ্রেণী", "ফেরত", "আমদানি", "থেকে", "চেষ্টা", "থামো", "চালিয়েযাও",
+    "পাস", "তোলো", "নিশ্চিত", "সাথে", "মুছো", "বৈশ্বিক", "অস্থানীয়", "মিলাও", "ক্ষেত্রে", "ফলন", "অসমলয়", "নাহলে", "নাহলে যদি", "ধরো", "অবশেষে"].map((w) => w.normalize("NFKC")));
+  const EXPR = new Set(["এবং", "অথবা", "না", "মধ্যে", "হলো", "সত্য", "মিথ্যা", "কিছুনা", "লাম্বডা", "যদি", "নাহলে", "অপেক্ষা"].map((w) => w.normalize("NFKC")));
+  const SPACE_AFTER = new Set(["যদি", "নাহলে যদি", "যতক্ষণ", "প্রতিটি", "কাজ", "শ্রেণী", "ফেরত", "আমদানি", "থেকে", "তোলো", "নিশ্চিত", "সাথে", "মুছো",
+    "এবং", "অথবা", "না", "মধ্যে", "হলো", "হিসেবে", "ধরো", "লাম্বডা", "ফলন", "মিলাও", "ক্ষেত্রে", "বৈশ্বিক"].map((w) => w.normalize("NFKC")));
+  const COLON_AFTER = new Set(["নাহলে", "চেষ্টা", "অবশেষে", "অন্যথায়"].map((w) => w.normalize("NFKC")));
+  const BLOCK_NEXT = { "যদি": ["নাহলে যদি", "নাহলে"], "নাহলে যদি": ["নাহলে যদি", "নাহলে"], "চেষ্টা": ["ধরো", "অবশেষে"],
+    "ধরো": ["ধরো", "অবশেষে"], "প্রতিটি": ["নাহলে"], "যতক্ষণ": ["নাহলে"] };
+  const PY_MODULES = ["math", "random", "json", "os", "sys", "time", "datetime", "re", "collections", "itertools", "statistics",
+    "string", "csv", "pathlib", "urllib", "numpy", "pandas", "sklearn", "torch"];
+
+  const KW_ITEMS = D.keywords.map((k) => ({ label: k.bn, kind: "কিওয়ার্ড", detail: k.en, doc: k.desc + "\n\n" + k.example,
+    keys: [k.bn, k.en].concat(k.roman.split(" ")), insert: k.bn, rank: 3 }));
+  const KW_BY = new Map(KW_ITEMS.map((k) => [k.label.normalize("NFKC"), k]));
+  const BI_ITEMS = D.builtins.map((b) => ({ label: b.bn, kind: b.is_class ? "শ্রেণী" : "কাজ", detail: b.en || "",
+    doc: b.bn + "(" + b.params.join(", ") + ")\n" + b.desc + (b.example ? "\n\n" + b.example : ""),
+    keys: [b.bn, b.en || ""], insert: b.bn, call: !b.is_class, rank: 4 }));
+  const BI_BY = new Map(D.builtins.map((b) => [b.bn.normalize("NFKC"), b]));
+  const METHOD_ITEMS = D.methods.map((m) => ({ label: m.bn, kind: "মেথড", detail: "." + m.en + "()", doc: m.desc,
+    keys: [m.bn, m.en], insert: m.bn, call: true, rank: 2 }));
+  const MODULES = new Map(D.modules.map((m) => [m.name.normalize("NFKC"), m]));
+  const memberItems = (mod) => mod.members.map((m) => ({ label: m.name, kind: m.kind, detail: m.params ? "(" + m.params.join(", ") + ")" : "",
+    doc: (m.doc || "").trim(), keys: [m.name], insert: m.name, call: m.kind !== "মান", rank: 2 }));
+  const moduleNameItems = () => D.modules.map((m) => ({ label: m.name, kind: "জোছনা", detail: "", doc: m.summary, keys: [m.name], insert: m.name, rank: 1 }))
+    .concat(PY_MODULES.map((n) => ({ label: n, kind: "পাইথন", detail: "", doc: "", keys: [n], insert: n, rank: 5 })));
+
+  // কোডের ভিতরে কোন নাম কোথায় তৈরি হয়েছে (সাজেশন আর প্যারামিটারের ইঙ্গিতের জন্য)
+  function scanDoc(src) {
+    const names = new Map(), imports = new Map(), funcs = new Map(), selfAttrs = new Set();
+    const add = (n, kind) => { n = n.normalize("NFKC"); if (!KW_BY.has(n) && !names.has(n)) names.set(n, kind); };
+    src.split("\n").forEach((line) => {
+      let m;
+      if ((m = line.match(re("^\\s*(?:অসমলয়\\s+)?(?:কাজ|ফাংশন|def)\\s+(" + ID + ")\\s*\\(([^)]*)")))) {
+        names.set(m[1].normalize("NFKC"), "কাজ");
+        const params = m[2].split(",").map((s) => s.trim()).filter(Boolean);
+        funcs.set(m[1].normalize("NFKC"), params.filter((p) => !/^(নিজ|self)$/.test(p)));
+        params.forEach((p) => { const n = p.replace(/^\*+/, "").split("=")[0].trim(); if (n) add(n, "প্যারামিটার"); });
+      } else if ((m = line.match(re("^\\s*(?:শ্রেণী|শ্রেণি|class)\\s+(" + ID + ")")))) {
+        names.set(m[1].normalize("NFKC"), "শ্রেণী");
+      } else if ((m = line.match(re("^\\s*(?:আমদানি|import)\\s+(" + ID + "(?:\\." + ID + ")*)(?:\\s+(?:হিসেবে|as)\\s+(" + ID + "))?")))) {
+        const local = (m[2] || m[1].split(".")[0]).normalize("NFKC");
+        imports.set(local, (m[2] ? m[1] : m[1].split(".")[0]).normalize("NFKC"));
+        names.set(local, "মডিউল");
+      } else if ((m = line.match(re("^\\s*(?:থেকে|from)\\s+(" + ID + ")\\s+(?:আমদানি|import)\\s+(.+)")))) {
+        m[2].replace(/[()]/g, "").split(",").forEach((part) => { const bits = part.trim().split(/\s+/); const local = bits[bits.length - 1]; if (local && local !== "*") add(local, "নাম"); });
+      } else if ((m = line.match(re("^\\s*(?:প্রতিটি|for)\\s+(.+?)\\s+(?:মধ্যে|in)(?=\\s|:|$)")))) {
+        (m[1].match(re(ID, "g")) || []).forEach((n) => add(n, "চলক"));
+      } else if ((m = line.match(re("^\\s*((?:" + ID + "\\s*,\\s*)*" + ID + ")\\s*[-+*/%]?=(?!=)")))) {
+        (m[1].match(re(ID, "g")) || []).forEach((n) => add(n, "চলক"));
+      }
+      for (const a of line.matchAll(re("(?:নিজ|self)\\.(" + ID + ")\\s*=(?!=)", "g"))) selfAttrs.add(a[1].normalize("NFKC"));
+    });
+    return { names, imports, funcs, selfAttrs };
+  }
+
+  function inStringOrComment(prefix) {
+    let quote = null;
+    for (let i = 0; i < prefix.length; i++) {
+      const c = prefix[i];
+      if (quote) {
+        if (c === "\\") { i++; continue; }
+        if (prefix.startsWith(quote, i)) { i += quote.length - 1; quote = null; }
+      } else if (c === "#") return true;
+      else if (c === '"' || c === "'") { quote = prefix.startsWith(c.repeat(3), i) ? c.repeat(3) : c; i += quote.length - 1; }
+    }
+    return quote !== null;
+  }
+
+  function previousBlockWord(text, lineStart, indent) {
+    const lines = text.slice(0, Math.max(0, lineStart - 1)).split("\n");
+    for (let i = lines.length - 1; i >= 0; i--) {
+      const l = lines[i];
+      if (!l.trim() || l.trim().startsWith("#")) continue;
+      const ind = l.length - l.trimStart().length;
+      if (ind < indent) return null;
+      if (ind === indent) {
+        const t = l.trim().normalize("NFKC");
+        if (/^(নাহলে|না\s+হলে)\s+যদি/u.test(t)) return "নাহলে যদি";
+        const w = (t.match(re("^" + ID)) || [""])[0];
+        return w;
+      }
+    }
+    return null;
+  }
+
+  function score(item, q) {
+    if (!q) return 0;
+    let best = -1;
+    for (const key of item.keys) {
+      if (!key) continue;
+      const k = key.normalize("NFKC").toLowerCase();
+      if (k === q) best = Math.max(best, 4);
+      else if (k.startsWith(q)) best = Math.max(best, 3);
+      else if (q.length >= 2 && k.includes(q)) best = Math.max(best, 1);
+    }
+    return best;
+  }
+
+  function computeSuggestions() {
+    const pos = code.selectionStart;
+    if (pos !== code.selectionEnd) return null;
+    const text = code.value;
+    const lineStart = text.lastIndexOf("\n", pos - 1) + 1;
+    const before = text.slice(lineStart, pos);
+    if (inStringOrComment(before)) return null;
+    const word = (before.match(/[\p{L}\p{M}\p{N}_‌‍]*$/u) || [""])[0];
+    if (/^[\p{N}]/u.test(word)) return null;
+    const pre = before.slice(0, before.length - word.length);
+    const preN = pre.normalize("NFKC");
+    const atStart = pre.trim() === "";
+    const doc = scanDoc(text);
+    let items = [];
+    let strong = false;
+    let m;
+    if (pre.endsWith(".")) {
+      const expr = ((pre.slice(0, -1).match(re("(" + ID + "(?:\\." + ID + ")*)$")) || [])[1] || "").normalize("NFKC");
+      const root = expr.split(".")[0];
+      if (root === "নিজ" || root === "self") {
+        items = [...doc.selfAttrs].map((n) => ({ label: n, kind: "বৈশিষ্ট্য", detail: "", doc: "", keys: [n], insert: n, rank: 1 }))
+          .concat([...doc.funcs.keys()].map((n) => ({ label: n, kind: "মেথড", detail: "(" + doc.funcs.get(n).join(", ") + ")", doc: "", keys: [n], insert: n, call: true, rank: 2 })));
+      } else if (doc.imports.has(root) && MODULES.has(doc.imports.get(root))) {
+        items = memberItems(MODULES.get(doc.imports.get(root)));
+      } else if (doc.imports.has(root) || /^[\p{N}]/u.test(expr)) {
+        return null;   // পাইথনের লাইব্রেরির জিনিসের তালিকা এখানে নেই
+      } else {
+        items = METHOD_ITEMS;
+      }
+      strong = true;
+    } else if ((m = preN.match(re("^\\s*(?:থেকে|from)\\s+(" + ID + ")\\s+(?:আমদানি|import)\\s+\\(?\\s*(?:" + ID + "\\s*,\\s*)*$")))) {
+      items = MODULES.has(m[1]) ? memberItems(MODULES.get(m[1])) : [];
+      strong = true;
+    } else if (re("^\\s*(?:আমদানি|import|থেকে|from)\\s+$").test(preN)) {
+      items = moduleNameItems();
+      strong = true;
+    } else {
+      // প্রসঙ্গ বুঝে পরের শব্দ
+      let next = null;
+      if (re("^\\s*(?:অসমলয়\\s+)?(?:প্রতিটি|for)\\s+" + ID + "(?:\\s*,\\s*" + ID + ")*\\s+$").test(preN)) next = "মধ্যে";
+      else if (re("^\\s*(?:থেকে|from)\\s+" + ID + "(?:\\." + ID + ")*\\s+$").test(preN)) next = "আমদানি";
+      else if (re("^\\s*(?:আমদানি|import)\\s+" + ID + "(?:\\." + ID + ")*\\s+$").test(preN)) next = "হিসেবে";
+      else if (re("^\\s*(?:ধরো|except)\\s+" + ID + "\\s+$").test(preN)) next = "হিসেবে";
+      else if (/^\s*(?:নাহলে|না\s+হলে)\s+$/u.test(preN)) next = "যদি";
+      if (next) {
+        const k = KW_BY.get(next.normalize("NFKC")) || { label: next, keys: [next], doc: "" };
+        items.push(Object.assign({}, k, { insert: next, rank: -1, kind: "পরের শব্দ", after: " " }));
+        strong = true;
+      }
+      if (!word && !strong) return null;
+      if (word || !strong) {
+        const follow = atStart ? (BLOCK_NEXT[previousBlockWord(text, lineStart, pre.length)] || []) : [];
+        KW_ITEMS.forEach((k) => {
+          const n = k.label.normalize("NFKC");
+          if (!(atStart ? (STATEMENT.has(n) || EXPR.has(n)) : EXPR.has(n))) return;
+          const extra = atStart && COLON_AFTER.has(n) ? ":" : (SPACE_AFTER.has(n) ? " " : "");
+          items.push(Object.assign({}, k, { rank: follow.includes(n) ? 0 : 3, after: extra }));
+        });
+        doc.names.forEach((kind, n) => {
+          if (n === word.normalize("NFKC")) return;
+          const call = kind === "কাজ" || kind === "শ্রেণী";
+          const detail = doc.funcs.has(n) ? "(" + doc.funcs.get(n).join(", ") + ")" : "";
+          items.push({ label: n, kind, detail, doc: "", keys: [n], insert: n, call, rank: 2 });
+        });
+        items = items.concat(BI_ITEMS);
+      }
+    }
+    const q = word.normalize("NFKC").toLowerCase();
+    const seen = new Set();
+    const ranked = items.map((it) => ({ it, s: score(it, q) }))
+      .filter((x) => x.s >= 0 && !seen.has(x.it.label) && seen.add(x.it.label))
+      .sort((a, b) => (b.s - a.s) || (a.it.rank - b.it.rank) || (a.it.label.length - b.it.label.length))
+      .slice(0, 40).map((x) => x.it);
+    if (!ranked.length) return null;
+    if (ranked.length === 1 && ranked[0].label.normalize("NFKC") === word.normalize("NFKC") && !ranked[0].after) return null;
+    return { items: ranked, start: pos - word.length, word };
+  }
+
+  let popState = null;   // { items, index, start }
+  function hidePopup() { pop.hidden = true; popState = null; code.removeAttribute("aria-activedescendant"); }
+  function renderPopup() {
+    const { items, index, word } = popState;
+    const q = word.normalize("NFKC");
+    popList.innerHTML = items.map((it, i) => {
+      const lbl = it.label.normalize("NFKC");
+      let label = esc(it.label);
+      if (q && lbl.startsWith(q)) {
+        // মোটা অংশ পুরো অক্ষর পর্যন্ত বাড়াও: কার-চিহ্ন বা যুক্তাক্ষর মাঝখানে কাটলে "গ◌োল" দেখায়
+        let n = q.length;
+        while (n < lbl.length && (/[\p{M}‌‍]/u.test(lbl[n]) || lbl[n - 1] === "্")) n++;
+        label = "<b>" + esc(lbl.slice(0, n)) + "</b>" + esc(lbl.slice(n));
+      }
+      return '<li role="option" id="sg-' + i + '" data-i="' + i + '" aria-selected="' + (i === index) + '"><span class="lbl">' + label +
+        '</span><span class="kind">' + esc(it.kind) + '</span><span class="det">' + esc(it.detail || "") + "</span></li>";
+    }).join("");
+    popDoc.textContent = items[index].doc || "";
+    code.setAttribute("aria-activedescendant", "sg-" + index);
+    const sel = popList.children[index];
+    if (sel) sel.scrollIntoView({ block: "nearest" });
+  }
+  function placeFloating(el, index, above) {
+    const xy = caretXY(index);
+    const maxLeft = Math.max(0, area.clientWidth - el.offsetWidth - 6);
+    el.style.left = Math.max(4, Math.min(xy.x, maxLeft)) + "px";
+    let top = above ? xy.y - el.offsetHeight - 4 : xy.y + xy.h + 2;
+    if (!above && top + el.offsetHeight > area.clientHeight && xy.y - el.offsetHeight > 0) top = xy.y - el.offsetHeight - 2;
+    if (above && top < 0) top = xy.y + xy.h + 4;
+    el.style.top = top + "px";
+  }
+  function updatePopup() {
+    const found = computeSuggestions();
+    if (!found) { hidePopup(); return; }
+    popState = { items: found.items, index: 0, start: found.start, word: found.word };
+    pop.hidden = false;
+    renderPopup();
+    placeFloating(pop, found.start, false);
+  }
+  function accept(item) {
+    const end = code.selectionStart;
+    let insert = item.insert;
+    let back = 0;
+    if (item.call && code.value[end] !== "(") { insert += "()"; back = 1; }
+    else if (item.after && code.value[end] !== item.after) insert += item.after;
+    code.setRangeText(insert, popState.start, end, "end");
+    code.selectionStart = code.selectionEnd = code.selectionEnd - back;
+    hidePopup();
+    afterEdit();
+    if (item.after === " ") updatePopup();   // যেমন "আমদানি " এর পরে লাইব্রেরির তালিকা
+  }
+  popList.addEventListener("mousedown", (e) => {
+    const li = e.target.closest("li");
+    if (!li || !popState) return;
+    e.preventDefault();
+    accept(popState.items[+li.dataset.i]);
+  });
+
+  // ── প্যারামিটারের ইঙ্গিত: দেখাও( লিখলে কী কী দিতে হয় ──
+  function callInfo() {
+    const pos = code.selectionStart, text = code.value, stop = Math.max(0, pos - 800);
+    let depth = 0, commas = 0;
+    for (let i = pos - 1; i >= stop; i--) {
+      const c = text[i];
+      if (c === '"' || c === "'") {
+        const j = text.lastIndexOf(c, i - 1);
+        if (j >= stop && text.lastIndexOf("\n", i - 1) < j) { i = j; continue; }
+      }
+      if (c === ")" || c === "]" || c === "}") depth++;
+      else if (c === "(" || c === "[" || c === "{") {
+        if (depth === 0) {
+          if (c !== "(") return null;
+          const name = (text.slice(Math.max(0, i - 120), i).match(re("(" + ID + "(?:\\." + ID + ")*)\\s*$")) || [])[1];
+          return name ? { name: name.normalize("NFKC"), commas, open: i } : null;
+        }
+        depth--;
+      } else if (c === "," && depth === 0) commas++;
+    }
+    return null;
+  }
+  function signatureFor(name, doc) {
+    const parts = name.split(".");
+    const last = parts[parts.length - 1];
+    if (parts.length === 1) {
+      const b = BI_BY.get(name);
+      if (b) return { label: name, params: b.params, doc: b.desc };
+      if (doc.funcs.has(name)) return { label: name, params: doc.funcs.get(name), doc: "" };
+      return null;
+    }
+    const mod = doc.imports.get(parts[0]);
+    if (mod && MODULES.has(mod)) {
+      const m = MODULES.get(mod).members.find((x) => x.name.normalize("NFKC") === last);
+      if (m && m.params) return { label: last, params: m.params, doc: (m.doc || "").split("\n")[0] };
+    }
+    if (parts[0] === "নিজ" || parts[0] === "self") {
+      if (doc.funcs.has(last)) return { label: last, params: doc.funcs.get(last), doc: "" };
+    }
+    return null;
+  }
+  function hideSig() { sigBox.hidden = true; }
+  function updateSignature() {
+    const info = callInfo();
+    const s = info && signatureFor(info.name, scanDoc(code.value));
+    if (!s) { hideSig(); return; }
+    let active = info.commas;
+    const star = s.params.findIndex((p) => p.startsWith("*") && !p.startsWith("**"));
+    if (star >= 0 && active > star) active = star;
+    const typed = code.value.slice(code.value.lastIndexOf(info.commas ? "," : "(", code.selectionStart - 1) + 1, code.selectionStart);
+    const kw = (typed.match(re("^\\s*(" + ID + ")\\s*=(?!=)")) || [])[1];
+    if (kw) { const k = s.params.findIndex((p) => p.replace(/^\*+/, "").split("=")[0].trim() === kw.normalize("NFKC")); if (k >= 0) active = k; }
+    sigBox.innerHTML = esc(s.label) + "(" + s.params.map((p, i) => (i === active ? "<b>" + esc(p) + "</b>" : esc(p))).join(", ") + ")" +
+      (s.doc ? "<small>" + esc(s.doc) + "</small>" : "");
+    sigBox.hidden = false;
+    placeFloating(sigBox, info.open, true);
+  }
+
+  // ── সম্পাদনার ঘটনা ──
+  function afterEdit() {
+    if (runtimeProblem) { runtimeProblem = null; renderProblems(); }  // কোড বদলালে পুরনো চালানোর ত্রুটি আর প্রযোজ্য নয়
+    paint();
+    updateSignature();
+    scheduleCheck();
+  }
+  code.addEventListener("input", (e) => {
+    afterEdit();
+    if (e.isComposing) return;
+    const typed = e.data || "";
+    const deleting = (e.inputType || "").startsWith("delete");
+    if (/[\p{L}\p{M}_.]/u.test(typed.slice(-1)) || (typed === " " ) || (deleting && popState)) updatePopup();
+    else hidePopup();
+  });
+  code.addEventListener("compositionend", () => updatePopup());
+  code.addEventListener("scroll", () => { syncScroll(); hidePopup(); hideSig(); });
+  code.addEventListener("blur", () => setTimeout(() => { hidePopup(); hideSig(); }, 150));
+  code.addEventListener("click", () => { hidePopup(); updateSignature(); });
+  code.addEventListener("keyup", (e) => { if (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "Home" || e.key === "End") updateSignature(); });
   code.addEventListener("keydown", (e) => {
+    if (popState) {
+      const n = popState.items.length;
+      if (e.key === "ArrowDown") { e.preventDefault(); popState.index = (popState.index + 1) % n; renderPopup(); return; }
+      if (e.key === "ArrowUp") { e.preventDefault(); popState.index = (popState.index - 1 + n) % n; renderPopup(); return; }
+      if (e.key === "Enter" || e.key === "Tab") {
+        if (!(e.ctrlKey || e.metaKey)) { e.preventDefault(); accept(popState.items[popState.index]); return; }
+      }
+      if (e.key === "Escape") { e.preventDefault(); hidePopup(); return; }
+    }
+    if (e.key === "Escape" && !sigBox.hidden) { e.preventDefault(); hideSig(); return; }
+    if (e.key === " " && (e.ctrlKey || e.metaKey)) { e.preventDefault(); updatePopup(); return; }
     if (e.key === "Tab") {
       e.preventDefault();
       const s = code.selectionStart;
-      code.setRangeText("    ", s, code.selectionEnd, "end"); paint();
+      if (e.shiftKey) {
+        const ls = code.value.lastIndexOf("\n", s - 1) + 1;
+        const spaces = (code.value.slice(ls).match(/^ {1,4}/) || [""])[0].length;
+        if (spaces) { code.setRangeText("", ls, ls + spaces, "end"); code.selectionStart = code.selectionEnd = Math.max(ls, s - spaces); }
+      } else {
+        code.setRangeText("    ", s, code.selectionEnd, "end");
+      }
+      afterEdit();
     } else if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
       e.preventDefault(); run();
     } else if (e.key === "Enter") {
-      // নতুন লাইনে আগের ইন্ডেন্ট রাখো, : এর পরে চার স্পেস বাড়াও
+      // নতুন লাইনে আগের ইন্ডেন্ট রাখো, : এর পরে চার স্পেস বাড়াও, ফেরত/থামো এর পরে কমাও
       const s = code.selectionStart;
       const lineStart = code.value.lastIndexOf("\n", s - 1) + 1;
       const line = code.value.slice(lineStart, s);
       let indent = (line.match(/^\s*/) || [""])[0];
       if (/:\s*(#.*)?$/.test(line)) indent += "    ";
+      else if (/^\s*(ফেরত|থামো|চালিয়েযাও|পাস|তোলো|return|break|continue|pass|raise)\b/u.test(line.normalize("NFKC"))) indent = indent.slice(0, Math.max(0, indent.length - 4));
       e.preventDefault();
-      code.setRangeText("\n" + indent, s, code.selectionEnd, "end"); paint();
+      code.setRangeText("\n" + indent, s, code.selectionEnd, "end");
+      afterEdit();
+      hidePopup();
     }
+  });
+
+  // ── টাইপ করার সময় ভুল খোঁজা (ব্রাউজারের পাইথন দিয়ে) ──
+  let checkTimer = null;
+  let checkerState = "loading";   // loading | ready | failed
+  function scheduleCheck(delay) {
+    clearTimeout(checkTimer);
+    checkTimer = setTimeout(runCheck, delay === undefined ? 450 : delay);
+  }
+  function runCheck() {
+    if (!py) return;
+    try { problems = JSON.parse(py.globals.get("_josna_check")(code.value)); } catch (err) { problems = []; }
+    paintMarks();
+    renderProblems();
+  }
+  function lineIndex(line) {
+    let idx = 0;
+    for (let i = 1; i < line; i++) { const j = code.value.indexOf("\n", idx); if (j < 0) break; idx = j + 1; }
+    return idx;
+  }
+  function renderProblems() {
+    const box = $("problems");
+    if (checkerState === "loading") { box.innerHTML = '<span class="wait">ভুল খোঁজার ব্যবস্থা চালু হচ্ছে… (প্রথমবার কয়েক সেকেন্ড লাগে)</span>'; return; }
+    if (checkerState === "failed") { box.innerHTML = '<span class="wait">এই পাতায় টাইপ করার সময় ভুল খোঁজা চালু করা যায়নি — ইন্টারনেট সংযোগ দেখুন। সাজেশন তবু কাজ করবে।</span>'; return; }
+    const all = allProblems();
+    if (!all.length) { box.innerHTML = '<span class="ok">✓ কোনো ভুল পাওয়া যায়নি</span>'; return; }
+    box.innerHTML = all.slice(0, 6).map((p, i) =>
+      '<button type="button" data-p="' + i + '"><span class="where">লাইন ' + bn(p.line) + "</span>" +
+      esc((p.runtime ? "চালানোর সময়: " : "") + String(p.message).split("\n").join(" — ")) + "</button>").join("") +
+      (all.length > 6 ? '<span class="wait">আরও ' + bn(all.length - 6) + "টি…</span>" : "");
+  }
+  $("problems").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-p]");
+    if (!b) return;
+    const p = allProblems()[+b.dataset.p];
+    const start = lineIndex(p.line) + (p.col || 0);
+    code.focus();
+    code.setSelectionRange(start, start + Math.max(1, (p.end_col || 0) - (p.col || 0)));
+    const xy = caretXY(start);
+    if (xy.y < 0 || xy.y > code.clientHeight - xy.h) code.scrollTop += xy.y - code.clientHeight / 3;
+    syncScroll();
   });
 
   const options = [];
@@ -433,8 +898,19 @@ pip install "josna[all]"</pre></div></div>
     "import josna",
     "from josna.runtime import setup as _setup",
     "_setup()",
-    "from josna.errors import format_error as _format_error",
+    "from josna.errors import format_error as _format_error, error_location as _error_location",
+    "import json as _json",
+    "from dataclasses import asdict as _asdict",
+    "from josna.checker import check_source as _check_source",
+    "_josna_last_error = None",
+    "def _josna_check(code):",
+    "    try:",
+    "        return _json.dumps([_asdict(p) for p in _check_source(code, '<জোছনা খেলার মাঠ>')], ensure_ascii=False)",
+    "    except Exception:",
+    "        return '[]'",
     "def _josna_run(code, stdin_text):",
+    "    global _josna_last_error",
+    "    _josna_last_error = None",
     "    answers = list(reversed(stdin_text.split('\\n'))) if stdin_text else []",
     "    def _input(prompt=''):",
     "        sys.stdout.write(str(prompt))",
@@ -453,6 +929,10 @@ pip install "josna[all]"</pre></div></div>
     "        pass",
     "    except BaseException as e:",
     "        sys.stderr.write(_format_error(e, e.__traceback__))",
+    "        try:",
+    "            _josna_last_error = _json.dumps(_error_location(e, e.__traceback__), ensure_ascii=False)",
+    "        except Exception:",
+    "            _josna_last_error = None",
     "    sys.stdout.flush(); sys.stderr.flush()",
   ].join("\n");
   let py = null, loading = null;
@@ -489,12 +969,20 @@ pip install "josna[all]"</pre></div></div>
     out.innerHTML = "";
     try {
       py = py || await loadPython();
+      if (checkerState !== "ready") { checkerState = "ready"; runCheck(); }
       setStatus("চলছে…");
       const t0 = performance.now();
       py.globals.get("_josna_run")(code.value, $("stdin").value);
-      setStatus("শেষ (" + bn(((performance.now() - t0) / 1000).toFixed(2)) + " সেকেন্ড)", "ok");
+      const loc = py.globals.get("_josna_last_error");
+      const where = loc ? JSON.parse(loc) : null;
+      runtimeProblem = where && where.path === "<জোছনা খেলার মাঠ>" ?
+        { line: where.line, col: where.col, end_col: where.end_col, message: where.message, severity: "error", runtime: true } : null;
+      paintMarks(); renderProblems();
+      setStatus((runtimeProblem ? "ত্রুটিতে থেমেছে" : "শেষ") + " (" + bn(((performance.now() - t0) / 1000).toFixed(2)) + " সেকেন্ড)",
+        runtimeProblem ? "bad" : "ok");
     } catch (err) {
       loading = null;
+      checkerState = "failed"; renderProblems();
       setStatus("এই পাতায় কোড চালানো যাচ্ছে না", "bad");
       addText("ব্রাউজারে পাইথন (Pyodide) লোড করা যায়নি। ইন্টারনেট সংযোগ দেখুন।\n" +
         "নিজের কম্পিউটারে খেলার মাঠ খুলতে টার্মিনালে লিখুন:  josna খেলার_মাঠ\n" +
@@ -502,5 +990,20 @@ pip install "josna[all]"</pre></div></div>
     } finally { btn.disabled = false; }
   }
   $("run").addEventListener("click", run);
+  function startChecker() {
+    if (py || checkerState === "failed") return;
+    loadPython().then((p) => {
+      py = p; checkerState = "ready";
+      setStatus("প্রস্তুত — ▶ চালাও চাপুন", "ok");
+      runCheck();
+    }).catch(() => {
+      loading = null; checkerState = "failed";
+      setStatus("পাইথন লোড হয়নি — ইন্টারনেট সংযোগ দেখুন", "bad");
+      renderProblems();
+    });
+  }
+  if ((location.hash || "#khela") === "#khela") startChecker();
+  window.addEventListener("hashchange", () => { if (location.hash === "#khela") startChecker(); });
+  code.addEventListener("focus", startChecker, { once: true });
 })();
 </script>
