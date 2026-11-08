@@ -84,10 +84,16 @@ def build_editor(ver: str) -> None:
     with open(os.path.join(HERE, "assets", "editor.js"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write(shell.replace("    /*__ENGINE__*/", engine))
 
+    # .js হিসেবে রাখা হয় (fetch নয়), যাতে index.html সরাসরি ডাবল-ক্লিক করে খুললেও কাজ করে।
+    # শব্দকোষ ছোট, পাতার সাথে আসে; জোছনার ফাইলগুলো বড়, শুধু কোড চালানোর সময় আসে।
     data, _logo = collect()
-    keep = ("version", "files", "keywords", "builtins", "methods", "modules", "hl_keywords", "hl_builtins")
-    with open(os.path.join(HERE, "assets", "josna-data.json"), "w", encoding="utf-8", newline="\n") as fh:
-        json.dump({k: data[k] for k in keep}, fh, ensure_ascii=False, separators=(",", ":"))
+    words = {k: data[k] for k in ("version", "keywords", "builtins", "methods", "modules", "hl_keywords", "hl_builtins")}
+    for name, var, value in (("josna-words.js", "JOSNA_WORDS", words), ("josna-files.js", "JOSNA_FILES", data["files"])):
+        with open(os.path.join(HERE, "assets", name), "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(f"window.{var} = " + json.dumps(value, ensure_ascii=False, separators=(",", ":")) + ";\n")
+    old_json = os.path.join(HERE, "assets", "josna-data.json")
+    if os.path.exists(old_json):
+        os.remove(old_json)
 
 
 def build_css() -> None:

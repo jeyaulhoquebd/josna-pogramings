@@ -949,6 +949,7 @@ pip install "josna[all]"</pre></div></div>
       s.onload = async () => {
         try {
           const p = await window.loadPyodide({ indexURL: PYODIDE });
+          if (typeof ensureFiles === "function") await ensureFiles();   // ওয়েবসাইট জোছনার ফাইল দরকারের সময় আনে
           for (const [file, text] of Object.entries(D.files)) {
             const full = "/josna_pkg/" + file;
             p.FS.mkdirTree(full.slice(0, full.lastIndexOf("/")));

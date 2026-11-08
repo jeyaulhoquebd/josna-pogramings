@@ -26,6 +26,7 @@
     color-scheme: dark;
   }
   html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  [hidden] { display: none !important; }   /* "all: unset" দেওয়া বোতামেও লুকানো যেন কাজ করে */
   body { @apply bg-page text-ink font-body antialiased; line-height: 1.7; }
   h1, h2, h3 { text-wrap: balance; }
   code, pre { font-variant-ligatures: none; }
@@ -148,7 +149,47 @@
 .vsc-status { display: flex; align-items: center; gap: 14px; height: 24px; padding: 0 10px; background: var(--v-blue); color: #ffffff; font-size: 12px; white-space: nowrap; overflow: hidden; }
 .vsc-status .push { margin-left: auto; }
 .vsc-status #status.bad { color: #ffd6d6; }
+/* নতুনদের জন্য সাজানো: বাঁয়ে ধাপ, ডানে লেখা কোড + বদলানোর ঘর */
+.tryx { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 28px; align-items: start; }
+.try-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.try-steps button { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 2px 10px; align-items: center;
+  padding: 10px 12px; border-radius: 12px; border: 1px solid rgb(var(--line)); background: rgb(var(--page)); }
+.try-steps button:hover { border-color: rgb(var(--accent) / .6); }
+.try-steps button[aria-current="true"] { border-color: rgb(var(--accent)); background: rgb(var(--accent-soft)); }
+.try-steps button:focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 2px; }
+.try-steps .num { grid-row: span 2; width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; font-family: "Tiro Bangla", serif;
+  background: rgb(var(--surface)); border: 1px solid rgb(var(--line)); color: rgb(var(--accent)); }
+.try-steps .done .num { background: rgb(var(--ok)); border-color: rgb(var(--ok)); color: #ffffff; }
+.try-steps .t { font-weight: 600; line-height: 1.3; }
+.try-steps .d { font-size: 12.5px; color: rgb(var(--muted)); line-height: 1.4; }
+.knobs { margin-bottom: 14px; padding: 14px 16px; border-radius: 14px; border: 1px dashed rgb(var(--accent) / .7); background: rgb(var(--accent-soft) / .55); }
+.knobs-title { font-size: 13px; font-weight: 600; color: rgb(var(--accent)); margin-bottom: 8px; }
+.knobs-grid { display: flex; flex-wrap: wrap; gap: 10px 16px; }
+.knob { display: grid; gap: 3px; min-width: 0; flex: 1 1 200px; }
+.knob label { font-size: 13.5px; color: rgb(var(--ink)); }
+.knob input { font: inherit; font-size: 16px; padding: 7px 11px; border-radius: 10px; border: 1px solid rgb(var(--line)); background: rgb(var(--surface)); color: rgb(var(--ink)); min-width: 0; }
+.knob input:focus { outline: 2px solid rgb(var(--accent)); outline-offset: 1px; border-color: transparent; }
+.knob input[aria-invalid="true"] { border-color: #d64545; }
+.knob small { font-size: 12px; color: rgb(var(--muted)); }
+.vsc { display: flex; flex-direction: column; }
+.vsc .editor { flex: none; height: 300px; }
+.vsc-panel { height: 200px; }
+.vsc-ghost { all: unset; cursor: pointer; padding: 4px 10px; border-radius: 5px; color: #cccccc; font-size: 13px; }
+.vsc-ghost:hover { background: #3a3d41; color: #ffffff; }
+.vsc-ghost:focus-visible { outline: 1px solid #ffffff; }
+.explain { margin-top: 14px; border-radius: 14px; border: 1px solid rgb(var(--line)); background: rgb(var(--page)); padding: 12px 16px; }
+.explain summary { cursor: pointer; font-weight: 600; }
+.explain ol { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.explain li { display: grid; gap: 2px; }
+.explain code { font-family: "JetBrains Mono", Consolas, "Hind Siliguri", monospace; font-size: 13.5px; background: #1e1e1e; color: #d4d4d4; border-radius: 6px; padding: 3px 8px; white-space: pre; overflow-x: auto; display: block; }
+.explain code .k { color: #569cd6; } .explain code .b, .explain code .f { color: #dcdcaa; } .explain code .s { color: #ce9178; } .explain code .c { color: #6a9955; font-style: normal; } .explain code .n { color: #b5cea8; }
+.explain p { color: rgb(var(--muted)); font-size: 14.5px; }
+@media (max-width: 900px) {
+  .tryx { grid-template-columns: minmax(0, 1fr); }
+  .try-steps { grid-auto-flow: column; grid-auto-columns: minmax(170px, 1fr); overflow-x: auto; padding-bottom: 6px; }
+}
 @media (max-width: 767px) {
+  .vsc .editor { height: 280px; }
   .vsc-body { height: 600px; }
   .vsc-activity, .vsc-side { display: none; }
   .vsc-select { display: inline-block; }
