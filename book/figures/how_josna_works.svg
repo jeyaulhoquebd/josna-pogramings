@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" width="720" height="300" font-family="Nirmala UI, Hind Siliguri, sans-serif">
+<defs>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e9a92c"/></marker>
+</defs>
+<rect width="720" height="300" fill="#ffffff"/>
+<!-- ১ -->
+<rect x="20" y="40" width="200" height="170" rx="14" fill="#f6f7fb" stroke="#d6dae5"/>
+<text x="120" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#0d1733">১. আপনার জোছনা কোড</text>
+<text x="38" y="80" font-family="Consolas, Nirmala UI" font-size="15"><tspan fill="#a626a4" font-weight="700">যদি</tspan><tspan fill="#1d2433"> নম্বর &gt; ৫০:</tspan></text>
+<text x="38" y="110" font-family="Consolas, Nirmala UI" font-size="15"><tspan fill="#1d2433">    </tspan><tspan fill="#0b7a8a">দেখাও</tspan><tspan fill="#1d2433">(</tspan><tspan fill="#3d8a2f">"পাস"</tspan><tspan fill="#1d2433">)</tspan></text>
+<text x="38" y="140" font-family="Consolas, Nirmala UI" font-size="15"><tspan fill="#a626a4" font-weight="700">নাহলে</tspan><tspan fill="#1d2433">:</tspan></text>
+<text x="38" y="170" font-family="Consolas, Nirmala UI" font-size="15"><tspan fill="#1d2433">    </tspan><tspan fill="#0b7a8a">দেখাও</tspan><tspan fill="#1d2433">(</tspan><tspan fill="#3d8a2f">"আবার"</tspan><tspan fill="#1d2433">)</tspan></text>
+<!-- ২ -->
+<rect x="260" y="40" width="200" height="170" rx="14" fill="#eef1ff" stroke="#c9d1f5"/>
+<text x="360" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#0d1733">২. পাইথন কোড</text>
+<text x="278" y="80" font-family="Consolas" font-size="15"><tspan fill="#a626a4" font-weight="700">if</tspan><tspan fill="#1d2433"> নম্বর &gt; 50:</tspan></text>
+<text x="278" y="110" font-family="Consolas, Nirmala UI" font-size="15"><tspan fill="#1d2433">    </tspan><tspan fill="#0b7a8a">print</tspan><tspan fill="#1d2433">(</tspan><tspan fill="#3d8a2f">"পাস"</tspan><tspan fill="#1d2433">)</tspan></text>
+<text x="278" y="140" font-family="Consolas" font-size="15"><tspan fill="#a626a4" font-weight="700">else</tspan><tspan fill="#1d2433">:</tspan></text>
+<text x="278" y="170" font-family="Consolas, Nirmala UI" font-size="15"><tspan fill="#1d2433">    </tspan><tspan fill="#0b7a8a">print</tspan><tspan fill="#1d2433">(</tspan><tspan fill="#3d8a2f">"আবার"</tspan><tspan fill="#1d2433">)</tspan></text>
+<!-- ৩ -->
+<rect x="500" y="40" width="200" height="170" rx="14" fill="#fffdf6" stroke="#f0dca8"/>
+<text x="600" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#0d1733">৩. ফলাফল</text>
+<text x="600" y="118" text-anchor="middle" font-size="30" fill="#1d2433">পাস</text>
+<text x="600" y="160" text-anchor="middle" font-size="13" fill="#5b6475">সংখ্যা বাংলায়, ভুল বাংলায়</text>
+<!-- তীর -->
+<line x1="222" y1="125" x2="256" y2="125" stroke="#e9a92c" stroke-width="3" marker-end="url(#ar)"/>
+<line x1="462" y1="125" x2="496" y2="125" stroke="#e9a92c" stroke-width="3" marker-end="url(#ar)"/>
+<text x="240" y="250" text-anchor="middle" font-size="13" fill="#5b6475">জোছনা শব্দ বদলায়</text>
+<text x="240" y="268" text-anchor="middle" font-size="13" fill="#5b6475">(লাইন একই থাকে)</text>
+<text x="480" y="250" text-anchor="middle" font-size="13" fill="#5b6475">পাইথন চালায়, জোছনা</text>
+<text x="480" y="268" text-anchor="middle" font-size="13" fill="#5b6475">ফল বাংলায় সাজায়</text>
+<path d="M240 214 L240 234" stroke="#c9ceda" stroke-dasharray="3 3"/>
+<path d="M480 214 L480 234" stroke="#c9ceda" stroke-dasharray="3 3"/>
+</svg>

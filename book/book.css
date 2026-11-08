@@ -1,0 +1,231 @@
+/* এআই এর যুগে জোছনা প্রোগ্রামিং — ছাপার সাজ (A5) */
+:root {
+  --ink: #1d2433;
+  --soft: #5b6475;
+  --navy: #0d1733;
+  --navy2: #1c2f66;
+  --gold: #e9a92c;
+  --gold2: #ffd978;
+  --line: #e3e6ee;
+  --paper: #ffffff;
+  --code-bg: #f6f7fb;
+  --tip: #e9f7ef;
+  --warn: #fff3e3;
+  --ai: #eef1ff;
+  --note: #f3f4f8;
+}
+
+@page {
+  size: 148mm 210mm;
+  margin: 17mm 15mm 18mm 15mm;
+  @top-center {
+    content: "এআই এর যুগে জোছনা প্রোগ্রামিং";
+    font-family: "Hind Siliguri", "Nirmala UI", sans-serif;
+    font-size: 7.5pt;
+    color: #9aa1b0;
+   
+  }
+  @bottom-center {
+    content: counter(page, bengali);
+    font-family: "Hind Siliguri", "Nirmala UI", sans-serif;
+    font-size: 9pt;
+    color: #5b6475;
+  }
+}
+@page cover { margin: 0; @top-center { content: none } @bottom-center { content: none } }
+@page plain { @top-center { content: none } @bottom-center { content: none } }
+@page part { margin: 0; @top-center { content: none } @bottom-center { content: none } }
+@page chapterfirst { @top-center { content: none } }
+
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body {
+  margin: 0;
+  font-family: "Hind Siliguri", "Nirmala UI", sans-serif;
+  font-size: 9.8pt;
+  line-height: 1.52;
+  color: var(--ink);
+  background: var(--paper);
+  text-align: justify;
+  hyphens: none;
+}
+.mk { font-size: 1px; color: transparent; position: absolute; }
+
+/* ───────── কভার ───────── */
+.cover {
+  page: cover;
+  width: 148mm; height: 210mm;
+  position: relative; overflow: hidden;
+  background:
+    radial-gradient(circle at 70% 30%, rgba(255, 217, 120, .16), transparent 42%),
+    linear-gradient(170deg, #0a1229 0%, #111f47 55%, #1c2f66 100%);
+  color: #fff;
+  text-align: left;
+  break-after: page;
+}
+.cover-stars {
+  position: absolute; inset: 0;
+  background-image:
+    radial-gradient(1.2px 1.2px at 12% 14%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 28% 8%, #fff 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 42% 22%, rgba(255,255,255,.8) 50%, transparent 51%),
+    radial-gradient(1px 1px at 88% 12%, #fff 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 93% 44%, rgba(255,255,255,.7) 50%, transparent 51%),
+    radial-gradient(1px 1px at 8% 40%, rgba(255,255,255,.6) 50%, transparent 51%),
+    radial-gradient(1.3px 1.3px at 18% 62%, rgba(255,255,255,.5) 50%, transparent 51%),
+    radial-gradient(1px 1px at 82% 70%, rgba(255,255,255,.6) 50%, transparent 51%),
+    radial-gradient(1px 1px at 60% 6%, rgba(255,255,255,.7) 50%, transparent 51%),
+    radial-gradient(1.1px 1.1px at 52% 52%, rgba(255,255,255,.35) 50%, transparent 51%);
+}
+.cover-top {
+  position: absolute; top: 15mm; left: 15mm; right: 15mm;
+  font-size: 7.5pt; color: rgba(255, 255, 255, .6);
+  border-bottom: .3mm solid rgba(255, 217, 120, .35); padding-bottom: 3mm;
+}
+.cover-moon { position: absolute; top: 26mm; right: 9mm; width: 70mm; height: 70mm; }
+.cover-moon svg { width: 100%; height: 100%; }
+.cover-title {
+  position: absolute; left: 15mm; right: 15mm; top: 100mm; margin: 0;
+  font-family: "Tiro Bangla", serif; font-weight: 400;
+  font-size: 33pt; line-height: 1.22; color: #fff;
+}
+.cover-title span { display: block; font-size: 15pt; color: var(--gold2); margin-bottom: 2.5mm; }
+.cover-sub {
+  position: absolute; left: 15mm; right: 28mm; top: 146mm; margin: 0;
+  font-size: 9pt; line-height: 1.55; color: rgba(255, 255, 255, .75); text-align: left;
+}
+.cover-code {
+  position: absolute; left: 15mm; top: 163mm;
+  font-family: "JetBrains Mono", Consolas, "Hind Siliguri", monospace; font-size: 8pt; line-height: 1.6;
+  color: rgba(255, 255, 255, .55); border-left: .6mm solid var(--gold); padding-left: 3.5mm;
+}
+.cover-code b { color: var(--gold2); font-weight: 400; }
+.cover-code i { color: #9fc4ff; font-style: normal; }
+.cover-author {
+  position: absolute; left: 15mm; bottom: 14mm;
+  font-size: 11pt; color: #fff; font-weight: 500;
+}
+.cover-author::before { content: ""; display: block; width: 12mm; height: .6mm; background: var(--gold); margin-bottom: 3mm; }
+
+/* ───────── সাধারণ পাতা ───────── */
+.plain { page: plain; break-after: page; }
+.titlepage { height: 172mm; display: flex; align-items: center; justify-content: center; text-align: center; }
+.titlepage h1 { font-family: "Tiro Bangla", serif; font-weight: 400; font-size: 22pt; line-height: 1.35; margin: 6mm 0 3mm; color: var(--navy); }
+.tp-sub { color: var(--soft); font-size: 9.5pt; margin: 0 8mm; text-align: center; }
+.tp-author { margin-top: 18mm; font-size: 12pt; font-weight: 600; }
+.tp-logo svg { width: 24mm; height: 24mm; }
+.copyright { height: 172mm; display: flex; align-items: flex-end; font-size: 8.4pt; color: var(--soft); text-align: left; }
+.copyright p { margin: 0 0 2.4mm; }
+
+/* ───────── সূচিপত্র ───────── */
+.toc { page: plain; break-after: page; }
+.toc-title { font-family: "Tiro Bangla", serif; font-weight: 400; font-size: 20pt; color: var(--navy); margin: 0 0 5mm; }
+.toc-part { margin: 3.2mm 0 1mm; font-weight: 700; font-size: 8.6pt; color: var(--gold); text-transform: none; }
+.toc-row { display: flex; align-items: baseline; font-size: 9pt; line-height: 1.5; margin: .5mm 0; text-align: left; }
+.toc-num { width: 6mm; flex: none; color: var(--soft); font-weight: 600; }
+.toc-name { flex: none; max-width: 92mm; }
+.toc-dots { flex: 1; border-bottom: .25mm dotted #b8bdc9; margin: 0 1.5mm; transform: translateY(-1mm); }
+.toc-pg { flex: none; font-weight: 600; color: var(--navy); }
+
+/* ───────── খণ্ডের পাতা ───────── */
+.part {
+  page: part; width: 148mm; height: 210mm; break-before: page; break-after: page;
+  background: linear-gradient(165deg, #0a1229, #18295a); color: #fff; position: relative; overflow: hidden;
+}
+.part-moon { position: absolute; right: -6mm; top: 14mm; width: 62mm; height: 62mm; opacity: .95; }
+.part-moon svg { width: 100%; height: 100%; }
+.part-inner { position: absolute; left: 16mm; right: 16mm; bottom: 34mm; text-align: left; }
+.part-no { color: var(--gold2); font-size: 9pt; margin-bottom: 3mm; }
+.part h1 { font-family: "Tiro Bangla", serif; font-weight: 400; font-size: 26pt; line-height: 1.25; margin: 0 0 4mm; }
+.part-desc { color: rgba(255, 255, 255, .78); font-size: 9.8pt; margin: 0 0 3mm; }
+.part-intro { color: rgba(255, 255, 255, .6); font-size: 8.8pt; margin: 0; border-top: .3mm solid rgba(255, 255, 255, .2); padding-top: 3mm; }
+
+/* ───────── অধ্যায় ───────── */
+.chapter { break-before: page; }
+.ch-label { font-size: 8.5pt; color: var(--gold); font-weight: 700; margin-top: 4mm; }
+.ch-title { font-family: "Tiro Bangla", serif; font-weight: 400; font-size: 19pt; line-height: 1.3; color: var(--navy); margin: 1mm 0 2.5mm; text-align: left; }
+.ch-rule { width: 14mm; height: .8mm; background: var(--gold); margin-bottom: 6mm; border-radius: 1mm; }
+h2 { font-family: "Hind Siliguri", sans-serif; font-weight: 700; font-size: 12pt; color: var(--navy); margin: 5.5mm 0 1.5mm; break-after: avoid; text-align: left; }
+h3 { font-weight: 700; font-size: 10.4pt; color: #2b3a67; margin: 4mm 0 1mm; break-after: avoid; text-align: left; }
+p { margin: 0 0 2.4mm; orphans: 2; widows: 2; }
+ul, ol { margin: 0 0 2.6mm; padding-left: 5.5mm; }
+li { margin: 0 0 .8mm; }
+ul li::marker { color: var(--gold); }
+ol li::marker { color: var(--navy2); font-weight: 700; }
+a { color: #2547b8; text-decoration: none; }
+strong { font-weight: 700; color: #141a28; }
+code {
+  font-family: "JetBrains Mono", Consolas, "Hind Siliguri", monospace; font-size: .86em;
+  background: #f0f2f8; border: .2mm solid #e2e5ee; border-radius: 1mm; padding: 0 1mm;
+}
+.pb { break-after: page; }
+
+/* কোড */
+.code { margin: 2mm 0 2.6mm; border-radius: 2mm; overflow: hidden; break-inside: avoid; border: .25mm solid #dfe3ec; }
+.code pre {
+  margin: 0; padding: 2.6mm 3.2mm; background: var(--code-bg);
+  font-family: "JetBrains Mono", Consolas, "Hind Siliguri", "Nirmala UI", monospace;
+  font-size: 8.3pt; line-height: 1.55; white-space: pre-wrap; word-break: break-word; text-align: left;
+}
+.code-head { font-size: 7pt; color: #6b7386; background: #eceff6; padding: 1mm 3.2mm; display: flex; align-items: center; gap: 1.6mm; }
+.code-head .dot { width: 1.8mm; height: 1.8mm; border-radius: 50%; background: var(--gold); display: inline-block; }
+.code .k { color: #a626a4; font-weight: 600; }
+.code .b { color: #0b7a8a; }
+.code .f { color: #2f5ad1; }
+.code .s { color: #3d8a2f; }
+.code .c { color: #8a92a3; font-style: italic; }
+.code .n { color: #c25a00; }
+.code.term { border-color: #1d2433; }
+.code.term pre { background: #141a28; color: #e6e9f2; }
+.term-head { background: #232b3d; color: #9aa3b7; }
+
+.output { margin: -1.4mm 0 3mm; border: .25mm solid #dfe3ec; border-top: none; border-radius: 0 0 2mm 2mm; background: #fffdf6; break-inside: avoid; }
+.out-head { font-size: 7pt; color: #9a6b00; padding: 1mm 3.2mm 0; font-weight: 600; }
+.output pre {
+  margin: 0; padding: .8mm 3.2mm 2.4mm; font-family: "JetBrains Mono", Consolas, "Hind Siliguri", monospace;
+  font-size: 8.2pt; line-height: 1.5; white-space: pre-wrap; text-align: left;
+}
+.output pre.err { color: #c0262d; }
+.otable { border-collapse: collapse; margin: 1mm 3.2mm 2.6mm; font-size: 8pt; }
+.otable th, .otable td { border: .2mm solid #e3d9bd; padding: .6mm 2mm; text-align: left; }
+.otable th { background: #fbf1d4; }
+
+/* বাক্স */
+.callout { margin: 3mm 0; padding: 2.6mm 3.6mm 1mm; border-radius: 2mm; background: var(--note); border-left: 1.1mm solid #9aa1b0; break-inside: avoid; font-size: 9.4pt; }
+.callout p { margin-bottom: 1.6mm; }
+.callout ul { margin-bottom: 1.6mm; }
+.co-label { font-weight: 700; font-size: 8.2pt; margin-bottom: .8mm; }
+.callout.tip { background: var(--tip); border-color: #2e9d5b; } .callout.tip .co-label { color: #1f7a45; }
+.callout.warn { background: var(--warn); border-color: #e8890c; } .callout.warn .co-label { color: #b25f00; }
+.callout.ai { background: var(--ai); border-color: #4c63d9; } .callout.ai .co-label { color: #3047b8; }
+.callout.ex { background: #fff; border: .3mm solid #d6dae5; border-left: 1.1mm solid var(--gold); } .callout.ex .co-label { color: #9a6b00; }
+.callout.fact { background: #f5efff; border-color: #8b5cf6; } .callout.fact .co-label { color: #6d3fd6; }
+.callout.note { background: #f3f4f8; border-color: var(--navy2); } .callout.note .co-label { color: var(--navy2); }
+
+/* টেবিল */
+.tbl { width: 100%; border-collapse: collapse; margin: 2mm 0 3mm; font-size: 8.6pt; line-height: 1.45; break-inside: auto; }
+.tbl th { background: var(--navy); color: #fff; font-weight: 600; text-align: left; padding: 1.2mm 2mm; }
+.tbl td { border-bottom: .25mm solid var(--line); padding: 1mm 2mm; text-align: left; vertical-align: top; }
+.tbl tr:nth-child(even) td { background: #f8f9fc; }
+.tbl tr { break-inside: avoid; }
+
+/* ছবি */
+figure { margin: 3mm 0 3.6mm; text-align: center; break-inside: avoid; }
+figure img { max-width: 100%; max-height: 92mm; border-radius: 1.6mm; border: .25mm solid #e3e6ee; }
+figcaption { font-size: 8pt; color: var(--soft); margin-top: 1.4mm; text-align: center; }
+figcaption b { color: var(--ink); }
+
+/* পিছনের মলাট */
+.backcover {
+  page: cover; width: 148mm; height: 210mm; break-before: page; position: relative; overflow: hidden;
+  background: linear-gradient(170deg, #0a1229 0%, #111f47 60%, #1c2f66 100%); color: #fff;
+}
+.bc-inner { position: absolute; left: 18mm; right: 18mm; top: 40mm; text-align: left; font-size: 9.6pt; color: rgba(255, 255, 255, .8); }
+.bc-quote { font-family: "Tiro Bangla", serif; font-size: 14pt; line-height: 1.5; color: #fff; margin-bottom: 8mm; }
+.bc-logo { margin-top: 26mm; }
+.bc-logo svg { width: 18mm; height: 18mm; }
+.bc-links { margin-top: 4mm; font-size: 8.6pt; color: var(--gold2); }
+ol { list-style: bengali; }
+pre, code { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.callout.ex ul { list-style: none; padding-left: 0; }
+.chapter.cont { break-before: auto; margin-top: 8mm; }

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 210" width="720" height="210" font-family="Nirmala UI, sans-serif">
+<rect width="720" height="210" fill="#fff"/>
+<text x="40" y="34" font-family="Consolas, Nirmala UI" font-size="17" fill="#1d2433">ফল = ["আম", "জাম", "কাঁঠাল", "লিচু"]</text>
+<g font-size="20" text-anchor="middle">
+<rect x="60" y="70" width="150" height="64" fill="#fff6dc" stroke="#c98a12" stroke-width="2"/><text x="135" y="110">আম</text>
+<rect x="210" y="70" width="150" height="64" fill="#fff6dc" stroke="#c98a12" stroke-width="2"/><text x="285" y="110">জাম</text>
+<rect x="360" y="70" width="150" height="64" fill="#fff6dc" stroke="#c98a12" stroke-width="2"/><text x="435" y="110">কাঁঠাল</text>
+<rect x="510" y="70" width="150" height="64" fill="#fff6dc" stroke="#c98a12" stroke-width="2"/><text x="585" y="110">লিচু</text>
+</g>
+<g font-size="15" text-anchor="middle" fill="#2f5ad1">
+<text x="135" y="160">ফল[০]</text><text x="285" y="160">ফল[১]</text><text x="435" y="160">ফল[২]</text><text x="585" y="160">ফল[৩]</text>
+</g>
+<g font-size="14" text-anchor="middle" fill="#c0262d">
+<text x="135" y="190">ফল[-৪]</text><text x="285" y="190">ফল[-৩]</text><text x="435" y="190">ফল[-২]</text><text x="585" y="190">ফল[-১]</text>
+</g>
+<text x="40" y="60" font-size="13" fill="#5b6475">সামনে থেকে সূচক (নীল) শুরু ০ দিয়ে; পিছন থেকে সূচক (লাল) শুরু -১ দিয়ে</text>
+</svg>

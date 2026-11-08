@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 250" width="720" height="250" font-family="Nirmala UI, sans-serif">
+<rect width="720" height="250" fill="#fff"/>
+<g>
+  <path d="M40 90 l40 -26 h120 l-40 26z" fill="#ffe7a8" stroke="#c98a12"/>
+  <rect x="40" y="90" width="120" height="110" rx="6" fill="#fff6dc" stroke="#c98a12"/>
+  <rect x="58" y="70" width="104" height="30" rx="6" fill="#0d1733"/>
+  <text x="110" y="91" text-anchor="middle" font-size="16" fill="#fff" font-weight="700">নাম</text>
+  <text x="100" y="155" text-anchor="middle" font-size="20" fill="#3d8a2f">"সুমাইয়া"</text>
+  <text x="100" y="228" text-anchor="middle" font-size="13" fill="#5b6475">ধরন: লেখা</text>
+</g>
+<g transform="translate(250 0)">
+  <path d="M40 90 l40 -26 h120 l-40 26z" fill="#ffe7a8" stroke="#c98a12"/>
+  <rect x="40" y="90" width="120" height="110" rx="6" fill="#fff6dc" stroke="#c98a12"/>
+  <rect x="58" y="70" width="104" height="30" rx="6" fill="#0d1733"/>
+  <text x="110" y="91" text-anchor="middle" font-size="16" fill="#fff" font-weight="700">বয়স</text>
+  <text x="100" y="158" text-anchor="middle" font-size="30" fill="#c25a00">১৭</text>
+  <text x="100" y="228" text-anchor="middle" font-size="13" fill="#5b6475">ধরন: পূর্ণসংখ্যা</text>
+</g>
+<g transform="translate(500 0)">
+  <path d="M40 90 l40 -26 h120 l-40 26z" fill="#ffe7a8" stroke="#c98a12"/>
+  <rect x="40" y="90" width="120" height="110" rx="6" fill="#fff6dc" stroke="#c98a12"/>
+  <rect x="58" y="70" width="104" height="30" rx="6" fill="#0d1733"/>
+  <text x="110" y="91" text-anchor="middle" font-size="16" fill="#fff" font-weight="700">উচ্চতা</text>
+  <text x="100" y="158" text-anchor="middle" font-size="30" fill="#c25a00">৫.৪</text>
+  <text x="100" y="228" text-anchor="middle" font-size="13" fill="#5b6475">ধরন: দশমিক</text>
+</g>
+<text x="360" y="32" text-anchor="middle" font-family="Consolas, Nirmala UI" font-size="17" fill="#1d2433">নাম = "সুমাইয়া"     বয়স = ১৭     উচ্চতা = ৫.৪</text>
+</svg>
