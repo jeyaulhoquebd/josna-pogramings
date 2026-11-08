@@ -100,7 +100,7 @@ BOOK_PDF = os.path.join(ROOT, "book", "out", "এআই-এর-যুগে-জ�
 BOOK_TOC = os.path.join(ROOT, "book", "out", "book_toc.json")
 
 
-def build_book() -> int:
+def build_book() -> tuple[int, str]:
     """বই অনলাইনে শুধু পড়ার জন্য: PDF টা ওয়েবসাইটে রাখা হয় না।
     প্রতিটি পাতা ছবি (JPEG) করে, একটা চাবি দিয়ে XOR করে, .js ফাইলে রাখা হয়।
     ফাইলগুলো সরাসরি খুললে বা নামালে শুধু অর্থহীন লেখা পাওয়া যায়; পাতাটি
@@ -110,7 +110,7 @@ def build_book() -> int:
 
     if not (os.path.isfile(BOOK_PDF) and os.path.isfile(BOOK_TOC)):
         print("সতর্কতা: বইয়ের PDF/সূচিপত্র নেই, আগে চালান: python book/build_book.py")
-        return 0
+        return 0, "none"
     with open(BOOK_TOC, encoding="utf-8") as fh:
         meta = json.load(fh)
     with open(BOOK_PDF, "rb") as fh:
@@ -151,7 +151,7 @@ def build_book() -> int:
         fh.write("window.JOSNA_BOOK = " + json.dumps(info, ensure_ascii=False, separators=(",", ":")) + ";\n")
     total = sum(os.path.getsize(os.path.join(out_dir, f)) for f in os.listdir(out_dir)) / 1024 / 1024
     print(f"বই: {len(files)} পৃষ্ঠা, {total:.1f} MB (book/{stamp})")
-    return len(files)
+    return len(files), stamp
 
 
 def build_css() -> None:
@@ -193,8 +193,12 @@ def build() -> None:
         "DATE": bangla_date(built),
         "YEAR": str(built.year).translate(BN_DIGITS),
     }
-    pages = build_book()
+    pages, stamp = build_book()
     values["BOOK_PAGES"] = str(pages).translate(BN_DIGITS)
+    with open(os.path.join(HERE, "assets", "reader.js"), "rb") as fh:
+        reader_stamp = hashlib.sha256(fh.read()).hexdigest()[:8]
+    values["BOOK_STAMP"] = stamp            # বই বদলালে book-data.js এর ঠিকানাও বদলায়
+    values["READER_STAMP"] = reader_stamp   # reader.js বদলালে ব্রাউজার পুরনোটা রাখে না
     for name in ("index.html", "book.html"):
         with open(os.path.join(HERE, "src", name), encoding="utf-8") as fh:
             page = fh.read()

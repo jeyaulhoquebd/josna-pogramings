@@ -49,14 +49,15 @@
     const w = waiting.get(n);
     if (w) { waiting.delete(n); w.resolve(data); }
   };
-  function fetchPage(n) {
+  function fetchPage(n, fresh) {
+    if (fresh) raw.delete(n);
     if (raw.has(n)) return Promise.resolve(raw.get(n));
     if (waiting.has(n)) return waiting.get(n).promise;
     let resolve, reject;
     const promise = new Promise((a, b) => { resolve = a; reject = b; });
     waiting.set(n, { promise, resolve });
     const s = document.createElement("script");
-    s.src = `${B.dir}/p${String(n).padStart(3, "0")}.js`;
+    s.src = `${B.dir}/p${String(n).padStart(3, "0")}.js` + (fresh ? `?r=${Date.now()}` : "");
     s.async = true;
     s.onload = () => s.remove();
     s.onerror = () => { s.remove(); waiting.delete(n); reject(new Error("load")); };
@@ -116,9 +117,15 @@
     try {
       img = await decode(await fetchPage(s.n));
     } catch (e) {
-      s.state = "empty";
-      s.el.querySelector(".rd-ph").textContent = "পাতাটি আনা যায়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন";
-      return;
+      // ব্রাউজারে জমা পুরনো বা ভাঙা ফাইল হতে পারে: একবার ক্যাশ এড়িয়ে নতুন করে আনা
+      try {
+        img = await decode(await fetchPage(s.n, true));
+      } catch (e2) {
+        s.state = "failed";
+        s.el.querySelector(".rd-ph").textContent = "পাতাটি আনা যায়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন";
+        setTimeout(() => { if (s.state === "failed") { s.state = "empty"; update(); } }, 4000);
+        return;
+      }
     }
     if (s.state !== "loading") { if (img.close) img.close(); return; }   // এর মধ্যে দূরে চলে গেছে
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
@@ -152,9 +159,16 @@
     return Math.min(N, Math.max(1, Math.floor((mid - top0 + GAP()) / step) + 1));
   }
   let raf = 0;
+  let fallback = 0;
   function update() {
     cancelAnimationFrame(raf);
-    raf = requestAnimationFrame(() => {
+    clearTimeout(fallback);
+    const run = () => { cancelAnimationFrame(raf); clearTimeout(fallback); refresh(); };
+    raf = requestAnimationFrame(run);
+    fallback = setTimeout(run, 120);
+  }
+  function refresh() {
+    {
       const p = visiblePage();
       const near = innerHeight > pageW * ratio * 1.5 ? 3 : 2;
       for (const s of slots) if (Math.abs(s.n - p) > 7 && s.state !== "empty") clear(s);
@@ -162,10 +176,10 @@
       const order = [0, 1, -1, 2, 3, -2, 4, -3].filter((d) => d <= near + 1 && d >= -near);
       for (const d of order) {
         const s = slots[p + d - 1];
-        if (s && s.state !== "drawn" && s.state !== "loading") { if (s.state === "stale") clear(s); draw(s); }
+        if (s && s.state !== "drawn" && s.state !== "loading" && s.state !== "failed") { if (s.state === "stale") clear(s); draw(s); }
       }
       if (p !== current && !resizing) setCurrent(p);
-    });
+    }
   }
   function setCurrent(p) {
     current = p;
