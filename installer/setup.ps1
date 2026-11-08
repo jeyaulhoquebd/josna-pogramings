@@ -230,15 +230,63 @@ function Find-VSCode {
     return $null
 }
 
+# শর্টকাট (.lnk) বানানো। WScript.Shell বাংলা নাম/আর্গুমেন্টকে "?????" করে ফেলে, তাই
+# উইন্ডোজের ইউনিকোড ইন্টারফেস IShellLinkW সরাসরি ব্যবহার করা হয়।
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.ComTypes;
+using System.Text;
+
+namespace JosnaSetup {
+    [ComImport, Guid("00021401-0000-0000-C000-000000000046")]
+    internal class ShellLink { }
+
+    [ComImport, InterfaceType(ComInterfaceType.InterfaceIsIUnknown), Guid("000214F9-0000-0000-C000-000000000046")]
+    internal interface IShellLinkW {
+        void GetPath([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder pszFile, int cch, IntPtr pfd, uint fFlags);
+        void GetIDList(out IntPtr ppidl);
+        void SetIDList(IntPtr pidl);
+        void GetDescription([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder pszName, int cch);
+        void SetDescription([MarshalAs(UnmanagedType.LPWStr)] string pszName);
+        void GetWorkingDirectory([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder pszDir, int cch);
+        void SetWorkingDirectory([MarshalAs(UnmanagedType.LPWStr)] string pszDir);
+        void GetArguments([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder pszArgs, int cch);
+        void SetArguments([MarshalAs(UnmanagedType.LPWStr)] string pszArgs);
+        void GetHotkey(out short pwHotkey);
+        void SetHotkey(short wHotkey);
+        void GetShowCmd(out int piShowCmd);
+        void SetShowCmd(int iShowCmd);
+        void GetIconLocation([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder pszIconPath, int cch, out int piIcon);
+        void SetIconLocation([MarshalAs(UnmanagedType.LPWStr)] string pszIconPath, int iIcon);
+        void SetRelativePath([MarshalAs(UnmanagedType.LPWStr)] string pszPathRel, uint dwReserved);
+        void Resolve(IntPtr hwnd, uint fFlags);
+        void SetPath([MarshalAs(UnmanagedType.LPWStr)] string pszFile);
+    }
+
+    public static class Shortcut {
+        public static void Create(string path, string target, string arguments, string workDir, string icon, string description) {
+            IShellLinkW link = (IShellLinkW)new ShellLink();
+            link.SetPath(target);
+            link.SetArguments(arguments);
+            link.SetWorkingDirectory(workDir);
+            link.SetIconLocation(icon, 0);
+            link.SetDescription(description);
+            ((IPersistFile)link).Save(path, false);
+            Marshal.ReleaseComObject(link);
+        }
+    }
+}
+'@
+
 function New-Shortcut([string]$Path, [string]$Target, [string]$Arguments, [string]$Description) {
-    $shell = New-Object -ComObject WScript.Shell
-    $lnk = $shell.CreateShortcut($Path)
-    $lnk.TargetPath = $Target
-    $lnk.Arguments = $Arguments
-    $lnk.IconLocation = (Join-Path $InstallDir 'josna.ico')
-    $lnk.WorkingDirectory = [Environment]::GetFolderPath('MyDocuments')
-    $lnk.Description = $Description
-    $lnk.Save()
+    try {
+        [JosnaSetup.Shortcut]::Create($Path, $Target, $Arguments, [Environment]::GetFolderPath('MyDocuments'),
+            (Join-Path $InstallDir 'josna.ico'), $Description)
+    } catch {
+        # একটি শর্টকাট না হলেও বাকি ইনস্টল থামবে না
+        Write-Log ("সতর্কতা: শর্টকাট বানানো যায়নি — " + [IO.Path]::GetFileName($Path) + ": " + $_.Exception.Message)
+    }
 }
 
 # ─────────────────────────── মূল ইনস্টল ───────────────────────────
