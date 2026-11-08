@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>জোছনা — বাংলায় প্রোগ্রামিং</title>
+  <meta name="description" content="জোছনা: বাংলা কিওয়ার্ডে লেখা প্রোগ্রামিং ভাষা, পাইথনের উপর তৈরি। Windows এর জন্য বিনামূল্যে ডাউনলোড করুন।">
+  <meta property="og:title" content="জোছনা — বাংলায় প্রোগ্রামিং">
+  <meta property="og:description" content="বাংলায় কোড লিখুন, পাইথনের সব লাইব্রেরি ব্যবহার করুন। Windows এর জন্য এক ক্লিকে ইনস্টল।">
+  <meta property="og:image" content="assets/logo.png">
+  <meta name="theme-color" content="#0f1b38">
+  <link rel="icon" href="assets/favicon.ico" sizes="any">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Tiro+Bangla&display=swap">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script>
+    // থিম আগে থেকে বসানো, যাতে পাতা খোলার সময় রং ঝলকে না ওঠে
+    try { const t = localStorage.getItem("josna-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+</head>
+<body>
+  <a href="#download" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2">সরাসরি ডাউনলোডে যান</a>
+
+  <!-- মাথার পট্টি -->
+  <header class="sticky z-40 bg-night/95 text-night-ink backdrop-blur" style="top: env(safe-area-inset-top, 0px)">
+    <nav class="wrap flex items-center gap-4 py-3" aria-label="প্রধান">
+      <a href="#" class="flex items-center gap-3 no-underline" aria-label="জোছনা — প্রথম পাতা">
+        <img src="assets/logo.svg" alt="" width="40" height="40" class="rounded-xl">
+        <span class="font-display text-2xl leading-none">জোছনা</span>
+      </a>
+      <div id="menu" class="ml-auto hidden items-center gap-1 text-night-muted md:flex">
+        <a class="rounded-lg px-3 py-2 hover:text-night-ink" href="#features">বৈশিষ্ট্য</a>
+        <a class="rounded-lg px-3 py-2 hover:text-night-ink" href="#install">ইনস্টল</a>
+        <a class="rounded-lg px-3 py-2 hover:text-night-ink" href="#use">ব্যবহার</a>
+        <a class="rounded-lg px-3 py-2 hover:text-night-ink" href="#faq">প্রশ্ন</a>
+        <a class="rounded-lg px-3 py-2 hover:text-night-ink" href="#contact">যোগাযোগ</a>
+      </div>
+      <button id="theme" type="button" class="ml-auto rounded-lg p-2 text-night-muted hover:text-night-ink md:ml-0" aria-label="লাইট/ডার্ক থিম বদলাও">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+      <button id="menu-btn" type="button" class="rounded-lg p-2 text-night-muted hover:text-night-ink md:hidden" aria-label="মেনু" aria-expanded="false" aria-controls="mobile-menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </nav>
+    <div id="mobile-menu" class="wrap hidden pb-3 text-night-muted md:hidden">
+      <div class="grid gap-1">
+        <a class="rounded-lg px-3 py-2 hover:bg-white/10" href="#features">বৈশিষ্ট্য</a>
+        <a class="rounded-lg px-3 py-2 hover:bg-white/10" href="#install">ইনস্টল</a>
+        <a class="rounded-lg px-3 py-2 hover:bg-white/10" href="#use">ব্যবহার</a>
+        <a class="rounded-lg px-3 py-2 hover:bg-white/10" href="#faq">প্রশ্ন</a>
+        <a class="rounded-lg px-3 py-2 hover:bg-white/10" href="#contact">যোগাযোগ</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- শুরু: পরিচয় আর ডাউনলোড -->
+    <section id="download" class="bg-night text-night-ink">
+      <div class="wrap grid items-center gap-10 py-14 md:py-20 lg:grid-cols-[1.05fr_1fr]">
+        <div class="min-w-0">
+          <p class="mb-3 inline-flex items-center gap-2 rounded-full border border-night-muted/30 px-3 py-1 text-sm text-night-muted">
+            <span class="h-2 w-2 rounded-full bg-moon"></span> সংস্করণ {{VERSION}} · বিনামূল্যে · ওপেন সোর্স
+          </p>
+          <h1 class="font-display text-4xl leading-tight sm:text-5xl lg:text-6xl">নিজের ভাষায়<br><span class="text-moon">প্রোগ্রামিং</span> শিখুন</h1>
+          <p class="mt-5 max-w-xl text-lg text-night-muted">
+            জোছনা একটি বাংলা প্রোগ্রামিং ভাষা। কোড লেখা হয় <code class="text-night-ink">যদি</code>,
+            <code class="text-night-ink">প্রতিটি</code>, <code class="text-night-ink">দেখাও</code> এর মতো বাংলা শব্দে, আর চলে পাইথনের উপর।
+            তাই NumPy, pandas, scikit-learn, PyTorch সহ পাইথনের সব লাইব্রেরি ব্যবহার করা যায়।
+          </p>
+          <div class="mt-8 flex flex-wrap items-center gap-3">
+            <a id="download-btn" class="btn-primary text-lg" href="downloads/{{FILE}}" download>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>
+              Windows এর জন্য ডাউনলোড
+            </a>
+            <a class="btn-ghost" href="https://github.com/jeyaulhoquebd/josna-pogramings" target="_blank" rel="noopener">সোর্স কোড (GitHub)</a>
+          </div>
+          <p class="mt-4 text-sm text-night-muted">
+            {{FILE}} · {{SIZE}} · Windows 10/11 (৬৪-বিট) · Administrator অনুমতি লাগে না
+          </p>
+          <p id="os-note" class="mt-2 hidden text-sm text-moon">
+            মনে হচ্ছে আপনি Windows ব্যবহার করছেন না। এই ইনস্টলার শুধু Windows এর জন্য। Mac বা Linux এ কীভাবে চালাবেন, নিচের প্রশ্নোত্তরে দেখুন।
+          </p>
+        </div>
+
+        <!-- কোডের নমুনা -->
+        <div class="min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-[#0a1430] shadow-2xl shadow-black/40">
+          <div class="flex items-center gap-2 border-b border-white/10 px-4 py-3 text-sm text-night-muted">
+            <span class="h-3 w-3 rounded-full bg-[#ff5f57]"></span><span class="h-3 w-3 rounded-full bg-[#febc2e]"></span><span class="h-3 w-3 rounded-full bg-[#28c840]"></span>
+            <span class="ml-2 font-mono">প্রথম.jn</span>
+          </div>
+          <pre class="overflow-x-auto px-5 py-4 font-mono text-[15px] leading-7 text-night-ink"><span class="c"># নাম জিজ্ঞেস করে তিনবার শুভেচ্ছা</span>
+নাম = <span class="b">ইনপুট</span>(<span class="s">"তোমার নাম? "</span>)
+<span class="k">প্রতিটি</span> i <span class="k">মধ্যে</span> <span class="b">পরিসর</span>(<span class="n">১</span>, <span class="n">৪</span>):
+    <span class="b">দেখাও</span>(<span class="s">f"{i}. স্বাগতম, {নাম}!"</span>)</pre>
+          <div class="border-t border-white/10 px-5 py-4 font-mono text-[15px] leading-7">
+            <p class="mb-1 text-xs uppercase tracking-wider text-night-muted">ফলাফল</p>
+            <pre class="text-night-ink">তোমার নাম? <span class="text-moon">জোছনা</span>
+১. স্বাগতম, জোছনা!
+২. স্বাগতম, জোছনা!
+৩. স্বাগতম, জোছনা!</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- বৈশিষ্ট্য -->
+    <section id="features" class="wrap scroll-mt-20 py-16 md:py-20">
+      <p class="eyebrow">কেন জোছনা</p>
+      <h2 class="section-title mt-1">যা যা পাবেন</h2>
+      <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <article class="card p-6">
+          <h3 class="text-lg font-semibold">বাংলা কিওয়ার্ড, পাইথনের শক্তি</h3>
+          <p class="mt-2 text-muted">৪০টি বাংলা কিওয়ার্ড আর ৫০টির বেশি বাংলা কাজ। ইংরেজিতে লেখা পাইথন কোডও একসাথে চলে।</p>
+        </article>
+        <article class="card p-6">
+          <h3 class="text-lg font-semibold">বাংলায় ত্রুটি-বার্তা</h3>
+          <p class="mt-2 text-muted">ভুল হলে বাংলায় বলে কোন লাইনে কী ভুল, আর বানান ভুল হলে পরামর্শ দেয়: "আপনি কি 'নাম' লিখতে চেয়েছেন?"</p>
+        </article>
+        <article class="card p-6">
+          <h3 class="text-lg font-semibold">VS Code এক্সটেনশন</h3>
+          <p class="mt-2 text-muted">টাইপ করার সময় সাজেশন, ভুলের নিচে লাল দাগ, ডিবাগার, আর নিখুঁত বাংলা আউটপুট। ইনস্টলার নিজেই বসিয়ে দেয়।</p>
+        </article>
+        <article class="card p-6">
+          <h3 class="text-lg font-semibold">ব্রাউজারে খেলার মাঠ</h3>
+          <p class="mt-2 text-muted">কোনো এডিটর ছাড়াই ব্রাউজারে কোড লিখে চালান। এতেও সাজেশন আর লাল দাগে ভুল দেখানো আছে।</p>
+        </article>
+        <article class="card p-6">
+          <h3 class="text-lg font-semibold">১৫টি বাংলা পাঠ</h3>
+          <p class="mt-2 text-muted">প্রথম প্রোগ্রাম থেকে শুরু করে নিউরাল নেটওয়ার্ক, ডেটা বিশ্লেষণ আর নিজের চ্যাটবট পর্যন্ত।</p>
+        </article>
+        <article class="card p-6">
+          <h3 class="text-lg font-semibold">বাংলা লাইব্রেরি</h3>
+          <p class="mt-2 text-muted">ডেটা, চার্ট, এআই, বাংলা লেখার বিশ্লেষণ, ডেস্কটপ অ্যাপ, গেম আর ওয়েবসাইট বানানোর জন্য তৈরি মডিউল।</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ইনস্টল -->
+    <section id="install" class="scroll-mt-20 border-y border-line bg-surface">
+      <div class="wrap py-16 md:py-20">
+        <p class="eyebrow">ইনস্টল</p>
+        <h2 class="section-title mt-1">চার ধাপে শুরু</h2>
+        <ol class="mt-8 grid gap-4 md:grid-cols-2">
+          <li class="card flex gap-4 bg-page p-6">
+            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent-soft font-display text-xl text-accent">১</span>
+            <div><h3 class="font-semibold">ডাউনলোড করুন</h3><p class="mt-1 text-muted">উপরের বোতাম থেকে <code class="font-mono text-sm">{{FILE}}</code> নামান।</p></div>
+          </li>
+          <li class="card flex gap-4 bg-page p-6">
+            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent-soft font-display text-xl text-accent">২</span>
+            <div><h3 class="font-semibold">ফাইলটি চালান</h3><p class="mt-1 text-muted">"Windows protected your PC" দেখালে <b>More info → Run anyway</b> চাপুন। নতুন সফটওয়্যারে Windows এটা দেখায়।</p></div>
+          </li>
+          <li class="card flex gap-4 bg-page p-6">
+            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent-soft font-display text-xl text-accent">৩</span>
+            <div><h3 class="font-semibold">"ইনস্টল করো" চাপুন</h3><p class="mt-1 text-muted">পাইথন না থাকলে ইনস্টলার নিজেই python.org থেকে নামিয়ে বসায়। শেষে খেলার মাঠ খুলে যায়।</p></div>
+          </li>
+          <li class="card flex gap-4 bg-page p-6">
+            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent-soft font-display text-xl text-accent">৪</span>
+            <div><h3 class="font-semibold">শেখা শুরু করুন</h3><p class="mt-1 text-muted">নতুন একটি টার্মিনাল খুলে লিখুন <code class="font-mono text-sm">josna শেখো</code></p></div>
+          </li>
+        </ol>
+        <div class="mt-6 rounded-2xl border border-line bg-page p-6">
+          <h3 class="font-semibold">ইনস্টলার যা করে</h3>
+          <ul class="mt-3 grid gap-x-8 gap-y-2 text-muted sm:grid-cols-2">
+            <li>• দরকার হলে পাইথন ইনস্টল (ডিজিটাল স্বাক্ষর যাচাই করে)</li>
+            <li>• যেকোনো টার্মিনালে <code class="font-mono text-sm">josna</code> কমান্ড চালু</li>
+            <li>• <code class="font-mono text-sm">.jn</code> ফাইলে জোছনার আইকন, ডাবল-ক্লিকে চলে</li>
+            <li>• স্টার্ট মেনুতে জোছনা, পাঠশালা আর খেলার মাঠ</li>
+            <li>• VS Code থাকলে এক্সটেনশন বসানো</li>
+            <li>• চাইলে এআই আর ডেটা লাইব্রেরি নামানো</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ব্যবহার -->
+    <section id="use" class="wrap scroll-mt-20 py-16 md:py-20">
+      <p class="eyebrow">ব্যবহার</p>
+      <h2 class="section-title mt-1">দরকারি কমান্ড</h2>
+      <p class="mt-2 max-w-2xl text-muted">ইনস্টলের পরে PowerShell বা Command Prompt এ:</p>
+      <div class="mt-6 grid gap-3">
+        <div class="card flex flex-wrap items-center gap-3 p-4"><code class="min-w-0 flex-1 font-mono">josna প্রথম.jn</code><span class="text-muted">একটি প্রোগ্রাম চালাও</span><button class="copy-btn" data-copy="josna প্রথম.jn">কপি</button></div>
+        <div class="card flex flex-wrap items-center gap-3 p-4"><code class="min-w-0 flex-1 font-mono">josna শেখো</code><span class="text-muted">বাংলায় ১৫টি পাঠ</span><button class="copy-btn" data-copy="josna শেখো">কপি</button></div>
+        <div class="card flex flex-wrap items-center gap-3 p-4"><code class="min-w-0 flex-1 font-mono">josna খেলার_মাঠ</code><span class="text-muted">ব্রাউজারে খেলার মাঠ খোলো</span><button class="copy-btn" data-copy="josna খেলার_মাঠ">কপি</button></div>
+        <div class="card flex flex-wrap items-center gap-3 p-4"><code class="min-w-0 flex-1 font-mono">josna convert ফাইল.py</code><span class="text-muted">পাইথন কোড জোছনায় রূপান্তর</span><button class="copy-btn" data-copy="josna convert ফাইল.py">কপি</button></div>
+        <div class="card flex flex-wrap items-center gap-3 p-4"><code class="min-w-0 flex-1 font-mono">josna doctor</code><span class="text-muted">সব ঠিক আছে কিনা দেখো</span><button class="copy-btn" data-copy="josna doctor">কপি</button></div>
+      </div>
+    </section>
+
+    <!-- প্রশ্নোত্তর -->
+    <section id="faq" class="scroll-mt-20 border-y border-line bg-surface">
+      <div class="wrap py-16 md:py-20">
+        <p class="eyebrow">প্রশ্নোত্তর</p>
+        <h2 class="section-title mt-1">জানা দরকার</h2>
+        <div class="mt-8 grid gap-3">
+          <details class="card group bg-page p-5">
+            <summary class="cursor-pointer list-none font-semibold">আগে থেকে পাইথন ইনস্টল থাকতে হবে কি?</summary>
+            <p class="mt-3 text-muted">না। পাইথন ৩.৯ বা তার নতুন সংস্করণ থাকলে ইনস্টলার সেটাই ব্যবহার করে। না থাকলে python.org থেকে পাইথন ৩.১৩ নামিয়ে বসায়, তখন ইন্টারনেট লাগে।</p>
+          </details>
+          <details class="card group bg-page p-5">
+            <summary class="cursor-pointer list-none font-semibold">ফাইলটি নিরাপদ কিনা কীভাবে বুঝব?</summary>
+            <p class="mt-3 text-muted">পুরো সোর্স কোড GitHub এ খোলা আছে। নামানো ফাইলটি আসল কিনা মিলিয়ে দেখতে PowerShell এ চালান <code class="font-mono text-sm">Get-FileHash {{FILE}}</code>, তারপর ফলের সাথে নিচের SHA-256 মিলিয়ে দেখুন।</p>
+            <div class="mt-3 flex flex-wrap items-center gap-2">
+              <code id="sha" class="min-w-0 flex-1 break-all rounded-lg bg-code px-3 py-2 font-mono text-xs">{{SHA256}}</code>
+              <button class="copy-btn" data-copy="{{SHA256}}">কপি</button>
+            </div>
+          </details>
+          <details class="card group bg-page p-5">
+            <summary class="cursor-pointer list-none font-semibold">কীভাবে সরাব (আনইনস্টল)?</summary>
+            <p class="mt-3 text-muted">Settings → Apps → "জোছনা প্রোগ্রামিং ভাষা" → Uninstall। পাইথন আর আপনার নিজের লেখা <code class="font-mono text-sm">.jn</code> ফাইলগুলো থেকে যায়।</p>
+          </details>
+          <details class="card group bg-page p-5">
+            <summary class="cursor-pointer list-none font-semibold">Mac বা Linux এ চলবে?</summary>
+            <p class="mt-3 text-muted">ইনস্টলারটি শুধু Windows এর জন্য। তবে জোছনা নিজে সব জায়গায় চলে। পাইথন থাকলে GitHub থেকে কোড নামিয়ে ফোল্ডারে চালান <code class="font-mono text-sm">pip install .</code></p>
+          </details>
+          <details class="card group bg-page p-5">
+            <summary class="cursor-pointer list-none font-semibold">এআই আর ডেটার লাইব্রেরি কীভাবে পাব?</summary>
+            <p class="mt-3 text-muted">ইনস্টলের সময় "এআই আর ডেটা" টিক দিন, অথবা পরে চালান <code class="font-mono text-sm">pip install numpy scikit-learn pandas</code>। কী নেই আর কী করতে হবে, <code class="font-mono text-sm">josna doctor</code> বাংলায় বলে দেয়।</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- যোগাযোগ -->
+    <section id="contact" class="wrap scroll-mt-20 py-16 md:py-20">
+      <div class="card grid gap-6 p-6 sm:p-8 md:grid-cols-[1fr_auto] md:items-center">
+        <div class="min-w-0">
+          <p class="eyebrow">ডেভেলপার</p>
+          <h2 class="section-title mt-1">যোগাযোগ</h2>
+          <p class="mt-2 max-w-xl text-muted">প্রশ্ন, পরামর্শ বা ভুল জানাতে ইমেইল করুন, অথবা ডেভেলপারের ওয়েবসাইট দেখুন।</p>
+        </div>
+        <div class="grid min-w-0 gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <a class="btn border border-line bg-page font-mono text-base hover:border-accent" href="mailto:jeyaulhoque7654@gmail.com">jeyaulhoque7654@gmail.com</a>
+            <button class="copy-btn" data-copy="jeyaulhoque7654@gmail.com">কপি</button>
+          </div>
+          <a class="btn border border-line bg-page hover:border-accent" href="https://jeyaulhoque.pages.dev/" target="_blank" rel="noopener">
+            ডেভেলপারের ওয়েবসাইট: jeyaulhoque.pages.dev
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-line">
+    <div class="wrap flex flex-wrap items-center justify-between gap-3 py-8 text-sm text-muted">
+      <p>© {{YEAR}} জোছনা · MIT লাইসেন্স · সংস্করণ {{VERSION}} ({{DATE}})</p>
+      <p class="flex flex-wrap gap-4">
+        <a class="hover:text-ink" href="https://github.com/jeyaulhoquebd/josna-pogramings" target="_blank" rel="noopener">GitHub</a>
+        <a class="hover:text-ink" href="mailto:jeyaulhoque7654@gmail.com">ইমেইল</a>
+        <a class="hover:text-ink" href="https://jeyaulhoque.pages.dev/" target="_blank" rel="noopener">ডেভেলপার</a>
+      </p>
+    </div>
+  </footer>
+
+  <div id="toast" class="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-night px-4 py-2 text-sm text-night-ink opacity-0 transition" role="status" aria-live="polite"></div>
+  <script src="assets/script.js" defer></script>
+</body>
+</html>

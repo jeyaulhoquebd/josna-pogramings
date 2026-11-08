@@ -1,0 +1,51 @@
+/* জোছনা ডাউনলোড ওয়েবসাইট — Tailwind এর উৎস। বানাতে: python website/build.py */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* রাতের আকাশ আর চাঁদের আলো: গাঢ় নীল মাথার পট্টি, সোনালি চাঁদ-রং, শান্ত পড়ার পাতা */
+@layer base {
+  :root {
+    --page: 243 245 250;  --surface: 255 255 255; --ink: 23 33 64;   --muted: 88 99 130;  --line: 221 227 239;
+    --night: 15 27 56;    --night-ink: 238 241 251; --night-muted: 169 179 211; --moon: 242 193 78;
+    --accent: 168 105 15; --accent-ink: 255 255 255; --accent-soft: 247 235 210; --code: 247 248 252; --ok: 38 121 74;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --page: 11 18 38;   --surface: 18 27 54;  --ink: 231 235 247; --muted: 154 164 197; --line: 38 51 90;
+      --night: 7 13 31;   --night-ink: 238 241 251; --night-muted: 154 164 197; --moon: 242 193 78;
+      --accent: 242 193 78; --accent-ink: 26 20 5; --accent-soft: 43 39 20; --code: 14 22 48; --ok: 127 212 160;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --page: 11 18 38;   --surface: 18 27 54;  --ink: 231 235 247; --muted: 154 164 197; --line: 38 51 90;
+    --night: 7 13 31;   --night-ink: 238 241 251; --night-muted: 154 164 197; --moon: 242 193 78;
+    --accent: 242 193 78; --accent-ink: 26 20 5; --accent-soft: 43 39 20; --code: 14 22 48; --ok: 127 212 160;
+    color-scheme: dark;
+  }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { @apply bg-page text-ink font-body antialiased; line-height: 1.7; }
+  h1, h2, h3 { text-wrap: balance; }
+  code, pre { font-variant-ligatures: none; }
+  :focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 3px; border-radius: 6px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+}
+
+@layer components {
+  .wrap { @apply mx-auto max-w-page; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 font-semibold transition; }
+  .btn-primary { @apply btn bg-moon text-[#1a1405] shadow-lg shadow-black/20 hover:brightness-105; }
+  .btn-ghost { @apply btn border border-night-muted/40 text-night-ink hover:bg-white/10; }
+  .card { @apply rounded-2xl border border-line bg-surface; }
+  .eyebrow { @apply text-sm font-semibold tracking-wide text-accent; }
+  .section-title { @apply font-display text-3xl sm:text-4xl leading-tight; }
+  .copy-btn { @apply shrink-0 rounded-lg border border-line px-3 py-1 text-sm text-muted hover:text-ink; }
+  /* বাংলা কোডের রং */
+  .k { color: #f2c14e; font-weight: 600; }
+  .b { color: #8fb0ff; }
+  .s { color: #7fd4a0; }
+  .c { color: #7a86aa; font-style: italic; }
+  .n { color: #ff8fb8; }
+}
