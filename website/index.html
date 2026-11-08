@@ -32,6 +32,7 @@
       </a>
       <div id="menu" class="ml-auto hidden items-center gap-1 text-night-muted md:flex">
         <a class="rounded-lg px-3 py-2 hover:text-night-ink" href="#try">চেষ্টা করুন</a>
+        <a class="rounded-lg px-3 py-2 hover:text-night-ink" href="#book">বই</a>
         <a class="rounded-lg px-3 py-2 hover:text-night-ink" href="#features">বৈশিষ্ট্য</a>
         <a class="rounded-lg px-3 py-2 hover:text-night-ink" href="#install">ইনস্টল</a>
         <a class="rounded-lg px-3 py-2 hover:text-night-ink" href="#use">ব্যবহার</a>
@@ -48,6 +49,7 @@
     <div id="mobile-menu" class="wrap hidden pb-3 text-night-muted md:hidden">
       <div class="grid gap-1">
         <a class="rounded-lg px-3 py-2 hover:bg-white/10" href="#try">চেষ্টা করুন</a>
+        <a class="rounded-lg px-3 py-2 hover:bg-white/10" href="#book">বই</a>
         <a class="rounded-lg px-3 py-2 hover:bg-white/10" href="#features">বৈশিষ্ট্য</a>
         <a class="rounded-lg px-3 py-2 hover:bg-white/10" href="#install">ইনস্টল</a>
         <a class="rounded-lg px-3 py-2 hover:bg-white/10" href="#use">ব্যবহার</a>
@@ -198,6 +200,39 @@
       </div>
     </section>
 
+    <!-- বই -->
+    <section id="book" class="book-sec scroll-mt-20">
+      <div class="wrap grid items-center gap-10 py-16 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-14 md:py-24">
+        <a class="book-cover" href="book.html" aria-label="বইটি পড়ুন">
+          <img src="assets/book-cover.jpg" alt="বইয়ের মলাট: এআই এর যুগে জোছনা প্রোগ্রামিং" width="560" height="795" loading="lazy" draggable="false">
+        </a>
+        <div class="min-w-0">
+          <p class="eyebrow book-eyebrow">নতুন বই · বিনামূল্যে অনলাইনে</p>
+          <h2 class="mt-2 font-display text-4xl leading-tight sm:text-5xl">এআই এর যুগে<br>জোছনা প্রোগ্রামিং</h2>
+          <p class="mt-3 text-night-muted">লেখক: <span class="text-night-ink">জিয়াউল হক</span></p>
+          <p class="mt-5 max-w-xl text-lg text-night-ink/90">একদম প্রথম লাইন থেকে শুরু করে ডেটা, মেশিন লার্নিং, নিউরাল নেটওয়ার্ক আর চ্যাটবট পর্যন্ত — সব বাংলায়। সাথে খোলামেলা আলোচনা: এআই এর যুগে প্রোগ্রামিং কীভাবে শিখবেন, আর কীভাবে শিখবেন না।</p>
+          <ul class="book-stats mt-6">
+            <li><b>১২৪</b><span>পৃষ্ঠা</span></li>
+            <li><b>২৪</b><span>অধ্যায়</span></li>
+            <li><b>৭০+</b><span>চালিয়ে দেখা উদাহরণ</span></li>
+          </ul>
+          <ul class="book-points mt-6">
+            <li>নতুনদের জন্য সহজ ভাষা, প্রতিটি অধ্যায়ের শেষে অনুশীলনী</li>
+            <li>প্রতিটি কোডের নিচে আসল ফলাফল, ছবি আর চার্ট</li>
+            <li>নিজের হাতে বানানো এআই: ফুল চেনা, বাংলা মনোভাব বোঝা, ছোট্ট ভাষা মডেল</li>
+          </ul>
+          <div class="mt-8 flex flex-wrap items-center gap-3">
+            <a class="btn-primary text-lg" href="book.html">
+              বইটি পড়ুন
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+            <a class="btn-ghost" href="book.html#toc">সূচিপত্র দেখুন</a>
+          </div>
+          <p class="mt-4 text-sm text-night-muted">বইটি শুধু এই ওয়েবসাইটে পড়া যায় — মোবাইল, ট্যাবলেট বা কম্পিউটার, যেকোনো ব্রাউজারে। যেখানে থেমেছিলেন, পরেরবার সেখান থেকেই শুরু করা যায়।</p>
+        </div>
+      </div>
+    </section>
+
     <!-- বৈশিষ্ট্য -->
     <section id="features" class="wrap scroll-mt-20 py-16 md:py-20">
       <p class="eyebrow">কেন জোছনা</p>
@@ -341,6 +376,7 @@
     <div class="wrap flex flex-wrap items-center justify-between gap-3 py-8 text-sm text-muted">
       <p>© ২০২৬ জোছনা · MIT লাইসেন্স · সংস্করণ ০.৭.১ (৮ নভেম্বর ২০২৬)</p>
       <p class="flex flex-wrap gap-4">
+        <a class="hover:text-ink" href="book.html">বই পড়ুন</a>
         <a class="hover:text-ink" href="mailto:jeyaulhoque7654@gmail.com">ইমেইল</a>
         <a class="hover:text-ink" href="https://jeyaulhoque.pages.dev/" target="_blank" rel="noopener">ডেভেলপার</a>
       </p>

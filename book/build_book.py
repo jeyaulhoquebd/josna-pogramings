@@ -549,8 +549,27 @@ def image_size(path):
     return 800, 600
 
 
+def write_toc(items, pages, count):
+    """ওয়েবসাইটের বই-পড়ার পাতার জন্য সূচিপত্র: out/book_toc.json"""
+    toc, part_i = [], 0
+    for it in items:
+        if it["t"] == "part":
+            toc.append({"kind": "part", "title": f"{PART_NAMES[part_i]} খণ্ড: {it['title']}", "page": pages.get(f"PT{part_i}")})
+            part_i += 1
+        else:
+            key = f"CH{it['num']}" if it["num"] else "UN" + hashlib.md5(it["title"].encode()).hexdigest()[:6]
+            toc.append({"kind": "chapter", "num": it["num"], "title": it["title"], "page": pages.get(key)})
+    with open(os.path.join(HERE, "out", "book_toc.json"), "w", encoding="utf-8") as fh:
+        json.dump({"title": TITLE, "author": AUTHOR, "pages": count, "toc": toc}, fh, ensure_ascii=False, indent=1)
+
+
 def main():
     items = load_book()
+    if "--toc" in sys.argv:  # শুধু সূচিপত্র, আগের বানানো PDF থেকে
+        pages, count = page_markers(os.path.join(HERE, "out", OUT_NAME + ".pdf"))
+        write_toc(items, pages, count)
+        print("সূচিপত্র লেখা হলো: out/book_toc.json")
+        return
     os.makedirs(os.path.join(HERE, "out"), exist_ok=True)
     html_path = os.path.join(HERE, "book.html")
     pdf_path = os.path.join(HERE, "out", OUT_NAME + ".pdf")
@@ -569,6 +588,7 @@ def main():
     if pages2 != pages:
         print("সতর্কতা: দ্বিতীয় ধাপে পৃষ্ঠা সরে গেছে", {k: (pages[k], pages2.get(k)) for k in pages if pages[k] != pages2.get(k)})
     print(f"PDF তৈরি: {pdf_path} ({bn(count2)} পৃষ্ঠা)")
+    write_toc(items, pages2, count2)
 
     # Word এর জন্য: ছবিগুলো PNG, আর পুরো বই JSON
     for it in items:
