@@ -124,6 +124,32 @@ def write_png(path: str, rows) -> None:
         fh.write(png)
 
 
+def png_bytes(rows) -> bytes:
+    height, width = len(rows), len(rows[0])
+    raw = b"".join(b"\x00" + bytes(v for px in row for v in px) for row in rows)
+
+    def chunk(kind, data):
+        body = kind + data
+        return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body) & 0xFFFFFFFF)
+
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
+
+
+def write_ico(path: str, sizes=(16, 24, 32, 48, 64, 128, 256)) -> None:
+    """উইন্ডোজের .ico ফাইল: প্রতিটি মাপের ছবি PNG হিসেবে ভিতরে (Windows Vista থেকে সমর্থিত)।"""
+    images = [png_bytes(render(s, ss=6 if s <= 32 else 4)) for s in sizes]
+    header = struct.pack("<HHH", 0, 1, len(sizes))
+    offset = 6 + 16 * len(sizes)
+    entries = b""
+    for size, data in zip(sizes, images):
+        dim = 0 if size >= 256 else size
+        entries += struct.pack("<BBBBHHII", dim, dim, 0, 0, 1, 32, len(data), offset)
+        offset += len(data)
+    with open(path, "wb") as fh:
+        fh.write(header + entries + b"".join(images))
+
+
 def _sparkle_path(c, k=1.0):
     (cx, cy), r = c
     cx, cy, r = cx * k, cy * k, r * k
@@ -189,7 +215,10 @@ def main():
         fh.write(file_icon_svg("#FFC93C", "#FFF1C2"))
     with open(os.path.join(IMAGES, "josna-light.svg"), "w", encoding="utf-8") as fh:
         fh.write(file_icon_svg("#D98E04", "#B86E00"))
-    print("লোগো তৈরি হয়েছে:", IMAGES, DOCS)
+    installer = os.path.join(ROOT, "installer")
+    os.makedirs(installer, exist_ok=True)
+    write_ico(os.path.join(installer, "josna.ico"))
+    print("লোগো তৈরি হয়েছে:", IMAGES, DOCS, installer)
 
 
 if __name__ == "__main__":

@@ -24,6 +24,12 @@ classifiers = [
     "Topic :: Education",
 ]
 
+[project.urls]
+Homepage = "https://github.com/jeyaulhoquebd/josna-pogramings"
+Source = "https://github.com/jeyaulhoquebd/josna-pogramings"
+Issues = "https://github.com/jeyaulhoquebd/josna-pogramings/issues"
+Changelog = "https://github.com/jeyaulhoquebd/josna-pogramings/blob/main/CHANGELOG.md"
+
 [project.optional-dependencies]
 ai = ["numpy", "scikit-learn"]
 data = ["pandas", "openpyxl"]
