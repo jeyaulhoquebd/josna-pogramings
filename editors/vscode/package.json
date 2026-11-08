@@ -6,11 +6,7 @@
   "publisher": "josna",
   "license": "MIT",
   "icon": "images/icon.png",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/jeyaulhoquebd/josna-pogramings"
-  },
-  "homepage": "https://github.com/jeyaulhoquebd/josna-pogramings",
+  "homepage": "https://jeyaulhoque.pages.dev/",
   "galleryBanner": {
     "color": "#0C1636",
     "theme": "dark"

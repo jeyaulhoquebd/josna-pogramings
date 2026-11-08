@@ -31,6 +31,7 @@
         <span class="font-display text-2xl leading-none">জোছনা</span>
       </a>
       <div id="menu" class="ml-auto hidden items-center gap-1 text-night-muted md:flex">
+        <a class="rounded-lg px-3 py-2 hover:text-night-ink" href="#try">চেষ্টা করুন</a>
         <a class="rounded-lg px-3 py-2 hover:text-night-ink" href="#features">বৈশিষ্ট্য</a>
         <a class="rounded-lg px-3 py-2 hover:text-night-ink" href="#install">ইনস্টল</a>
         <a class="rounded-lg px-3 py-2 hover:text-night-ink" href="#use">ব্যবহার</a>
@@ -46,6 +47,7 @@
     </nav>
     <div id="mobile-menu" class="wrap hidden pb-3 text-night-muted md:hidden">
       <div class="grid gap-1">
+        <a class="rounded-lg px-3 py-2 hover:bg-white/10" href="#try">চেষ্টা করুন</a>
         <a class="rounded-lg px-3 py-2 hover:bg-white/10" href="#features">বৈশিষ্ট্য</a>
         <a class="rounded-lg px-3 py-2 hover:bg-white/10" href="#install">ইনস্টল</a>
         <a class="rounded-lg px-3 py-2 hover:bg-white/10" href="#use">ব্যবহার</a>
@@ -74,13 +76,13 @@
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>
               Windows এর জন্য ডাউনলোড
             </a>
-            <a class="btn-ghost" href="https://github.com/jeyaulhoquebd/josna-pogramings" target="_blank" rel="noopener">সোর্স কোড (GitHub)</a>
+            <a class="btn-ghost" href="#try">ব্রাউজারে চেষ্টা করুন</a>
           </div>
           <p class="mt-4 text-sm text-night-muted">
             {{FILE}} · {{SIZE}} · Windows 10/11 (৬৪-বিট) · Administrator অনুমতি লাগে না
           </p>
           <p id="os-note" class="mt-2 hidden text-sm text-moon">
-            মনে হচ্ছে আপনি Windows ব্যবহার করছেন না। এই ইনস্টলার শুধু Windows এর জন্য। Mac বা Linux এ কীভাবে চালাবেন, নিচের প্রশ্নোত্তরে দেখুন।
+            মনে হচ্ছে আপনি Windows ব্যবহার করছেন না। ইনস্টলারটি শুধু Windows এর জন্য, তবে নিচের <a class="underline" href="#try">"এখনই চেষ্টা করুন"</a> অংশে এখানেই জোছনায় কোড লিখে চালাতে পারবেন।
           </p>
         </div>
 
@@ -101,6 +103,86 @@
 ২. স্বাগতম, জোছনা!
 ৩. স্বাগতম, জোছনা!</pre>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- এখনই চেষ্টা করুন: VS Code এর মতো কোড লেখার জানালা -->
+    <section id="try" class="scroll-mt-20 border-b border-line bg-surface">
+      <div class="wrap py-16 md:py-20">
+        <p class="eyebrow">এখনই চেষ্টা করুন</p>
+        <h2 class="section-title mt-1">ইনস্টল ছাড়াই, এখানেই কোড লিখে চালান</h2>
+        <p class="mt-2 max-w-3xl text-muted">
+          বাঁ পাশ থেকে একটা ফাইল বাছুন, কোড বদলে দিন, তারপর <b class="text-ink">▶ চালাও</b> চাপুন (বা Ctrl+Enter)।
+          টাইপ করলে সাজেশন আসবে, আর ভুল করলে লাল দাগে দেখাবে। প্রথমবার চালাতে কয়েক সেকেন্ড লাগে।
+        </p>
+
+        <div class="vsc mt-8" id="vsc">
+          <div class="vsc-title">
+            <span class="dots" aria-hidden="true"><span style="background:#ff5f57"></span><span style="background:#febc2e"></span><span style="background:#28c840"></span></span>
+            <span class="name"><span id="title-file">হ্যালো.jn</span> — জোছনা খেলার মাঠ</span>
+          </div>
+          <div class="vsc-body">
+            <nav class="vsc-activity" aria-hidden="true">
+              <span class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></span>
+              <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span>
+              <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 4l12 8-12 8z"/></svg></span>
+            </nav>
+            <aside class="vsc-side" aria-label="এক্সপ্লোরার">
+              <div class="vsc-side-title">এক্সপ্লোরার</div>
+              <div class="vsc-folder">▾ আমার_প্রথম_প্রোজেক্ট</div>
+              <ul class="vsc-files" id="files"></ul>
+              <div class="vsc-tip"><b>চ্যালেঞ্জ:</b> <span id="tip">"ভুল_খোঁজো.jn" ফাইলে দুটো ভুল আছে। লাল দাগ দেখে ঠিক করে চালান!</span></div>
+            </aside>
+            <div class="vsc-main">
+              <div class="vsc-tabs">
+                <div class="vsc-tab"><img src="assets/logo.svg" alt=""><span id="tab-name">হ্যালো.jn</span><span class="dirty" id="dirty" title="বদলানো হয়েছে"></span></div>
+                <div class="vsc-actions">
+                  <select class="vsc-select" id="file-select" aria-label="ফাইল বাছুন"></select>
+                  <button class="vsc-run" id="run" type="button" title="চালাও (Ctrl+Enter)">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>চালাও
+                  </button>
+                </div>
+              </div>
+              <div class="vsc-crumbs">আমার_প্রথম_প্রোজেক্ট › <span id="crumb-file">হ্যালো.jn</span></div>
+              <div class="editor">
+                <div class="gutter" id="gutter" aria-hidden="true"></div>
+                <div class="area" id="area">
+                  <pre id="hl" aria-hidden="true"></pre>
+                  <pre id="marks" aria-hidden="true"></pre>
+                  <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"
+                    aria-label="জোছনা কোড" aria-autocomplete="list" aria-controls="suggest-list"></textarea>
+                  <div class="suggest" id="suggest" hidden><ul id="suggest-list" role="listbox" aria-label="সাজেশন"></ul><div class="doc" id="suggest-doc"></div></div>
+                  <div class="sig" id="sig" hidden></div>
+                </div>
+              </div>
+              <div class="vsc-panel">
+                <div class="vsc-ptabs" role="tablist" aria-label="নিচের প্যানেল">
+                  <button type="button" role="tab" id="ptab-out" aria-selected="true" aria-controls="pane-out">আউটপুট</button>
+                  <button type="button" role="tab" id="ptab-problems" aria-selected="false" aria-controls="pane-problems">সমস্যা<span class="badge" id="pcount">০</span></button>
+                  <button type="button" role="tab" id="ptab-input" aria-selected="false" aria-controls="pane-input">ইনপুট</button>
+                </div>
+                <div class="vsc-pbody" id="pane-out" role="tabpanel" aria-labelledby="ptab-out"><pre id="out"><span class="note">▶ চালাও চাপলে ফল এখানে আসবে।</span></pre></div>
+                <div class="vsc-pbody" id="pane-problems" role="tabpanel" aria-labelledby="ptab-problems" hidden><div class="problems" id="problems" aria-live="polite"><span class="wait">কোড লিখতে শুরু করলেই ভুল খোঁজা চালু হবে।</span></div></div>
+                <div class="vsc-pbody" id="pane-input" role="tabpanel" aria-labelledby="ptab-input" hidden>
+                  <div class="stdin"><label for="stdin">প্রোগ্রাম ইনপুট() চাইলে এখান থেকে উত্তর নেবে — প্রতি লাইনে একটি</label><textarea id="stdin" spellcheck="false"></textarea></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="vsc-status">
+            <span>◆ জোছনা</span>
+            <span id="status">পাইথন এখনও লোড হয়নি</span>
+            <span id="pstatus">⊗ ০</span>
+            <span class="push hide-sm" id="cursor">লাইন ১, কলাম ১</span>
+            <span class="hide-sm" id="lines"></span>
+            <span class="hide-sm">UTF-8</span>
+          </div>
+        </div>
+
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-page p-5">
+          <p class="max-w-2xl text-muted"><b class="text-ink">ভালো লাগলো?</b> নিজের কম্পিউটারে পুরো জোছনা পান: VS Code এক্সটেনশন, ডিবাগার, ১৫টি পাঠ, এআই আর ডেটার লাইব্রেরি।</p>
+          <a class="btn bg-accent text-accent-ink hover:brightness-105" href="downloads/{{FILE}}" download>ইনস্টলার ডাউনলোড ({{SIZE}})</a>
         </div>
       </div>
     </section>
@@ -200,7 +282,7 @@
           </details>
           <details class="card group bg-page p-5">
             <summary class="cursor-pointer list-none font-semibold">ফাইলটি নিরাপদ কিনা কীভাবে বুঝব?</summary>
-            <p class="mt-3 text-muted">পুরো সোর্স কোড GitHub এ খোলা আছে। নামানো ফাইলটি আসল কিনা মিলিয়ে দেখতে PowerShell এ চালান <code class="font-mono text-sm">Get-FileHash {{FILE}}</code>, তারপর ফলের সাথে নিচের SHA-256 মিলিয়ে দেখুন।</p>
+            <p class="mt-3 text-muted">নামানো ফাইলটি আসল কিনা মিলিয়ে দেখতে PowerShell এ চালান <code class="font-mono text-sm">Get-FileHash {{FILE}}</code>, তারপর ফলের সাথে নিচের SHA-256 মিলিয়ে দেখুন।</p>
             <div class="mt-3 flex flex-wrap items-center gap-2">
               <code id="sha" class="min-w-0 flex-1 break-all rounded-lg bg-code px-3 py-2 font-mono text-xs">{{SHA256}}</code>
               <button class="copy-btn" data-copy="{{SHA256}}">কপি</button>
@@ -212,7 +294,7 @@
           </details>
           <details class="card group bg-page p-5">
             <summary class="cursor-pointer list-none font-semibold">Mac বা Linux এ চলবে?</summary>
-            <p class="mt-3 text-muted">ইনস্টলারটি শুধু Windows এর জন্য। তবে জোছনা নিজে সব জায়গায় চলে। পাইথন থাকলে GitHub থেকে কোড নামিয়ে ফোল্ডারে চালান <code class="font-mono text-sm">pip install .</code></p>
+            <p class="mt-3 text-muted">আপাতত ইনস্টলারটি শুধু Windows এর জন্য। Mac আর Linux এর সংস্করণ এলে জানতে চাইলে নিচের ইমেইলে লিখুন। ততদিন এই পাতার "এখনই চেষ্টা করুন" অংশে যেকোনো কম্পিউটার বা মোবাইলের ব্রাউজারেই জোছনা চালানো যায়।</p>
           </details>
           <details class="card group bg-page p-5">
             <summary class="cursor-pointer list-none font-semibold">এআই আর ডেটার লাইব্রেরি কীভাবে পাব?</summary>
@@ -248,7 +330,6 @@
     <div class="wrap flex flex-wrap items-center justify-between gap-3 py-8 text-sm text-muted">
       <p>© {{YEAR}} জোছনা · MIT লাইসেন্স · সংস্করণ {{VERSION}} ({{DATE}})</p>
       <p class="flex flex-wrap gap-4">
-        <a class="hover:text-ink" href="https://github.com/jeyaulhoquebd/josna-pogramings" target="_blank" rel="noopener">GitHub</a>
         <a class="hover:text-ink" href="mailto:jeyaulhoque7654@gmail.com">ইমেইল</a>
         <a class="hover:text-ink" href="https://jeyaulhoque.pages.dev/" target="_blank" rel="noopener">ডেভেলপার</a>
       </p>
@@ -257,5 +338,6 @@
 
   <div id="toast" class="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-night px-4 py-2 text-sm text-night-ink opacity-0 transition" role="status" aria-live="polite"></div>
   <script src="assets/script.js" defer></script>
+  <script src="assets/editor.js" defer></script>
 </body>
 </html>

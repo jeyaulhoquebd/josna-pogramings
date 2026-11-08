@@ -812,6 +812,7 @@ pip install "josna[all]"</pre></div></div>
     return idx;
   }
   function renderProblems() {
+    if (typeof onProblems === "function") onProblems(checkerState === "ready" ? allProblems() : null);
     const box = $("problems");
     if (checkerState === "loading") { box.innerHTML = '<span class="wait">ভুল খোঁজার ব্যবস্থা চালু হচ্ছে… (প্রথমবার কয়েক সেকেন্ড লাগে)</span>'; return; }
     if (checkerState === "failed") { box.innerHTML = '<span class="wait">এই পাতায় টাইপ করার সময় ভুল খোঁজা চালু করা যায়নি — ইন্টারনেট সংযোগ দেখুন। সাজেশন তবু কাজ করবে।</span>'; return; }
@@ -967,6 +968,7 @@ pip install "josna[all]"</pre></div></div>
     const btn = $("run");
     btn.disabled = true;
     out.innerHTML = "";
+    if (typeof onRunStart === "function") onRunStart();   // অন্য পাতা (ওয়েবসাইট) এখানে কিছু যোগ করতে পারে
     try {
       py = py || await loadPython();
       if (checkerState !== "ready") { checkerState = "ready"; runCheck(); }
@@ -978,6 +980,7 @@ pip install "josna[all]"</pre></div></div>
       runtimeProblem = where && where.path === "<জোছনা খেলার মাঠ>" ?
         { line: where.line, col: where.col, end_col: where.end_col, message: where.message, severity: "error", runtime: true } : null;
       paintMarks(); renderProblems();
+      if (typeof onRunEnd === "function") onRunEnd(!runtimeProblem);
       setStatus((runtimeProblem ? "ত্রুটিতে থেমেছে" : "শেষ") + " (" + bn(((performance.now() - t0) / 1000).toFixed(2)) + " সেকেন্ড)",
         runtimeProblem ? "bad" : "ok");
     } catch (err) {

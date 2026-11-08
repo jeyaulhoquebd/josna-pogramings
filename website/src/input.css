@@ -49,3 +49,110 @@
   .c { color: #7a86aa; font-style: italic; }
   .n { color: #ff8fb8; }
 }
+
+/* ───────── VS Code এর মতো কোড লেখার জানালা (এখনই চেষ্টা করুন) ─────────
+   ইচ্ছা করেই সবসময় গাঢ়, VS Code এর Dark+ রঙে; তাই দুই থিমেই একই রকম দেখায়।
+   এগুলো @layer এর বাইরে, কারণ ক্লাসগুলো জাভাস্ক্রিপ্ট বসায় আর Tailwind যেন বাদ না দেয়। */
+.vsc { --v-bg: #1e1e1e; --v-side: #252526; --v-act: #333333; --v-title: #3c3c3c; --v-line: #3c3c3c;
+  --v-ink: #d4d4d4; --v-muted: #9da5b4; --v-blue: #007acc; --v-err: #f14c4c; --v-ok: #89d185;
+  color-scheme: dark; background: var(--v-bg); color: var(--v-ink); border: 1px solid #0b0b0b; border-radius: 12px; overflow: hidden;
+  box-shadow: 0 24px 60px rgba(4, 10, 30, .35); font-family: "Hind Siliguri", "Nirmala UI", system-ui, sans-serif; line-height: 1.5; }
+.vsc-title { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; background: var(--v-title); font-size: 12.5px; color: var(--v-muted); }
+.vsc-title .dots { display: flex; gap: 7px; flex: none; }
+.vsc-title .dots span { width: 11px; height: 11px; border-radius: 50%; }
+.vsc-title .name { flex: 1; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vsc-body { display: flex; height: 640px; min-height: 0; }
+.vsc-activity { flex: none; width: 46px; background: var(--v-act); display: flex; flex-direction: column; align-items: center; gap: 4px; padding-top: 6px; }
+.vsc-activity span { width: 46px; height: 42px; display: grid; place-items: center; color: #858585; border-left: 2px solid transparent; }
+.vsc-activity span.on { color: #ffffff; border-left-color: #ffffff; }
+.vsc-side { flex: none; width: 220px; background: var(--v-side); display: flex; flex-direction: column; font-size: 13px; min-height: 0; }
+.vsc-side-title { padding: 10px 14px 6px; font-size: 11px; letter-spacing: .08em; color: var(--v-muted); }
+.vsc-folder { padding: 3px 10px; font-weight: 600; font-size: 12px; color: #cccccc; }
+.vsc-files { list-style: none; margin: 0; padding: 2px 0; overflow-y: auto; }
+.vsc-files button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 7px; width: 100%; padding: 3px 10px 3px 24px; cursor: pointer; color: #cccccc; font-size: 13.5px; }
+.vsc-files button:hover { background: #2a2d2e; }
+.vsc-files button[aria-current="true"] { background: #37373d; color: #ffffff; }
+.vsc-files button:focus-visible { outline: 1px solid var(--v-blue); outline-offset: -1px; }
+.vsc-files img { width: 15px; height: 15px; border-radius: 3px; }
+.vsc-tip { margin: auto 10px 10px; padding: 10px 12px; border: 1px solid #3a3d41; border-radius: 8px; color: var(--v-muted); font-size: 12.5px; line-height: 1.6; }
+.vsc-tip b { color: #e2c08d; font-weight: 600; }
+.vsc-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.vsc-tabs { display: flex; align-items: stretch; height: 36px; background: var(--v-side); flex: none; }
+.vsc-tab { display: flex; align-items: center; gap: 7px; padding: 0 14px; background: var(--v-bg); color: #ffffff; font-size: 13px; border-top: 1px solid var(--v-blue); white-space: nowrap; }
+.vsc-tab img { width: 15px; height: 15px; border-radius: 3px; }
+.vsc-tab .dirty { width: 8px; height: 8px; border-radius: 50%; background: #c5c5c5; visibility: hidden; }
+.vsc-tab .dirty.on { visibility: visible; }
+.vsc-actions { margin-left: auto; display: flex; align-items: center; gap: 6px; padding: 0 8px; }
+.vsc-run { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 5px; background: #0e639c; color: #ffffff; font-size: 13px; font-weight: 600; }
+.vsc-run:hover { background: #1177bb; }
+.vsc-run:disabled { opacity: .6; cursor: progress; }
+.vsc-run:focus-visible { outline: 2px solid #ffffff; }
+.vsc-select { display: none; background: #3c3c3c; color: #ffffff; border: 0; border-radius: 4px; font: inherit; font-size: 13px; padding: 3px 6px; max-width: 40vw; }
+.vsc-crumbs { flex: none; padding: 3px 16px; font-size: 12px; color: var(--v-muted); background: var(--v-bg); border-bottom: 1px solid #2b2b2b; }
+.vsc .editor { display: flex; flex: 1; min-height: 0; background: var(--v-bg); }
+.vsc .gutter { flex: none; width: 3.4em; overflow: hidden; padding: 10px 10px 10px 0; text-align: right; color: #858585; font-family: "JetBrains Mono", Consolas, monospace; font-size: 13px; line-height: calc(15px * 1.7); user-select: none; }
+.vsc .gutter div { height: calc(15px * 1.7); }
+.vsc .gutter .bad { color: var(--v-err); }
+.vsc .gutter .bad::before { content: "●"; font-size: 9px; margin-right: 3px; vertical-align: 2px; }
+.vsc .area { position: relative; flex: 1; min-width: 0; }
+.vsc .area pre, .vsc .area textarea, .vsc .mirror { position: absolute; inset: 0; margin: 0; padding: 10px 14px; border: 0; font-size: 15px; line-height: 1.7; white-space: pre; overflow: auto; tab-size: 4;
+  font-family: "JetBrains Mono", Consolas, "Hind Siliguri", "Nirmala UI", monospace; font-variant-ligatures: none; }
+.vsc .area pre { pointer-events: none; color: var(--v-ink); }
+.vsc #marks { color: transparent; }
+.vsc #marks .wave { text-decoration: underline wavy var(--v-err); text-decoration-skip-ink: none; text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
+.vsc .area textarea { resize: none; background: transparent; color: transparent; caret-color: #aeafad; outline: none; }
+.vsc .area textarea::selection { background: rgba(38, 79, 120, .9); color: transparent; }
+.vsc .mirror { visibility: hidden; inset: 0 auto auto 0; overflow: hidden; height: auto; }
+.vsc .k { color: #569cd6; font-weight: 400; } .vsc .b { color: #dcdcaa; } .vsc .s { color: #ce9178; }
+.vsc .c { color: #6a9955; font-style: normal; } .vsc .n { color: #b5cea8; } .vsc .f { color: #dcdcaa; }
+.vsc .suggest { position: absolute; z-index: 5; min-width: 260px; max-width: min(440px, 92%); background: #252526; border: 1px solid #454545; border-radius: 4px; box-shadow: 0 6px 18px rgba(0, 0, 0, .5); overflow: hidden; }
+.vsc .suggest ul { list-style: none; margin: 0; padding: 2px 0; max-height: 220px; overflow-y: auto; }
+.vsc .suggest li { display: flex; align-items: baseline; gap: 8px; padding: 2px 10px; cursor: pointer; white-space: nowrap; font-size: 13.5px; }
+.vsc .suggest li[aria-selected="true"] { background: #04395e; outline: 1px solid #007fd4; outline-offset: -1px; }
+.vsc .suggest .lbl { font-family: "JetBrains Mono", Consolas, "Hind Siliguri", monospace; color: #d4d4d4; }
+.vsc .suggest .lbl b { color: #2aaaff; font-weight: 600; }
+.vsc .suggest .kind { font-size: 11px; color: #9da5b4; }
+.vsc .suggest .det { margin-left: auto; font-size: 12px; color: #9da5b4; overflow: hidden; text-overflow: ellipsis; max-width: 45%; }
+.vsc .suggest .doc { border-top: 1px solid #454545; padding: 6px 10px 8px; font-size: 13px; color: #cccccc; white-space: pre-line; max-height: 120px; overflow-y: auto; }
+.vsc .suggest .doc:empty { display: none; }
+.vsc .sig { position: absolute; z-index: 4; background: #252526; border: 1px solid #454545; color: #d4d4d4; border-radius: 4px; padding: 4px 10px; font-family: "JetBrains Mono", Consolas, "Hind Siliguri", monospace; font-size: 13px; white-space: nowrap; max-width: 92%; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 6px 18px rgba(0, 0, 0, .5); }
+.vsc .sig b { color: #2aaaff; }
+.vsc .sig small { display: block; font-family: "Hind Siliguri", sans-serif; color: #9da5b4; white-space: normal; }
+.vsc-panel { flex: none; height: 210px; display: flex; flex-direction: column; border-top: 1px solid #414141; background: var(--v-bg); }
+.vsc-ptabs { display: flex; gap: 2px; padding: 0 10px; font-size: 12px; letter-spacing: .03em; flex: none; }
+.vsc-ptabs button { all: unset; cursor: pointer; padding: 8px 10px 6px; color: #9da5b4; border-bottom: 1px solid transparent; }
+.vsc-ptabs button[aria-selected="true"] { color: #e7e7e7; border-bottom-color: #e7e7e7; }
+.vsc-ptabs button:focus-visible { outline: 1px solid var(--v-blue); }
+.vsc-ptabs .badge { display: inline-block; min-width: 16px; padding: 0 5px; margin-left: 4px; border-radius: 8px; background: #4d4d4d; color: #ffffff; text-align: center; }
+.vsc-ptabs .badge.bad { background: #c72e2e; }
+.vsc-pbody { flex: 1; min-height: 0; overflow: auto; }
+.vsc #out { margin: 0; padding: 8px 14px 12px; white-space: pre-wrap; word-break: break-word; font-family: "JetBrains Mono", Consolas, "Hind Siliguri", monospace; font-size: 14px; line-height: 1.65; color: #cccccc; }
+.vsc #out .err { color: var(--v-err); }
+.vsc #out .note, .vsc #out .prompt { color: #9da5b4; font-family: "Hind Siliguri", sans-serif; }
+.vsc #out .prompt b { color: #89d185; font-weight: 400; }
+.vsc #out .cheer { color: #89d185; font-family: "Hind Siliguri", sans-serif; }
+.vsc #out img { display: block; max-width: min(100%, 560px); height: auto; border-radius: 8px; background: #ffffff; margin: 8px 0; }
+.vsc #out table { border-collapse: collapse; margin: 6px 0 10px; font-size: 13px; }
+.vsc #out th, .vsc #out td { border: 1px solid #3c3c3c; padding: 2px 10px; text-align: left; }
+.vsc .problems { padding: 6px 14px; font-size: 13.5px; display: grid; gap: 2px; }
+.vsc .problems .ok { color: var(--v-ok); }
+.vsc .problems .wait { color: #9da5b4; }
+.vsc .problems button { all: unset; cursor: pointer; display: block; color: #cccccc; padding: 1px 4px; }
+.vsc .problems button::before { content: "⊗ "; color: var(--v-err); }
+.vsc .problems button:hover, .vsc .problems button:focus-visible { background: #2a2d2e; }
+.vsc .problems .where { color: #9da5b4; margin-right: 8px; font-size: 12px; }
+.vsc .stdin { padding: 8px 14px; }
+.vsc .stdin label { display: block; font-size: 12.5px; color: #9da5b4; margin-bottom: 4px; }
+.vsc .stdin textarea { width: 100%; height: 110px; background: #3c3c3c; color: #ffffff; border: 1px solid #3c3c3c; border-radius: 4px; padding: 6px 10px; font-family: "JetBrains Mono", Consolas, "Hind Siliguri", monospace; font-size: 14px; resize: none; }
+.vsc .stdin textarea:focus { border-color: var(--v-blue); outline: none; }
+.vsc-status { display: flex; align-items: center; gap: 14px; height: 24px; padding: 0 10px; background: var(--v-blue); color: #ffffff; font-size: 12px; white-space: nowrap; overflow: hidden; }
+.vsc-status .push { margin-left: auto; }
+.vsc-status #status.bad { color: #ffd6d6; }
+@media (max-width: 767px) {
+  .vsc-body { height: 600px; }
+  .vsc-activity, .vsc-side { display: none; }
+  .vsc-select { display: inline-block; }
+  .vsc-tab { padding: 0 10px; }
+  .vsc-panel { height: 200px; }
+  .vsc-status .hide-sm { display: none; }
+}

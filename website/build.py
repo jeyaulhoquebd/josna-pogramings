@@ -10,7 +10,7 @@
   ৪. লোগো আর আইকন assets এ কপি
   ৫. Tailwind দিয়ে assets/styles.css বানানো (Node.js এর npx লাগে)
 
-ফল: website/ ফোল্ডারটি যেকোনো স্ট্যাটিক হোস্টে (Cloudflare Pages, GitHub Pages, Netlify)
+ফল: website/ ফোল্ডারটি যেকোনো স্ট্যাটিক হোস্টে (Cloudflare Pages, Netlify)
 সরাসরি তুলে দেওয়া যায়। বিস্তারিত: website/README.md
 """
 
@@ -19,6 +19,7 @@ from __future__ import annotations
 import datetime
 import glob
 import hashlib
+import json
 import os
 import shutil
 import subprocess
@@ -49,6 +50,44 @@ def find_installer(ver: str) -> str:
 
 def bangla_date(when: datetime.date) -> str:
     return f"{when.day} {MONTHS[when.month - 1]} {when.year}".translate(BN_DIGITS)
+
+
+def build_editor(ver: str) -> None:
+    """খেলার মাঠের ইঞ্জিন tools/site_template.html থেকে নিয়ে assets/editor.js বানানো,
+    আর জোছনার ফাইল ও শব্দকোষ assets/josna-data.json এ রাখা (ব্রাউজারের পাইথনের জন্য)।"""
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    from build_site import collect  # noqa: E402
+
+    with open(os.path.join(ROOT, "tools", "site_template.html"), encoding="utf-8") as fh:
+        template = fh.read()
+
+    def segment(start: str, end: str) -> str:
+        i = template.index(start)
+        return template[i:template.index(end, i)]
+
+    engine = "".join([
+        segment("  // ── বাংলা কোডের রং ──", "  // ── পাতা বদল"),
+        segment("  // ── খেলার মাঠের এডিটর ──", "  const options = [];"),
+        segment("  // ── ফলাফল: সাধারণ লেখা", "  // ── ব্রাউজারে পাইথন"),
+        segment("  // ── ব্রাউজারে পাইথন", "})();"),
+    ])
+    # খেলার মাঠ পাতায় পাইথন সাথে সাথে লোড হয়; ওয়েবসাইটে শুধু জানালাটি চোখে পড়লে
+    for line in ('  if ((location.hash || "#khela") === "#khela") startChecker();\n',
+                 '  window.addEventListener("hashchange", () => { if (location.hash === "#khela") startChecker(); });\n'):
+        if line not in engine:
+            raise SystemExit("খেলার মাঠের ইঞ্জিনে প্রত্যাশিত লাইন পাওয়া যায়নি: " + line.strip())
+        engine = engine.replace(line, "")
+    engine = "\n".join("    " + l if l else l for l in engine.split("\n"))  # start() এর ভিতরে বসানোর জন্য
+
+    with open(os.path.join(HERE, "src", "editor-shell.js"), encoding="utf-8") as fh:
+        shell = fh.read()
+    with open(os.path.join(HERE, "assets", "editor.js"), "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(shell.replace("    /*__ENGINE__*/", engine))
+
+    data, _logo = collect()
+    keep = ("version", "files", "keywords", "builtins", "methods", "modules", "hl_keywords", "hl_builtins")
+    with open(os.path.join(HERE, "assets", "josna-data.json"), "w", encoding="utf-8", newline="\n") as fh:
+        json.dump({k: data[k] for k in keep}, fh, ensure_ascii=False, separators=(",", ":"))
 
 
 def build_css() -> None:
@@ -99,6 +138,7 @@ def build() -> None:
     with open(os.path.join(HERE, "index.html"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write(page)
 
+    build_editor(ver)
     build_css()
     print(f"ওয়েবসাইট তৈরি: {os.path.join(HERE, 'index.html')}")
     print(f"ডাউনলোড: downloads/{os.path.basename(target)} ({size_mb:.2f} MB)")

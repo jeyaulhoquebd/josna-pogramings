@@ -11,6 +11,9 @@
 | `src/input.css` | রং আর সাজ (Tailwind CSS) |
 | `assets/styles.css` | Tailwind থেকে বানানো চূড়ান্ত CSS |
 | `assets/script.js` | কপি বোতাম, লাইট/ডার্ক থিম, মোবাইল মেনু |
+| `assets/editor.js` | "এখনই চেষ্টা করুন" এর কোড লেখার জানালা: সাজেশন, লাল দাগে ভুল, চালানো। `build.py` বানায় |
+| `assets/josna-data.json` | ব্রাউজারে জোছনা চালানোর ফাইল আর শব্দকোষ। `build.py` বানায় |
+| `src/editor-shell.js` | কোড লেখার জানালার উদাহরণ ফাইল আর চ্যালেঞ্জ। নতুন উদাহরণ যোগ করতে এখানে লিখুন |
 | `downloads/JosnaSetup-*.exe` | ইনস্টলার, যেটা ব্যবহারকারীরা নামান |
 | `_headers` | Cloudflare Pages এ .exe যেন সবসময় ডাউনলোড হয় |
 
@@ -45,11 +48,10 @@ python website/build.py
 npx wrangler pages deploy website --project-name josna
 ```
 
-### GitHub Pages
-
-রিপোজিটরির **Settings → Pages** এ যান। Branch দিন `main`। ফোল্ডার হিসেবে GitHub Pages শুধু `/` বা `/docs` নেয়, তাই এই ফোল্ডারের জন্য GitHub Actions দিয়ে প্রকাশ করতে হবে। সহজ পথ হলো Cloudflare Pages।
 
 ## মনে রাখবেন
+
+- **এখনই চেষ্টা করুন:** এই অংশে কোড চলে ব্যবহারকারীর ব্রাউজারেই, Pyodide দিয়ে, তাই কোনো সার্ভার লাগে না। জানালাটি চোখে পড়লে তবেই ব্রাউজার প্রায় ১০ MB এর পাইথন নামায়, পাতা খোলার সাথে সাথে নয়। সাজেশন ইন্টারনেট ছাড়াই কাজ করে।
 
 - **Windows এর সতর্কতা:** `.exe` টা এখনও ডিজিটাল স্বাক্ষর (code signing) করা নয়। তাই কিছু কম্পিউটারে Windows "protected your PC" দেখায়, আর পাতায় **More info → Run anyway** চাপতে বলা আছে। পুরোপুরি দূর করতে code-signing সার্টিফিকেট লাগে।
 - **SHA-256:** যতবার `.exe` বদলাবেন, `build.py` আবার চালাবেন। তাহলে পাতার SHA-256 নতুন ফাইলের সাথে মিলবে।

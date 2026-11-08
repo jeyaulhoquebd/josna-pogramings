@@ -431,7 +431,7 @@ function Install-Josna($Options) {
         Set-RegValue $u 'InstallLocation' $InstallDir
         Set-RegValue $u 'UninstallString' $un
         Set-RegValue $u 'QuietUninstallString' ($un + ' -Silent')
-        Set-RegValue $u 'URLInfoAbout' 'https://github.com/jeyaulhoquebd/josna-pogramings'
+        Set-RegValue $u 'URLInfoAbout' 'https://jeyaulhoque.pages.dev/'
         Set-RegValue $u 'NoModify' 1 'DWord'
         Set-RegValue $u 'NoRepair' 1 'DWord'
         Set-RegValue $u 'EstimatedSize' 2048 'DWord'
