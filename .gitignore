@@ -5,3 +5,6 @@ build/
 dist/
 .venv/
 জোছনা_নমুনা.json
+
+# জোছনা এডিটরের জন্য নামানো Monaco (tools/build_ide.py আবার নামায়)
+tools/ide_vendor/node_modules/

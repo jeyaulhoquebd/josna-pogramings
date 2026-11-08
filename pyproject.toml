@@ -40,10 +40,11 @@ all = ["numpy", "scikit-learn", "pandas", "openpyxl", "anthropic", "ipykernel", 
 josna = "josna.cli:main"
 
 [tool.setuptools]
-packages = ["josna"]
+packages = ["josna", "josna.ide"]
 
 [tool.setuptools.dynamic]
 version = { attr = "josna._version.__version__" }
 
 [tool.setuptools.package-data]
 josna = ["stdlib/*.jn", "lessons/*.jn", "site/*.html"]
+"josna.ide" = ["static/*", "static/vs/**/*"]

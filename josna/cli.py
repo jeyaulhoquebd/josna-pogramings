@@ -31,6 +31,7 @@ USAGE = """জোছনা প্রোগ্রামিং ভাষা {versi
   josna convert ফাইল.py          পাইথন কোড জোছনায় রূপান্তর করো (josna রূপান্তর)
         -o নতুন.jn                 কোথায় রাখবে
         --বাংলা-অঙ্ক                সংখ্যাও বাংলা অঙ্কে
+  josna ide [ফোল্ডার]             জোছনা এডিটর: VS Code এর মতো কোড লেখা, চালানো আর বই (josna এডিটর)
   josna খেলার_মাঠ                ব্রাউজারে খেলার মাঠ, শব্দকোষ আর পাঠ খোলো (josna playground)
 
   josna --python ফাইল.jn         রূপান্তরিত পাইথন কোড দেখাও
@@ -245,6 +246,12 @@ def _cmd_playground(args):
     return 0
 
 
+def _cmd_ide(args):
+    """জোছনা এডিটর: VS Code এর মতো কোড লেখার জায়গা, নিজের কম্পিউটারে।"""
+    from .ide import main as ide_main
+    return ide_main(args)
+
+
 def _cmd_doctor(args):
     from .doctor import run_doctor
     return run_doctor()
@@ -265,6 +272,8 @@ COMMANDS = {
     "সাজাও": _cmd_fmt,
     "convert": _cmd_convert,
     "রূপান্তর": _cmd_convert,
+    "ide": _cmd_ide,
+    "এডিটর": _cmd_ide,
     "playground": _cmd_playground,
     "খেলার_মাঠ": _cmd_playground,
 }

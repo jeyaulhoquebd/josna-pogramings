@@ -58,6 +58,7 @@ public static extern void SHChangeNotify(int wEventId, uint uFlags, IntPtr dwIte
 
     # ৪. স্টার্ট মেনু আর Apps & features
     Remove-Item -Path (Join-Path ([Environment]::GetFolderPath('Programs')) 'জোছনা') -Recurse -Force -ErrorAction SilentlyContinue
+    Remove-Item -Path (Join-Path ([Environment]::GetFolderPath('Desktop')) 'জোছনা এডিটর.lnk') -Force -ErrorAction SilentlyContinue
     Remove-Item -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Josna' -Recurse -Force -ErrorAction SilentlyContinue
     $messages.Add('স্টার্ট মেনু আর .jn আইকন সরানো হলো')
 }

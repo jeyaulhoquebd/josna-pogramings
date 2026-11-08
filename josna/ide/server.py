@@ -1,0 +1,642 @@
+"""জোছনা এডিটরের স্থানীয় সার্ভার।
+
+ব্রাউজারের পাতা (static/index.html) এই সার্ভারের সাথে কথা বলে:
+  * ফাইল: ফোল্ডারের তালিকা, পড়া, লেখা, নতুন, নাম বদল, মুছে ফেলা (Recycle Bin এ)
+  * চালানো: আসল জোছনা দিয়ে .jn ফাইল চালানো, আউটপুট ধারা, ইনপুট পাঠানো, থামানো
+  * ভাষা: সাজেশন, ভুল খোঁজা, ইঙ্গিত, সংজ্ঞা, নাম বদল, কোড সাজানো (VS Code এক্সটেনশনের একই ইঞ্জিন)
+
+নিরাপত্তা: সার্ভার শুধু 127.0.0.1 এ শোনে। প্রতিটি /api অনুরোধে একটি গোপন চাবি
+(X-Josna-Token) লাগে, যা শুধু এডিটরের জানালা জানে, আর Host মিলিয়ে দেখা হয় —
+তাই অন্য কোনো ওয়েবসাইট এই সার্ভার দিয়ে ফাইল পড়তে বা কোড চালাতে পারে না।
+ফাইলের সব কাজ খোলা ফোল্ডারের (ওয়ার্কস্পেস) ভিতরেই সীমাবদ্ধ।
+"""
+
+from __future__ import annotations
+
+import codecs
+import json
+import mimetypes
+import os
+import secrets
+import shutil
+import subprocess
+import sys
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, unquote, urlparse
+
+from .. import __version__
+
+STATIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
+LESSONS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "lessons")
+HIDDEN = {"__pycache__", ".git", ".hg", ".svn", "node_modules", ".venv", "venv", ".mypy_cache", ".pytest_cache"}
+MAX_READ = 5 * 1024 * 1024
+IDLE_EXIT = 90  # এতক্ষণ কোনো জানালা না থাকলে (আর কিছু না চললে) সার্ভার নিজে বন্ধ হয়
+NO_WINDOW = 0x08000000 if os.name == "nt" else 0  # Windows এ চালানো প্রোগ্রামের কালো জানালা না দেখানো
+
+
+def console_python() -> str:
+    """এডিটর pythonw.exe দিয়ে চললেও প্রোগ্রাম চালানো হয় python.exe দিয়ে (ইনপুট/আউটপুট ঠিক রাখতে)।"""
+    exe = sys.executable
+    if os.path.basename(exe).lower() == "pythonw.exe":
+        alt = os.path.join(os.path.dirname(exe), "python.exe")
+        if os.path.isfile(alt):
+            return alt
+    return exe
+
+mimetypes.add_type("application/javascript", ".js")
+mimetypes.add_type("text/css", ".css")
+mimetypes.add_type("font/ttf", ".ttf")
+mimetypes.add_type("image/svg+xml", ".svg")
+
+
+class ApiError(Exception):
+    """ব্যবহারকারীকে দেখানোর মতো বাংলা ভুল।"""
+
+
+def default_workspace() -> str:
+    docs = os.path.join(os.path.expanduser("~"), "Documents")
+    if not os.path.isdir(docs):
+        docs = os.path.expanduser("~")
+    return os.path.join(docs, "জোছনা")
+
+
+WELCOME = '''# স্বাগতম! এটা আপনার প্রথম জোছনা ফাইল।
+# চালাতে উপরের ▶ বোতাম চাপুন, অথবা F5।
+
+নাম = ইনপুট("আপনার নাম কী? ")
+দেখাও(f"আসসালামু আলাইকুম, {নাম}! জোছনায় স্বাগতম।")
+
+প্রতিটি ক মধ্যে পরিসর(১, ৬):
+    দেখাও(f"৭ × {ক} = {৭ * ক}")
+'''
+
+
+# ─────────────────────────── অবস্থা ───────────────────────────
+class State:
+    def __init__(self, root: str):
+        self.root = ""
+        self.token = secrets.token_urlsafe(24)
+        self.lang_lock = threading.Lock()
+        self.runs: dict[str, Run] = {}
+        self.last_seen = time.time()
+        self.set_root(root)
+
+    def set_root(self, path: str) -> None:
+        path = os.path.abspath(os.path.expanduser(path))
+        if not os.path.isdir(path):
+            raise ApiError(f"ফোল্ডারটি পাওয়া যায়নি: {path}")
+        self.root = path
+
+    def inside(self, path: str, allow_root: bool = True) -> str:
+        """ওয়ার্কস্পেসের ভিতরের পূর্ণ পথ; বাইরে গেলে ভুল।"""
+        if not path or not isinstance(path, str):
+            if not allow_root:
+                raise ApiError("ফাইলের নাম দেওয়া হয়নি")
+            return self.root
+        full = os.path.abspath(path if os.path.isabs(path) else os.path.join(self.root, path))
+        try:
+            common = os.path.commonpath([os.path.normcase(full), os.path.normcase(self.root)])
+        except ValueError:
+            common = ""
+        if common != os.path.normcase(self.root):
+            raise ApiError("খোলা ফোল্ডারের বাইরের ফাইলে কাজ করা যায় না")
+        return full
+
+
+# ─────────────────────────── প্রোগ্রাম চালানো ───────────────────────────
+class Run:
+    """একটি চলমান প্রোগ্রাম: আউটপুট টুকরো টুকরো জমা হয়, ব্রাউজার নিয়ে যায়।"""
+
+    def __init__(self, args: list[str], cwd: str):
+        env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUNBUFFERED="1", JOSNA_PANEL="1",
+                   JOSNA_NO_BROWSER="1", JOSNA_COLOR="0")
+        flags = (subprocess.CREATE_NEW_PROCESS_GROUP | NO_WINDOW) if os.name == "nt" else 0
+        self.proc = subprocess.Popen(args, cwd=cwd, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                     stderr=subprocess.PIPE, creationflags=flags)
+        self.chunks: list[dict] = []
+        self.cond = threading.Condition()
+        self.code: int | None = None
+        self.started = time.time()
+        self._open = 2
+        for stream, name in ((self.proc.stdout, "out"), (self.proc.stderr, "err")):
+            threading.Thread(target=self._pump, args=(stream, name), daemon=True).start()
+
+    def _pump(self, stream, name: str) -> None:
+        dec = codecs.getincrementaldecoder("utf-8")("replace")
+        while True:
+            data = stream.read1(65536) if hasattr(stream, "read1") else stream.read(4096)
+            if not data:
+                break
+            self._add(name, dec.decode(data))
+        self._add(name, dec.decode(b"", final=True))
+        with self.cond:
+            self._open -= 1
+            if self._open == 0:
+                self.code = self.proc.wait()
+                self.chunks.append({"stream": "exit", "text": "", "code": self.code,
+                                    "seconds": round(time.time() - self.started, 2)})
+            self.cond.notify_all()
+
+    def _add(self, name: str, text: str) -> None:
+        if not text:
+            return
+        with self.cond:
+            if len(self.chunks) >= 20000:  # অসীম লুপে মেমরি না ভরে: এরপরের আউটপুট আর রাখা হয় না
+                if not getattr(self, "_capped", False):
+                    self._capped = True
+                    self.chunks.append({"stream": "err", "text": "\n… আউটপুট অনেক বেশি, বাকিটা দেখানো হচ্ছে না …\n"})
+                    self.cond.notify_all()
+                return
+            self.chunks.append({"stream": name, "text": text})
+            self.cond.notify_all()
+
+    def poll(self, since: int, wait: float) -> dict:
+        with self.cond:
+            if len(self.chunks) <= since and self.code is None:
+                self.cond.wait(wait)
+            return {"chunks": self.chunks[since:], "next": len(self.chunks), "done": self.code is not None,
+                    "code": self.code}
+
+    def send(self, text: str) -> None:
+        if self.code is not None or not self.proc.stdin:
+            raise ApiError("প্রোগ্রামটি আর চলছে না")
+        try:
+            self.proc.stdin.write(text.encode("utf-8"))
+            self.proc.stdin.flush()
+        except OSError:
+            raise ApiError("প্রোগ্রামে ইনপুট পাঠানো যায়নি") from None
+
+    def stop(self) -> None:
+        if self.code is None:
+            try:
+                if os.name == "nt":
+                    subprocess.run(["taskkill", "/F", "/T", "/PID", str(self.proc.pid)], capture_output=True,
+                                   creationflags=NO_WINDOW)
+                else:
+                    self.proc.kill()
+            except OSError:
+                pass
+
+
+# ─────────────────────────── ফাইলের কাজ ───────────────────────────
+def _entry(full: str, name: str) -> dict:
+    try:
+        st = os.stat(full)
+        return {"name": name, "dir": os.path.isdir(full), "size": st.st_size, "mtime": st.st_mtime}
+    except OSError:
+        return {"name": name, "dir": False, "size": 0, "mtime": 0}
+
+
+def fs_list(state: State, req: dict) -> dict:
+    full = state.inside(req.get("path", ""))
+    if not os.path.isdir(full):
+        raise ApiError("ফোল্ডারটি পাওয়া যায়নি")
+    items = []
+    with os.scandir(full) as it:
+        for e in it:
+            if e.name in HIDDEN or (e.name.startswith(".") and e.name != ".vscode"):
+                continue
+            items.append(_entry(e.path, e.name))
+    items.sort(key=lambda x: (not x["dir"], x["name"].lower()))
+    return {"path": os.path.relpath(full, state.root).replace("\\", "/") if full != state.root else "",
+            "items": items}
+
+
+def fs_walk(state: State, req: dict) -> dict:
+    """দ্রুত খোঁজার (Ctrl+P) জন্য ওয়ার্কস্পেসের সব ফাইল (সর্বোচ্চ ৫০০০)।"""
+    found = []
+    for base, dirs, files in os.walk(state.root):
+        dirs[:] = [d for d in dirs if d not in HIDDEN and not d.startswith(".")]
+        for f in files:
+            if f.startswith("."):
+                continue
+            found.append(os.path.relpath(os.path.join(base, f), state.root).replace("\\", "/"))
+            if len(found) >= 5000:
+                return {"files": found, "more": True}
+    return {"files": found, "more": False}
+
+
+def fs_read(state: State, req: dict) -> dict:
+    full = state.inside(req.get("path"), allow_root=False)
+    if not os.path.isfile(full):
+        raise ApiError("ফাইলটি পাওয়া যায়নি")
+    if os.path.getsize(full) > MAX_READ:
+        raise ApiError("ফাইলটি অনেক বড় (৫ MB এর বেশি), এডিটরে খোলা যাবে না")
+    with open(full, "rb") as fh:
+        data = fh.read()
+    if b"\0" in data[:8192]:
+        raise ApiError("এটা লেখার ফাইল নয় (ছবি বা অন্য কিছু), এডিটরে খোলা যাবে না")
+    text = data.decode("utf-8-sig", errors="replace")
+    return {"text": text.replace("\r\n", "\n"), "mtime": os.path.getmtime(full),
+            "crlf": b"\r\n" in data}
+
+
+def fs_write(state: State, req: dict) -> dict:
+    full = state.inside(req.get("path"), allow_root=False)
+    if os.path.isdir(full):
+        raise ApiError("একই নামে একটি ফোল্ডার আছে")
+    old = req.get("mtime")
+    if old and os.path.exists(full) and abs(os.path.getmtime(full) - float(old)) > 0.01 and not req.get("force"):
+        return {"conflict": True, "mtime": os.path.getmtime(full)}
+    os.makedirs(os.path.dirname(full), exist_ok=True)
+    text = req.get("text", "")
+    if req.get("crlf"):
+        text = text.replace("\n", "\r\n")
+    tmp = full + ".josna-tmp"
+    with open(tmp, "w", encoding="utf-8", newline="") as fh:
+        fh.write(text)
+    os.replace(tmp, full)
+    return {"mtime": os.path.getmtime(full)}
+
+
+def fs_create(state: State, req: dict) -> dict:
+    full = state.inside(req.get("path"), allow_root=False)
+    if os.path.exists(full):
+        raise ApiError("এই নামে আগেই একটি ফাইল বা ফোল্ডার আছে")
+    name = os.path.basename(full)
+    if not name or any(c in name for c in '<>:"|?*'):
+        raise ApiError('নামে এই চিহ্নগুলো দেওয়া যায় না: < > : " | ? *')
+    if req.get("dir"):
+        os.makedirs(full)
+    else:
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        with open(full, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(req.get("text", ""))
+    return {"ok": True}
+
+
+def fs_rename(state: State, req: dict) -> dict:
+    src, dst = state.inside(req.get("path"), allow_root=False), state.inside(req.get("to"), allow_root=False)
+    if not os.path.exists(src):
+        raise ApiError("ফাইলটি পাওয়া যায়নি")
+    if os.path.exists(dst) and os.path.normcase(src) != os.path.normcase(dst):
+        raise ApiError("এই নামে আগেই একটি ফাইল বা ফোল্ডার আছে")
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    os.replace(src, dst)
+    return {"ok": True}
+
+
+def _recycle(path: str) -> bool:
+    """Windows এ Recycle Bin এ পাঠানো, যাতে ভুল করে মুছলেও ফেরত আনা যায়।"""
+    if os.name != "nt":
+        return False
+    import ctypes
+    from ctypes import wintypes
+
+    class SHFILEOPSTRUCTW(ctypes.Structure):
+        _fields_ = [("hwnd", wintypes.HWND), ("wFunc", wintypes.UINT), ("pFrom", wintypes.LPCWSTR),
+                    ("pTo", wintypes.LPCWSTR), ("fFlags", ctypes.c_uint16), ("fAnyOperationsAborted", wintypes.BOOL),
+                    ("hNameMappings", ctypes.c_void_p), ("lpszProgressTitle", wintypes.LPCWSTR)]
+
+    FO_DELETE, FOF_SILENT, FOF_NOCONFIRMATION, FOF_ALLOWUNDO, FOF_NOERRORUI = 3, 4, 16, 64, 1024
+    op = SHFILEOPSTRUCTW(None, FO_DELETE, path + "\0", None,
+                         FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_SILENT | FOF_NOERRORUI, False, None, None)
+    return ctypes.windll.shell32.SHFileOperationW(ctypes.byref(op)) == 0 and not os.path.exists(path)
+
+
+def fs_delete(state: State, req: dict) -> dict:
+    full = state.inside(req.get("path"), allow_root=False)
+    if full == state.root:
+        raise ApiError("পুরো ওয়ার্কস্পেস মোছা যায় না")
+    if not os.path.exists(full):
+        raise ApiError("ফাইলটি পাওয়া যায়নি")
+    if _recycle(full):
+        return {"recycled": True}
+    if os.path.isdir(full):
+        shutil.rmtree(full)
+    else:
+        os.remove(full)
+    return {"recycled": False}
+
+
+PICK_SCRIPT = r"""
+import sys, tkinter as tk
+from tkinter import filedialog
+r = tk.Tk(); r.withdraw(); r.attributes("-topmost", True)
+p = filedialog.askdirectory(initialdir=sys.argv[1], title="জোছনা: কোন ফোল্ডারে কাজ করবেন?")
+sys.stdout.buffer.write((p or "").encode("utf-8"))
+"""
+
+
+def fs_pick(state: State, req: dict) -> dict:
+    """কম্পিউটারের নিজস্ব "ফোল্ডার বাছাই" জানালা।"""
+    try:
+        p = subprocess.run([sys.executable, "-c", PICK_SCRIPT, state.root], capture_output=True, timeout=600,
+                           creationflags=NO_WINDOW)
+    except (OSError, subprocess.TimeoutExpired):
+        raise ApiError("ফোল্ডার বাছাইয়ের জানালা খোলা যায়নি — পথটা হাতে লিখুন") from None
+    path = p.stdout.decode("utf-8", "replace").strip()
+    if not path:
+        return {"path": ""}
+    state.set_root(path)
+    return {"path": state.root}
+
+
+def workspace(state: State, req: dict) -> dict:
+    if req.get("path"):
+        state.set_root(req["path"])
+    return {"root": state.root, "name": os.path.basename(state.root) or state.root}
+
+
+def info(state: State, req: dict) -> dict:
+    return {"version": __version__, "python": sys.version.split()[0], "root": state.root,
+            "name": os.path.basename(state.root) or state.root, "sep": os.sep, "home": default_workspace()}
+
+
+def lessons(state: State, req: dict) -> dict:
+    items = []
+    if os.path.isdir(LESSONS):
+        for name in sorted(os.listdir(LESSONS)):
+            if not name.endswith(".jn"):
+                continue
+            with open(os.path.join(LESSONS, name), encoding="utf-8") as fh:
+                text = fh.read()
+            first = text.splitlines()[0] if text else name
+            title = first.lstrip("# ").strip()
+            items.append({"file": name, "title": title, "text": text})
+    return {"items": items}
+
+
+# ─────────────────────────── ভাষার কাজ ───────────────────────────
+_lang_ready = threading.Event()
+
+
+def _warm(state: State) -> None:
+    try:
+        with state.lang_lock:
+            from ..checker import setup
+            setup()
+            from ..complete import warm_up
+            warm_up()
+    except Exception:  # noqa: BLE001 — jedi না থাকলেও এডিটর চলবে
+        pass
+    finally:
+        _lang_ready.set()
+
+
+def lang(state: State, req: dict) -> dict:
+    from ..checker import _handle
+    if req.get("path") and not str(req["path"]).startswith("<"):
+        try:
+            req["path"] = state.inside(req["path"])
+        except ApiError:
+            req["path"] = "<জোছনা>"
+    with state.lang_lock:
+        saved = sys.stdout, sys.stdin
+        sys.stdout = sys.stderr
+        try:
+            reply = _handle(req)
+        finally:
+            sys.stdout, sys.stdin = saved
+    # সংজ্ঞা/ব্যবহারের পথ ওয়ার্কস্পেসের হিসেবে
+    for key in ("locations",):
+        for loc in reply.get(key) or []:
+            p = loc.get("path")
+            if p and not p.startswith("<"):
+                try:
+                    full = state.inside(p)
+                    loc["path"] = os.path.relpath(full, state.root).replace("\\", "/")
+                except ApiError:
+                    loc["outside"] = True
+    return reply
+
+
+# ─────────────────────────── চালানোর কাজ ───────────────────────────
+def run_start(state: State, req: dict) -> dict:
+    kind = req.get("kind", "file")
+    if kind == "file":
+        full = state.inside(req.get("path"), allow_root=False)
+        if not os.path.isfile(full):
+            raise ApiError("ফাইলটি পাওয়া যায়নি — আগে সংরক্ষণ করুন")
+        if full.endswith(".py"):
+            args = [console_python(), "-u", full]
+        else:
+            args = [console_python(), "-u", "-m", "josna", full] + [str(a) for a in req.get("args", [])]
+        cwd = os.path.dirname(full)
+    elif kind == "command":
+        allowed = {"test", "check", "fmt", "doctor"}
+        cmd = req.get("command", [])
+        if not cmd or cmd[0] not in allowed:
+            raise ApiError("এই কমান্ড এখানে চালানো যায় না")
+        args = [console_python(), "-u", "-m", "josna"] + [str(a) for a in cmd]
+        cwd = state.root
+    else:
+        raise ApiError("অজানা ধরন")
+    # আগের শেষ হয়ে যাওয়া প্রোগ্রামগুলো সরানো
+    for rid in [k for k, r in state.runs.items() if r.code is not None and time.time() - r.started > 600]:
+        state.runs.pop(rid, None)
+    run = Run(args, cwd)
+    rid = secrets.token_hex(6)
+    state.runs[rid] = run
+    return {"id": rid}
+
+
+def _run(state: State, req: dict) -> Run:
+    run = state.runs.get(req.get("id", ""))
+    if not run:
+        raise ApiError("প্রোগ্রামটি পাওয়া যায়নি")
+    return run
+
+
+def run_poll(state: State, req: dict) -> dict:
+    return _run(state, req).poll(int(req.get("since", 0)), min(float(req.get("wait", 20)), 25))
+
+
+def run_input(state: State, req: dict) -> dict:
+    _run(state, req).send(req.get("text", ""))
+    return {"ok": True}
+
+
+def run_stop(state: State, req: dict) -> dict:
+    _run(state, req).stop()
+    return {"ok": True}
+
+
+def translate(state: State, req: dict) -> dict:
+    from ..translator import translate as tr
+    try:
+        return {"text": tr(req.get("source", ""))}
+    except SyntaxError as e:
+        raise ApiError(f"রূপান্তর করা যায়নি: {e}") from None
+
+
+ROUTES = {
+    "info": info, "workspace": workspace, "lessons": lessons, "ping": lambda s, r: {"ok": True},
+    "fs/list": fs_list, "fs/walk": fs_walk, "fs/read": fs_read, "fs/write": fs_write, "fs/create": fs_create,
+    "fs/rename": fs_rename, "fs/delete": fs_delete, "fs/pick": fs_pick,
+    "lang": lang, "translate": translate,
+    "run/start": run_start, "run/poll": run_poll, "run/input": run_input, "run/stop": run_stop,
+}
+
+
+# ─────────────────────────── HTTP ───────────────────────────
+def make_handler(state: State, port_box: list):
+    class Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+        server_version = "Josna-IDE"
+
+        def log_message(self, *args):
+            pass
+
+        def _host_ok(self) -> bool:
+            host = (self.headers.get("Host") or "").lower()
+            return host in (f"127.0.0.1:{port_box[0]}", f"localhost:{port_box[0]}")
+
+        def _send(self, code: int, body: bytes, ctype: str, extra: dict | None = None) -> None:
+            self.send_response(code)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Referrer-Policy", "no-referrer")
+            for k, v in (extra or {}).items():
+                self.send_header(k, v)
+            self.end_headers()
+            self.wfile.write(body)
+
+        def _json(self, code: int, obj: dict) -> None:
+            self._send(code, json.dumps(obj, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8",
+                       {"Cache-Control": "no-store"})
+
+        def do_GET(self):
+            if not self._host_ok():
+                return self._send(403, b"forbidden", "text/plain")
+            url = urlparse(self.path)
+            rel = unquote(url.path).lstrip("/") or "index.html"
+            full = os.path.abspath(os.path.join(STATIC, rel))
+            if os.path.commonpath([full, STATIC]) != STATIC or not os.path.isfile(full):
+                return self._send(404, "পাওয়া যায়নি".encode("utf-8"), "text/plain; charset=utf-8")
+            with open(full, "rb") as fh:
+                body = fh.read()
+            ctype = mimetypes.guess_type(full)[0] or "application/octet-stream"
+            if ctype.startswith("text/") or ctype.endswith("javascript"):
+                ctype += "; charset=utf-8"
+            cache = "no-cache" if rel.endswith(".html") or rel.startswith("app.") else "max-age=86400"
+            self._send(200, body, ctype, {"Cache-Control": cache})
+
+        def do_POST(self):
+            # আগে পুরো অনুরোধটা পড়ে নেওয়া, যাতে একই সংযোগের পরের অনুরোধ গুলিয়ে না যায়
+            length = int(self.headers.get("Content-Length") or 0)
+            body = self.rfile.read(length) if 0 < length <= 64 * 1024 * 1024 else b""
+            if not self._host_ok() or not secrets.compare_digest(self.headers.get("X-Josna-Token") or "", state.token):
+                return self._json(403, {"error_bn": "অনুমতি নেই"})
+            name = urlparse(self.path).path[len("/api/"):] if self.path.startswith("/api/") else ""
+            route = ROUTES.get(name)
+            if not route:
+                return self._json(404, {"error_bn": "অজানা কাজ"})
+            try:
+                req = json.loads(body or b"{}")
+                if not isinstance(req, dict):
+                    raise ValueError("অনুরোধটি ঠিক নয়")
+                state.last_seen = time.time()
+                reply = route(state, req)
+                state.last_seen = time.time()
+                self._json(200, reply)
+            except ApiError as e:
+                self._json(200, {"error_bn": str(e)})
+            except (OSError, ValueError, KeyError) as e:
+                self._json(200, {"error_bn": f"কাজটি করা যায়নি: {e}"})
+            except Exception as e:  # noqa: BLE001
+                self._json(500, {"error_bn": f"{type(e).__name__}: {e}"})
+
+    return Handler
+
+
+def _find_browser() -> str | None:
+    """Edge বা Chrome — "অ্যাপ জানালা" (ঠিকানার পট্টি ছাড়া) খোলার জন্য।"""
+    if os.name != "nt":
+        for name in ("google-chrome", "chromium", "chromium-browser", "microsoft-edge"):
+            path = shutil.which(name)
+            if path:
+                return path
+        return None
+    bases = [os.environ.get(k, "") for k in ("ProgramFiles(x86)", "ProgramFiles", "LOCALAPPDATA")]
+    for base in bases:
+        for rel in (r"Microsoft\Edge\Application\msedge.exe", r"Google\Chrome\Application\chrome.exe"):
+            path = os.path.join(base, rel)
+            if base and os.path.isfile(path):
+                return path
+    return None
+
+
+def open_window(url: str) -> None:
+    browser = _find_browser()
+    if browser and not os.environ.get("JOSNA_IDE_TAB"):
+        try:
+            subprocess.Popen([browser, f"--app={url}", "--window-size=1400,900"],
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return
+        except OSError:
+            pass
+    import webbrowser
+    webbrowser.open(url)
+
+
+def main(args: list[str] | None = None) -> int:
+    args = list(args or [])
+    no_open = "--no-open" in args
+    port = 0
+    rest = []
+    i = 0
+    while i < len(args):
+        a = args[i]
+        if a == "--port" and i + 1 < len(args):
+            port = int(args[i + 1]); i += 2; continue
+        if not a.startswith("--"):
+            rest.append(a)
+        i += 1
+    if rest:
+        root = os.path.abspath(rest[0])
+    else:
+        root = default_workspace()
+        if not os.path.isdir(root):
+            os.makedirs(root, exist_ok=True)
+            with open(os.path.join(root, "স্বাগতম.jn"), "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(WELCOME)
+    if not os.path.isdir(root):
+        print(f"ফোল্ডারটি পাওয়া যায়নি: {root}", file=sys.stderr)
+        return 1
+    if not os.path.isfile(os.path.join(STATIC, "index.html")):
+        print("এডিটরের ফাইল পাওয়া যায়নি (josna/ide/static)। জোছনা আবার ইনস্টল করুন।", file=sys.stderr)
+        return 1
+
+    state = State(root)
+    port_box = [0]
+    server = ThreadingHTTPServer(("127.0.0.1", port), make_handler(state, port_box))
+    server.daemon_threads = True
+    port_box[0] = server.server_address[1]
+    url = f"http://127.0.0.1:{port_box[0]}/#t={state.token}"
+    threading.Thread(target=_warm, args=(state,), daemon=True).start()
+
+    print(f"জোছনা এডিটর চলছে: http://127.0.0.1:{port_box[0]}/   (ফোল্ডার: {root})", flush=True)
+    print("এই জানালাটি খোলা রাখুন। এডিটর বন্ধ করলে কিছুক্ষণ পর এটা নিজেই বন্ধ হবে। (থামাতে Ctrl+C)")
+    if not no_open:
+        threading.Timer(0.3, open_window, args=(url,)).start()
+    else:
+        print(url, flush=True)
+
+    def watchdog():
+        # কোনো জানালা না থাকলে (ping আসছে না) আর কিছু না চললে নিজে বন্ধ
+        while True:
+            time.sleep(5)
+            busy = any(r.code is None for r in state.runs.values())
+            if not busy and time.time() - state.last_seen > IDLE_EXIT:
+                server.shutdown()
+                return
+
+    threading.Thread(target=watchdog, daemon=True).start()
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        for r in state.runs.values():
+            r.stop()
+        server.server_close()
+    print("জোছনা এডিটর বন্ধ হলো।")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

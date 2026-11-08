@@ -396,12 +396,17 @@ function Install-Josna($Options) {
             New-Item -ItemType Directory -Force -Path $menu | Out-Null
             $cmdExe = Join-Path $env:SystemRoot 'System32\cmd.exe'
             $josnaCmd = Join-Path $bin 'josna.cmd'
+            # জোছনা এডিটর: pythonw দিয়ে, তাই কোনো কালো জানালা খোলে না — শুধু এডিটর
+            $pyw = Join-Path (Split-Path $py) 'pythonw.exe'
+            if (-not (Test-Path $pyw)) { $pyw = $py }
+            New-Shortcut (Join-Path $menu 'জোছনা এডিটর.lnk') $pyw '-m josna ide' 'জোছনা এডিটর: VS Code এর মতো কোড লেখা, চালানো আর বই'
+            New-Shortcut (Join-Path ([Environment]::GetFolderPath('Desktop')) 'জোছনা এডিটর.lnk') $pyw '-m josna ide' 'জোছনা এডিটর: VS Code এর মতো কোড লেখা, চালানো আর বই'
             New-Shortcut (Join-Path $menu 'জোছনা.lnk') $cmdExe "/k `"`"$josnaCmd`"`"" 'জোছনার ইন্টারঅ্যাকটিভ মোড'
             New-Shortcut (Join-Path $menu 'জোছনা পাঠশালা.lnk') $cmdExe "/k `"`"$josnaCmd`" শেখো`"" 'বাংলায় প্রোগ্রামিং আর এআই শেখার পাঠ'
             New-Shortcut (Join-Path $menu 'জোছনা খেলার মাঠ.lnk') $cmdExe "/c `"`"$josnaCmd`" খেলার_মাঠ`"" 'ব্রাউজারে খেলার মাঠ, শব্দকোষ আর পাঠ'
             $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
             New-Shortcut (Join-Path $menu 'জোছনা আনইনস্টল.lnk') $ps ("-NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File `"" + (Join-Path $InstallDir 'uninstall.ps1') + "`"") 'জোছনা সরিয়ে ফেলো'
-            Write-Log "স্টার্ট মেনু → জোছনা"
+            Write-Log "স্টার্ট মেনু → জোছনা, আর ডেস্কটপে জোছনা এডিটর"
         }
     }
 
@@ -532,7 +537,7 @@ function Show-Wizard {
         $chkPython = Add-Check 'পাইথন নেই — python.org থেকে নামিয়ে ইনস্টল করো (~২৭ MB)' $true
     }
     $chkAssoc = Add-Check '.jn ফাইলে জোছনার আইকন, ডাবল-ক্লিকে চালানো' (-not $NoAssociate)
-    $chkMenu = Add-Check 'স্টার্ট মেনুতে জোছনা, পাঠশালা আর খেলার মাঠ' (-not $NoShortcuts)
+    $chkMenu = Add-Check 'ডেস্কটপে জোছনা এডিটর, স্টার্ট মেনুতে এডিটর, পাঠশালা আর খেলার মাঠ' (-not $NoShortcuts)
     if ($vscode) {
         $chkCode = Add-Check 'VS Code এক্সটেনশন (সাজেশন, লাল দাগে ভুল, ডিবাগার)' (-not $NoVSCode)
     } else {
@@ -575,7 +580,7 @@ function Show-Wizard {
     $cancel.Location = New-Object System.Drawing.Point(500, 448)
     $form.Controls.Add($cancel)
     $openLessons = New-Object System.Windows.Forms.CheckBox
-    $openLessons.Text = 'এখনই খেলার মাঠ খোলো'; $openLessons.Checked = $true; $openLessons.AutoSize = $true
+    $openLessons.Text = 'এখনই জোছনা এডিটর খোলো'; $openLessons.Checked = $true; $openLessons.AutoSize = $true
     $openLessons.Location = New-Object System.Drawing.Point(244, 455); $openLessons.Visible = $false
     $form.Controls.Add($openLessons)
 
@@ -585,7 +590,10 @@ function Show-Wizard {
     $ok.Add_Click({
         if ($script:state -eq 'done') {
             if ($openLessons.Checked -and -not $TestMode) {
-                Start-Process -FilePath (Join-Path $InstallDir 'bin\josna.cmd') -ArgumentList 'খেলার_মাঠ' -WindowStyle Minimized
+                $info = Get-Content -Raw -Encoding UTF8 (Join-Path $InstallDir 'install.json') -ErrorAction SilentlyContinue | ConvertFrom-Json
+                $pyw = if ($info -and $info.python) { Join-Path (Split-Path $info.python) 'pythonw.exe' } else { '' }
+                if ($pyw -and (Test-Path $pyw)) { Start-Process -FilePath $pyw -ArgumentList '-m', 'josna', 'ide' }
+                else { Start-Process -FilePath (Join-Path $InstallDir 'bin\josna.cmd') -ArgumentList 'ide' -WindowStyle Minimized }
             }
             $form.Close(); return
         }
@@ -606,6 +614,7 @@ function Show-Wizard {
             Write-Log 'নতুন একটি টার্মিনাল (PowerShell বা cmd) খুলে লিখুন:'
             Write-Log '    josna শেখো        — পাঠশালা'
             Write-Log '    josna ফাইল.jn     — প্রোগ্রাম চালানো'
+            Write-Log '    josna ide         — জোছনা এডিটর (ডেস্কটপের শর্টকাটেও)'
             Write-Log '    josna খেলার_মাঠ   — ব্রাউজারে খেলার মাঠ'
             $ok.Text = 'শেষ'; $openLessons.Visible = $true; $cancel.Visible = $false
         } catch {
