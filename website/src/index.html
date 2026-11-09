@@ -15,6 +15,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Tiro+Bangla&display=swap">
   <link rel="stylesheet" href="assets/styles.css">
+  <link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoObject", "name": "জোছনা প্রোগ্রামিং: ইনস্টল থেকে প্রথম কোড", "description": "জোছনা ডাউনলোড, ইনস্টল, জোছনা এডিটরে প্রথম কোড, বই পড়ে অনুশীলন আর VS Code — একদম শুরু থেকে, বাংলায়।", "thumbnailUrl": "https://josna.pages.dev/assets/video-poster.jpg", "contentUrl": "https://res.cloudinary.com/dvdkddufg/video/upload/v1794205871/Svsprx_HCl5x0HxkqfKftw_bjytv1.mp4", "uploadDate": "2026-11-09", "duration": "PT9M7S", "inLanguage": "bn"}</script>
   <script>
     // থিম আগে থেকে বসানো, যাতে পাতা খোলার সময় রং ঝলকে না ওঠে
     try { const t = localStorage.getItem("josna-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
@@ -31,6 +33,7 @@
         <span class="font-display text-2xl leading-none">জোছনা</span>
       </a>
       <div id="menu" class="ml-auto hidden items-center gap-1 text-night-muted md:flex">
+        <a class="rounded-lg px-3 py-2 hover:text-night-ink" href="#video">ভিডিও</a>
         <a class="rounded-lg px-3 py-2 hover:text-night-ink" href="#try">চেষ্টা করুন</a>
         <a class="rounded-lg px-3 py-2 hover:text-night-ink" href="#book">বই</a>
         <a class="rounded-lg px-3 py-2 hover:text-night-ink" href="#features">বৈশিষ্ট্য</a>
@@ -48,6 +51,7 @@
     </nav>
     <div id="mobile-menu" class="wrap hidden pb-3 text-night-muted md:hidden">
       <div class="grid gap-1">
+        <a class="rounded-lg px-3 py-2 hover:bg-white/10" href="#video">ভিডিও</a>
         <a class="rounded-lg px-3 py-2 hover:bg-white/10" href="#try">চেষ্টা করুন</a>
         <a class="rounded-lg px-3 py-2 hover:bg-white/10" href="#book">বই</a>
         <a class="rounded-lg px-3 py-2 hover:bg-white/10" href="#features">বৈশিষ্ট্য</a>
@@ -78,6 +82,7 @@
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>
               Windows এর জন্য ডাউনলোড
             </a>
+            <a class="btn-ghost" href="#video">▶ ইনস্টলের ভিডিও দেখুন</a>
             <a class="btn-ghost" href="#try">ব্রাউজারে চেষ্টা করুন</a>
           </div>
           <p class="mt-4 text-sm text-night-muted">
@@ -104,6 +109,44 @@
 ১. স্বাগতম, জোছনা!
 ২. স্বাগতম, জোছনা!
 ৩. স্বাগতম, জোছনা!</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ভিডিও: ইনস্টল থেকে প্রথম কোড -->
+    <section id="video" class="scroll-mt-20 border-b border-line">
+      <div class="wrap py-16 md:py-20">
+        <p class="eyebrow">ভিডিও টিউটোরিয়াল · ৯ মিনিট</p>
+        <h2 class="section-title mt-1">ইনস্টল থেকে প্রথম কোড — দেখে দেখে শিখুন</h2>
+        <p class="mt-3 max-w-3xl text-muted">ডাউনলোড, ইনস্টল, জোছনা এডিটরে প্রথম কোড, বই পড়ে অনুশীলন আর VS Code — একদম শুরু থেকে, বাংলায়। অধ্যায়ের তালিকায় চাপলে সরাসরি সেই জায়গা থেকে শুরু হবে।</p>
+        <div class="vgrid mt-8">
+          <div class="vplayer" id="vplayer">
+            <video id="vvideo" controls playsinline preload="none" poster="assets/video-poster.jpg" hidden
+                   aria-label="জোছনা: ইনস্টল থেকে প্রথম কোড — ভিডিও"></video>
+            <button class="vfacade" id="vfacade" type="button" aria-label="ভিডিওটি চালান">
+              <img src="assets/video-poster.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
+              <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" width="38" height="38"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+              <span class="vlen">৯:০৭</span>
+            </button>
+            <div class="vresume" id="vresume" hidden><span id="vresume-text"></span><button type="button" id="vresume-go">সেখান থেকে চালান</button></div>
+          </div>
+          <div class="vside">
+            <p class="vside-h">অধ্যায়</p>
+            <ol class="vchapters" id="vchapters">
+              <li><button type="button" data-t="0.0"><span class="vt">০:০০</span><span>শুরু</span></button></li>
+              <li><button type="button" data-t="33.8"><span class="vt">০:৩৩</span><span>জোছনা কী?</span></button></li>
+              <li><button type="button" data-t="70.3"><span class="vt">১:১০</span><span>ওয়েবসাইট থেকে ডাউনলোড</span></button></li>
+              <li><button type="button" data-t="115.8"><span class="vt">১:৫৫</span><span>ইনস্টল করা</span></button></li>
+              <li><button type="button" data-t="188.6"><span class="vt">৩:০৮</span><span>জোছনা এডিটর চেনা</span></button></li>
+              <li><button type="button" data-t="231.5"><span class="vt">৩:৫১</span><span>প্রথম কোড লেখা আর চালানো</span></button></li>
+              <li><button type="button" data-t="308.5"><span class="vt">৫:০৮</span><span>ভুল হলে কী হয়</span></button></li>
+              <li><button type="button" data-t="338.5"><span class="vt">৫:৩৮</span><span>বই পড়া আর পাঠশালা</span></button></li>
+              <li><button type="button" data-t="400.9"><span class="vt">৬:৪০</span><span>ভিজ্যুয়াল স্টুডিও কোডে জোছনা</span></button></li>
+              <li><button type="button" data-t="496.1"><span class="vt">৮:১৬</span><span>ইনস্টল ছাড়াই ব্রাউজারে</span></button></li>
+              <li><button type="button" data-t="513.1"><span class="vt">৮:৩৩</span><span>সারাংশ</span></button></li>
+            </ol>
+            <p class="vnote">মোবাইলে ইন্টারনেট ধীর হলে ভিডিও নিজে থেকেই কম মানে চলে, তাই আটকায় না। কম্পিউটারে চলে পুরো HD (১০৮০p) মানে।</p>
           </div>
         </div>
       </div>
@@ -390,6 +433,7 @@
 
   <div id="toast" class="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-night px-4 py-2 text-sm text-night-ink opacity-0 transition" role="status" aria-live="polite"></div>
   <script src="assets/script.js" defer></script>
+  <script src="assets/video.js" defer></script>
   <script src="assets/josna-words.js" defer></script>
   <script src="assets/editor.js" defer></script>
 </body>

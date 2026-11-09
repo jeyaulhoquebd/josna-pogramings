@@ -588,11 +588,22 @@
         clearTimeout(checkTimer);
         checkTimer = setTimeout(runCheck, delay === undefined ? 450 : delay);
       }
-      function runCheck() {
+      // পাইথন আলাদা থ্রেডে (Web Worker) চলে, তাই উত্তর আসে পরে; একবারে একটাই পরীক্ষা চলে
+      let checkBusy = false, checkAgain = false;
+      async function runCheck() {
         if (!py) return;
-        try { problems = JSON.parse(py.globals.get("_josna_check")(code.value)); } catch (err) { problems = []; }
-        paintMarks();
-        renderProblems();
+        if (checkBusy) { checkAgain = true; return; }
+        checkBusy = true;
+        const src = code.value;
+        let res = "[]";
+        try { res = await py.check(src); } catch (err) { res = "[]"; }
+        checkBusy = false;
+        if (code.value === src) {
+          try { problems = JSON.parse(res); } catch (err) { problems = []; }
+          paintMarks();
+          renderProblems();
+        }
+        if (checkAgain || code.value !== src) { checkAgain = false; scheduleCheck(250); }
       }
       function lineIndex(line) {
         let idx = 0;
@@ -711,18 +722,76 @@
       let py = null, loading = null;
       const status = $("status");
       function setStatus(text, cls) { status.textContent = text; status.className = "status" + (cls ? " " + cls : ""); }
-      function loadPython() {
-        if (loading) return loading;
-        setStatus("পাইথন লোড হচ্ছে… (প্রথমবার ১০–২০ সেকেন্ড)");
-        loading = new Promise((resolve, reject) => {
+      // পাইথন পাতার মূল থ্রেডে নয়, আলাদা Web Worker এ চলে: চালু হতে যত সময়ই লাগুক, পাতা
+      // (স্ক্রল, টাইপ, ছোঁয়া) আটকায় না — মোবাইলে এটাই সবচেয়ে বড় পার্থক্য।
+      const WORKER_SRC = [
+        "let py = null;",
+        "onmessage = async (e) => {",
+        "  const m = e.data;",
+        "  if (m.type === 'init') {",
+        "    try {",
+        "      importScripts(m.indexURL + 'pyodide.js');",
+        "      py = await loadPyodide({ indexURL: m.indexURL });",
+        "      for (const [file, text] of Object.entries(m.files)) {",
+        "        const full = '/josna_pkg/' + file;",
+        "        py.FS.mkdirTree(full.slice(0, full.lastIndexOf('/')));",
+        "        py.FS.writeFile(full, text);",
+        "      }",
+        "      py.setStdout({ batched: (line) => postMessage({ type: 'out', line }) });",
+        "      py.setStderr({ batched: (line) => postMessage({ type: 'err', line }) });",
+        "      py.runPython(m.setup);",
+        "      postMessage({ type: 'ready' });",
+        "    } catch (err) { postMessage({ type: 'fail', message: String(err) }); }",
+        "  } else if (m.type === 'check') {",
+        "    let r = '[]';",
+        "    try { r = py.globals.get('_josna_check')(m.code); } catch (err) { r = '[]'; }",
+        "    postMessage({ type: 'checked', id: m.id, result: r });",
+        "  } else if (m.type === 'run') {",
+        "    try { py.globals.get('_josna_run')(m.code, m.stdin); } catch (err) { postMessage({ type: 'err', line: String(err) }); }",
+        "    let loc = null;",
+        "    try { loc = py.globals.get('_josna_last_error') || null; } catch (err) { loc = null; }",
+        "    postMessage({ type: 'ran', id: m.id, lastError: loc });",
+        "  }",
+        "};",
+      ].join("\n");
+      async function josnaFiles() {
+        if (typeof ensureFiles === "function") await ensureFiles();   // ওয়েবসাইট জোছনার ফাইল দরকারের সময় আনে
+        return D.files;
+      }
+      function workerPython() {
+        return new Promise(async (resolve, reject) => {
+          let files;
+          try { files = await josnaFiles(); } catch (err) { reject(err); return; }
+          let w;
+          try { w = new Worker(URL.createObjectURL(new Blob([WORKER_SRC], { type: "text/javascript" }))); } catch (err) { reject(err); return; }
+          const waiting = new Map();
+          let nextId = 1;
+          const ask = (msg) => new Promise((res) => { const id = nextId++; waiting.set(id, res); w.postMessage(Object.assign({ id }, msg)); });
+          w.onmessage = (e) => {
+            const m = e.data;
+            if (m.type === "out") addLine(m.line);
+            else if (m.type === "err") addLine(m.line, "err");
+            else if (m.type === "ready") resolve({
+              check: (src) => ask({ type: "check", code: src }).then((r) => r.result),
+              run: (src, stdin) => ask({ type: "run", code: src, stdin }).then((r) => r.lastError),
+            });
+            else if (m.type === "fail") reject(new Error(m.message));
+            else if (waiting.has(m.id)) { const res = waiting.get(m.id); waiting.delete(m.id); res(m); }
+          };
+          w.onerror = (e) => reject(new Error(e.message || "worker"));
+          w.postMessage({ type: "init", indexURL: PYODIDE, files, setup: SETUP });
+        });
+      }
+      function mainThreadPython() {   // Web Worker না চললে আগের মতো পাতার ভিতরেই
+        return new Promise((resolve, reject) => {
           const s = document.createElement("script");
           s.src = PYODIDE + "pyodide.js";
           s.onerror = () => reject(new Error("pyodide.js লোড হয়নি"));
           s.onload = async () => {
             try {
               const p = await window.loadPyodide({ indexURL: PYODIDE });
-              if (typeof ensureFiles === "function") await ensureFiles();   // ওয়েবসাইট জোছনার ফাইল দরকারের সময় আনে
-              for (const [file, text] of Object.entries(D.files)) {
+              const files = await josnaFiles();
+              for (const [file, text] of Object.entries(files)) {
                 const full = "/josna_pkg/" + file;
                 p.FS.mkdirTree(full.slice(0, full.lastIndexOf("/")));
                 p.FS.writeFile(full, text);
@@ -730,11 +799,19 @@
               p.setStdout({ batched: (line) => addLine(line) });
               p.setStderr({ batched: (line) => addLine(line, "err") });
               p.runPython(SETUP);
-              resolve(p);
+              resolve({
+                check: async (src) => p.globals.get("_josna_check")(src),
+                run: async (src, stdin) => { p.globals.get("_josna_run")(src, stdin); return p.globals.get("_josna_last_error") || null; },
+              });
             } catch (err) { reject(err); }
           };
           document.head.appendChild(s);
         });
+      }
+      function loadPython() {
+        if (loading) return loading;
+        setStatus("পাইথন লোড হচ্ছে… (প্রথমবার ১০–২০ সেকেন্ড)");
+        loading = (window.Worker ? workerPython().catch(() => mainThreadPython()) : mainThreadPython());
         return loading;
       }
       async function run() {
@@ -743,12 +820,12 @@
         out.innerHTML = "";
         if (typeof onRunStart === "function") onRunStart();   // অন্য পাতা (ওয়েবসাইট) এখানে কিছু যোগ করতে পারে
         try {
+          if (!py) setStatus("পাইথন লোড হচ্ছে… (প্রথমবার ১০–২০ সেকেন্ড)");
           py = py || await loadPython();
           if (checkerState !== "ready") { checkerState = "ready"; runCheck(); }
           setStatus("চলছে…");
           const t0 = performance.now();
-          py.globals.get("_josna_run")(code.value, $("stdin").value);
-          const loc = py.globals.get("_josna_last_error");
+          const loc = await py.run(code.value, $("stdin").value);
           const where = loc ? JSON.parse(loc) : null;
           runtimeProblem = where && where.path === "<জোছনা খেলার মাঠ>" ?
             { line: where.line, col: where.col, end_col: where.end_col, message: where.message, severity: "error", runtime: true } : null;
@@ -917,7 +994,15 @@
     });
     $("prev").addEventListener("click", () => { if (current > 0) open(current - 1); });
     $("next").addEventListener("click", () => open((current + 1) % EXAMPLES.length));
-    code.addEventListener("input", () => { markDirty(); renderExplain(); });
+    // ব্যাখ্যা শুধু খোলা থাকলে নতুন করে আঁকা (প্রতি অক্ষরে পুরোটা আঁকলে মোবাইলে ধীর হয়)
+    let explainTimer = 0;
+    code.addEventListener("input", () => {
+      markDirty();
+      if (!$("explain").open) return;
+      clearTimeout(explainTimer);
+      explainTimer = setTimeout(renderExplain, 250);
+    });
+    $("explain").addEventListener("toggle", () => { if ($("explain").open) renderExplain(); });
 
     // নিচের প্যানেলের ট্যাব
     const panes = [["ptab-out", "pane-out"], ["ptab-problems", "pane-problems"], ["ptab-input", "pane-input"]];

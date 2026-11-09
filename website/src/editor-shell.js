@@ -268,7 +268,15 @@
     });
     $("prev").addEventListener("click", () => { if (current > 0) open(current - 1); });
     $("next").addEventListener("click", () => open((current + 1) % EXAMPLES.length));
-    code.addEventListener("input", () => { markDirty(); renderExplain(); });
+    // ব্যাখ্যা শুধু খোলা থাকলে নতুন করে আঁকা (প্রতি অক্ষরে পুরোটা আঁকলে মোবাইলে ধীর হয়)
+    let explainTimer = 0;
+    code.addEventListener("input", () => {
+      markDirty();
+      if (!$("explain").open) return;
+      clearTimeout(explainTimer);
+      explainTimer = setTimeout(renderExplain, 250);
+    });
+    $("explain").addEventListener("toggle", () => { if ($("explain").open) renderExplain(); });
 
     // নিচের প্যানেলের ট্যাব
     const panes = [["ptab-out", "pane-out"], ["ptab-problems", "pane-problems"], ["ptab-input", "pane-input"]];
