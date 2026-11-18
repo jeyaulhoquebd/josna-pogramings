@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920, height=1080">
+<link rel="stylesheet" href="../assets/common.css">
+<script src="../assets/gsap.min.js"></script>
+
+</head>
+<body>
+<div id="root" class="" data-composition-id="s07" data-start="0" data-duration="30.060" data-width="1920" data-height="1080" data-fps="30">
+<div class="bg"><div class="stars"></div><div class="glow" id="glow"></div></div>
+<div id="bd1" class="badge"><span class="bstep">ধাপ ৫</span>ভুল হলে কী হয়</div>
+<div class="stage"><div class="zoom" id="zm">
+<video class="clip vid " src="../assets/clips/s07_00_s7_type.mp4" data-start="0.000" data-duration="7.090" muted playsinline></video>
+<video class="clip vid " src="../assets/clips/s07_01_s7_squiggle.mp4" data-start="7.090" data-duration="3.290" muted playsinline></video>
+<video class="clip vid " src="../assets/clips/s07_02_s7_hover.mp4" data-start="10.380" data-duration="5.170" muted playsinline></video>
+<video class="clip vid " src="../assets/clips/s07_03_s7_quickfix.mp4" data-start="15.550" data-duration="2.620" muted playsinline></video>
+<video class="clip vid " src="../assets/clips/s07_04_s7_fixed.mp4" data-start="18.170" data-duration="3.310" muted playsinline></video>
+<video class="clip vid " src="../assets/clips/s07_05_s7_runtime.mp4" data-start="21.480" data-duration="8.580" muted playsinline></video>
+</div></div>
+<div id="co2" class="abs o0" style="left:1250px;top:740px;transform:translateX(-50%);z-index:420;background:rgba(7,13,31,.92);border:1px solid rgba(242,193,78,.55);border-radius:16px;padding:14px 26px;font-size:34px;font-weight:600;box-shadow:0 16px 40px rgba(0,0,0,.5);white-space:nowrap"><span style='color:#ff8a8a'>লাল দাগ</span> — চালানোর আগেই ভুল ধরা</div>
+<div id="co3" class="abs o0" style="left:1250px;top:760px;transform:translateX(-50%);z-index:420;background:rgba(7,13,31,.92);border:1px solid rgba(242,193,78,.55);border-radius:16px;padding:14px 26px;font-size:34px;font-weight:600;box-shadow:0 16px 40px rgba(0,0,0,.5);white-space:nowrap">💡 এক ক্লিকে ঠিক: 'নাম' দিয়ে বদলাও</div>
+<div id="hl4" class="hl" style="left:534px;top:688px;width:1182px;height:153px;border-radius:14px"></div>
+<div class="lbwrap" style="left:1125px;top:670px;transform:translate(-50%,-100%)"><div id="lb5" class="lb">চলার সময়ের ভুলও বাংলায়</div></div>
+<div id="co6" class="abs o0" style="left:1260px;top:300px;transform:translateX(-50%);z-index:420;background:rgba(7,13,31,.92);border:1px solid rgba(242,193,78,.55);border-radius:16px;padding:14px 26px;font-size:34px;font-weight:600;box-shadow:0 16px 40px rgba(0,0,0,.5);white-space:nowrap">বার্তায় ক্লিক → সোজা ভুলের লাইনে</div>
+<div class="clip capw" data-start="0.220" data-duration="3.540"><div class="cap">প্রোগ্রামিংয়ে ভুল হবেই, আর সেটা একদম স্বাভাবিক।</div></div>
+<div class="clip capw" data-start="3.800" data-duration="3.250"><div class="cap">দেখুন, আমি ইচ্ছা করে নাম বানান ভুল লিখলাম।</div></div>
+<div class="clip capw" data-start="7.090" data-duration="3.250"><div class="cap">চালানোর আগেই জোছনা সেখানে লাল দাগ দিয়ে দিল।</div></div>
+<div class="clip capw" data-start="10.380" data-duration="3.230"><div class="cap">মাউস রাখলে বাংলায় বলছে, এই নামে কিছু নেই,</div></div>
+<div class="clip capw" data-start="13.650" data-duration="1.860"><div class="cap">আপনি কি &quot;নাম&quot; লিখতে চেয়েছেন?</div></div>
+<div class="clip capw" data-start="15.550" data-duration="2.470"><div class="cap">পাশে একটা ছোট বাতির চিহ্ন আসে।</div></div>
+<div class="clip capw" data-start="18.170" data-duration="3.250"><div class="cap">সেখানে ক্লিক করলে এক ক্লিকেই ভুলটা ঠিক হয়ে যায়।</div></div>
+<div class="clip capw" data-start="21.480" data-duration="4.390"><div class="cap">প্রোগ্রাম চালানোর পর ভুল হলেও টার্মিনালে বাংলায় বার্তা আসে।</div></div>
+<div class="clip capw" data-start="25.910" data-duration="4.150"><div class="cap">সেই বার্তায় ক্লিক করলে এডিটর আপনাকে সোজা ভুলের লাইনে নিয়ে যায়।</div></div>
+<div class="fadeblk" id="fadein"></div>
+<div class="fadeblk" id="fadeout"></div>
+</div>
+<script>
+
+window.__timelines = window.__timelines || {};
+const tl = gsap.timeline({ paused: true });
+tl.fromTo("#fadein",{opacity:1},{opacity:0,duration:0.45,ease:"power1.out"},0);
+tl.fromTo("#fadeout",{opacity:0},{opacity:1,duration:0.35,ease:"power1.in"},29.710);
+tl.fromTo("#glow",{x:-80,y:0},{x:80,y:-30,duration:30.060,ease:"none"},0);
+tl.fromTo("#bd1",{opacity:0,x:-60},{opacity:1,x:0,duration:0.6,ease:"power3.out"},0.300);
+tl.to("#zm",{scale:1.6271,x:-425.1,y:-77.3,duration:0.8,ease:"power2.inOut"},3.800);
+tl.fromTo("#co2",{opacity:0,y:40},{opacity:1,y:0,duration:0.45,ease:"power3.out"},7.090);
+tl.to("#co2",{opacity:0,duration:0.4,ease:"power2.in"},10.380);
+tl.fromTo("#co3",{opacity:0,y:40},{opacity:1,y:0,duration:0.45,ease:"power3.out"},15.550);
+tl.to("#co3",{opacity:0,duration:0.4,ease:"power2.in"},19.370);
+tl.to("#zm",{scale:1,x:0,y:0,duration:0.8,ease:"power2.inOut"},21.080);
+tl.fromTo("#hl4",{opacity:0,scale:1.25},{opacity:1,scale:1,duration:0.45,ease:"power3.out"},22.880);
+tl.to("#hl4",{opacity:0,duration:0.35},25.910);
+tl.fromTo("#lb5",{opacity:0,y:12},{opacity:1,y:0,duration:0.4,ease:"power3.out"},23.030);
+tl.to("#lb5",{opacity:0,duration:0.3},25.910);
+tl.fromTo("#co6",{opacity:0,y:40},{opacity:1,y:0,duration:0.45,ease:"power3.out"},25.910);
+tl.to("#co6",{opacity:0,duration:0.4,ease:"power2.in"},29.760);
+window.__timelines["s07"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>

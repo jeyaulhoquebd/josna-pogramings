@@ -1,0 +1,505 @@
+{
+	"systeminfo": "WHISPER : VITISAI = 0 | COREML = 0 | OPENVINO = 0 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | OPENMP = 1 | REPACK = 1 | ",
+	"model": {
+		"type": "small",
+		"multilingual": true,
+		"vocab": 51865,
+		"audio": {
+			"ctx": 1500,
+			"state": 768,
+			"head": 12,
+			"layer": 12
+		},
+		"text": {
+			"ctx": 448,
+			"state": 768,
+			"head": 12,
+			"layer": 12
+		},
+		"mels": 80,
+		"ftype": 1
+	},
+	"params": {
+		"model": "C:\\Users\\Lenovo\\AppData\\Local\\Programs\\whisper.cpp\\models\\ggml-small.bin",
+		"language": "bn",
+		"translate": false
+	},
+	"result": {
+		"language": "bn"
+	},
+	"transcription": [
+		{
+			"timestamps": {
+				"from": "00:00:00,000",
+				"to": "00:00:01,640"
+			},
+			"offsets": {
+				"from": 0,
+				"to": 1640
+			},
+			"text": " Assalamualaikum"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:01,640",
+				"to": "00:00:04,020"
+			},
+			"offsets": {
+				"from": 1640,
+				"to": 4020
+			},
+			"text": " 」Computer shathhe jodi nijer bahasha"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:04,020",
+				"to": "00:00:04,400"
+			},
+			"offsets": {
+				"from": 4020,
+				"to": 4400
+			},
+			"text": " hai 」"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:04,400",
+				"to": "00:00:06,120"
+			},
+			"offsets": {
+				"from": 4400,
+				"to": 6120
+			},
+			"text": " 」Banglai kothabala jetto 」"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:06,120",
+				"to": "00:00:07,320"
+			},
+			"offsets": {
+				"from": 6120,
+				"to": 7320
+			},
+			"text": " 」Kyaman hoto 」"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:07,320",
+				"to": "00:00:09,280"
+			},
+			"offsets": {
+				"from": 7320,
+				"to": 9280
+			},
+			"text": " 」Jodi nahole 」"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:09,280",
+				"to": "00:00:10,360"
+			},
+			"offsets": {
+				"from": 9280,
+				"to": 10360
+			},
+			"text": " 」Dakhao 」"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:10,360",
+				"to": "00:00:12,560"
+			},
+			"offsets": {
+				"from": 10360,
+				"to": 12560
+			},
+			"text": " 」Ei shabdegulu likhe hi jodi program"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:12,560",
+				"to": "00:00:13,440"
+			},
+			"offsets": {
+				"from": 12560,
+				"to": 13440
+			},
+			"text": " banano jetto 」"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:13,440",
+				"to": "00:00:15,920"
+			},
+			"offsets": {
+				"from": 13440,
+				"to": 15920
+			},
+			"text": " 」Achker video te thik etai dekbo 」"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:15,920",
+				"to": "00:00:18,590"
+			},
+			"offsets": {
+				"from": 15920,
+				"to": 18590
+			},
+			"text": " 」Jochna programming bahasha kibhabe nijer"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:18,590",
+				"to": "00:00:20,320"
+			},
+			"offsets": {
+				"from": 18590,
+				"to": 20320
+			},
+			"text": " computer e install korben 」"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:20,320",
+				"to": "00:00:22,680"
+			},
+			"offsets": {
+				"from": 20320,
+				"to": 22680
+			},
+			"text": " 」Jochna editor e kibhabe prothom code"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:22,680",
+				"to": "00:00:23,840"
+			},
+			"offsets": {
+				"from": 22680,
+				"to": 23840
+			},
+			"text": " likhe chalaben 」"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:23,840",
+				"to": "00:00:26,140"
+			},
+			"offsets": {
+				"from": 23840,
+				"to": 26140
+			},
+			"text": " 」Visual studio code e kibhabe jochna e"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:26,140",
+				"to": "00:00:27,040"
+			},
+			"offsets": {
+				"from": 26140,
+				"to": 27040
+			},
+			"text": " kach korben 」"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:27,040",
+				"to": "00:00:30,160"
+			},
+			"offsets": {
+				"from": 27040,
+				"to": 30160
+			},
+			"text": " 」Achker video te thik etai dekbo 」"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:30,160",
+				"to": "00:00:32,600"
+			},
+			"offsets": {
+				"from": 30160,
+				"to": 32600
+			},
+			"text": " 」Achker video te thik etai dekbo 」"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:32,600",
+				"to": "00:00:33,590"
+			},
+			"offsets": {
+				"from": 32600,
+				"to": 33590
+			},
+			"text": " 」Jochna programming bahasha kibhabe jochna"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:33,590",
+				"to": "00:00:34,040"
+			},
+			"offsets": {
+				"from": 33590,
+				"to": 34040
+			},
+			"text": " e kach korben 」"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:34,040",
+				"to": "00:00:36,740"
+			},
+			"offsets": {
+				"from": 34040,
+				"to": 36740
+			},
+			"text": " 」Jochna programming bahasha kibhabe jochna"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:36,740",
+				"to": "00:00:37,680"
+			},
+			"offsets": {
+				"from": 36740,
+				"to": 37680
+			},
+			"text": " e kach korben 」"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:37,680",
+				"to": "00:00:39,160"
+			},
+			"offsets": {
+				"from": 37680,
+				"to": 39160
+			},
+			"text": " 」Achker video te thik etai dekbo 」"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:39,160",
+				"to": "00:00:41,960"
+			},
+			"offsets": {
+				"from": 39160,
+				"to": 41960
+			},
+			"text": " 」Jochna programming bahasha kibhabe jochna"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:41,960",
+				"to": "00:00:42,920"
+			},
+			"offsets": {
+				"from": 41960,
+				"to": 42920
+			},
+			"text": " e kach korben 」"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:42,920",
+				"to": "00:00:46,050"
+			},
+			"offsets": {
+				"from": 42920,
+				"to": 46050
+			},
+			"text": " 」Jochna programming bahasha kibhabe jochna"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:46,050",
+				"to": "00:00:47,120"
+			},
+			"offsets": {
+				"from": 46050,
+				"to": 47120
+			},
+			"text": " e kach korben 」"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:47,120",
+				"to": "00:00:50,520"
+			},
+			"offsets": {
+				"from": 47120,
+				"to": 50520
+			},
+			"text": " 」Achker video te thik etai dekbo 」"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:50,520",
+				"to": "00:00:53,190"
+			},
+			"offsets": {
+				"from": 50520,
+				"to": 53190
+			},
+			"text": " 」Jochna programming bahasha kibhabe jochna"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:53,190",
+				"to": "00:00:54,040"
+			},
+			"offsets": {
+				"from": 53190,
+				"to": 54040
+			},
+			"text": " e kach korben 」"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:54,040",
+				"to": "00:00:56,090"
+			},
+			"offsets": {
+				"from": 54040,
+				"to": 56090
+			},
+			"text": " 」Jochna programming bahasha kibhabe jochna"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:56,090",
+				"to": "00:00:56,840"
+			},
+			"offsets": {
+				"from": 56090,
+				"to": 56840
+			},
+			"text": " e kach korben 」"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:56,840",
+				"to": "00:00:59,370"
+			},
+			"offsets": {
+				"from": 56840,
+				"to": 59370
+			},
+			"text": " 」Jochna e shankha lekha jai bangla onke"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:59,370",
+				"to": "00:00:59,560"
+			},
+			"offsets": {
+				"from": 59370,
+				"to": 59560
+			},
+			"text": " 」"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:59,560",
+				"to": "00:01:02,020"
+			},
+			"offsets": {
+				"from": 59560,
+				"to": 62020
+			},
+			"text": " 」Bhul hule jochna bangla e bhole dai"
+		},
+		{
+			"timestamps": {
+				"from": "00:01:02,020",
+				"to": "00:01:03,360"
+			},
+			"offsets": {
+				"from": 62020,
+				"to": 63360
+			},
+			"text": " kon laine kibhul 」"
+		},
+		{
+			"timestamps": {
+				"from": "00:01:03,360",
+				"to": "00:01:05,680"
+			},
+			"offsets": {
+				"from": 63360,
+				"to": 65680
+			},
+			"text": " 」Ara chhe Poneroti Bangla Pat 」"
+		},
+		{
+			"timestamps": {
+				"from": "00:01:05,680",
+				"to": "00:01:07,240"
+			},
+			"offsets": {
+				"from": 65680,
+				"to": 67240
+			},
+			"text": " 」Ekti shampur no boi 」"
+		},
+		{
+			"timestamps": {
+				"from": "00:01:07,240",
+				"to": "00:01:09,910"
+			},
+			"offsets": {
+				"from": 67240,
+				"to": 69910
+			},
+			"text": " 」Ar visual studio kodermoto nijosho"
+		},
+		{
+			"timestamps": {
+				"from": "00:01:09,910",
+				"to": "00:01:10,520"
+			},
+			"offsets": {
+				"from": 69910,
+				"to": 70520
+			},
+			"text": " editor 」"
+		},
+		{
+			"timestamps": {
+				"from": "00:01:10,520",
+				"to": "00:01:11,600"
+			},
+			"offsets": {
+				"from": 70520,
+				"to": 71600
+			},
+			"text": " 」Protom kaj 」"
+		},
+		{
+			"timestamps": {
+				"from": "00:01:11,600",
+				"to": "00:01:13,280"
+			},
+			"offsets": {
+				"from": 71600,
+				"to": 73280
+			},
+			"text": " 」Jochna download kora 」"
+		},
+		{
+			"timestamps": {
+				"from": "00:01:13,280",
+				"to": "00:01:15,080"
+			},
+			"offsets": {
+				"from": 73280,
+				"to": 75080
+			},
+			"text": " 」Apna computer e browser khulu 」"
+		}
+	]
+}

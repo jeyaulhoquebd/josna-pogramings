@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920, height=1080">
+<link rel="stylesheet" href="../assets/common.css">
+<script src="../assets/gsap.min.js"></script>
+
+</head>
+<body>
+<div id="root" class="" data-composition-id="s10" data-start="0" data-duration="17.030" data-width="1920" data-height="1080" data-fps="30">
+<div class="bg"><div class="stars"></div><div class="glow" id="glow"></div></div>
+<div id="bd1" class="badge"><span class="bstep">বোনাস</span>ইনস্টল ছাড়াই ব্রাউজারে</div>
+<div class="browser" style="left:240px;top:60px;width:1440px;height:874px"><div class="bar"><div class="dots"><i></i><i></i><i></i></div><div style="font:400 22px/1 'Segoe UI',var(--ui);color:#e8eaed;background:#202124;padding:12px 22px;border-radius:12px 12px 0 0;margin-top:20px;max-width:330px;white-space:nowrap;overflow:hidden" id="bt_tab">জোছনা — বাংলায় প্রোগ্রামিং</div><div class="addr"><span class="lock">🔒</span><span id="bt"></span><span class="caret" id="bt_caret"></span></div></div><div class="loadbar" id="bt_load"></div><div class="content" id="bt_content"><img src="../assets/img/site_hero.png" style="left:0;top:0;width:100%;height:auto"><video class="clip" src="../assets/clips/s10_try.mp4" data-start="7.590" data-duration="4.620" muted style="left:0;top:0;width:100%;height:auto"></video><video class="clip" src="../assets/clips/s10_res.mp4" data-start="12.210" data-duration="4.820" muted style="left:0;top:0;width:100%;height:auto"></video></div></div>
+<div id="co2" class="abs o0" style="left:960px;top:640px;transform:translateX(-50%);z-index:420;background:rgba(7,13,31,.92);border:1px solid rgba(242,193,78,.55);border-radius:16px;padding:14px 26px;font-size:34px;font-weight:600;box-shadow:0 16px 40px rgba(0,0,0,.5);white-space:nowrap">💻 Mac · 📱 মোবাইল · যেকোনো ব্রাউজার</div>
+<div id="co3" class="abs o0" style="left:960px;top:150px;transform:translateX(-50%);z-index:420;background:rgba(7,13,31,.92);border:1px solid rgba(242,193,78,.55);border-radius:16px;padding:14px 26px;font-size:34px;font-weight:600;box-shadow:0 16px 40px rgba(0,0,0,.5);white-space:nowrap">✓ চালাও চাপলেই চলে — মোবাইল থেকেও</div>
+<div class="clip capw" data-start="0.230" data-duration="4.350"><div class="cap">আর যাদের Windows কম্পিউটার নেই, বা এখনই কিছু ইনস্টল করতে চান না,</div></div>
+<div class="clip capw" data-start="4.620" data-duration="1.880"><div class="cap">তাদের জন্য আছে সহজ উপায়।</div></div>
+<div class="clip capw" data-start="6.590" data-duration="4.980"><div class="cap">জোছনার ওয়েবসাইটের &quot;এখনই চেষ্টা করুন&quot; অংশে গেলেই সেখানে কোড লেখা আছে।</div></div>
+<div class="clip capw" data-start="11.610" data-duration="2.400"><div class="cap">চালাও চাপলেই চলে, মোবাইল থেকেও।</div></div>
+<div class="clip capw" data-start="14.060" data-duration="2.970"><div class="cap">প্রথম দিনের অনুশীলনের জন্য এটুকুই যথেষ্ট।</div></div>
+<div class="fadeblk" id="fadein"></div>
+<div class="fadeblk" id="fadeout"></div>
+</div>
+<script>
+document.getElementById("bt").textContent = "josna.pages.dev";
+window.__timelines = window.__timelines || {};
+const tl = gsap.timeline({ paused: true });
+tl.fromTo("#fadein",{opacity:1},{opacity:0,duration:0.45,ease:"power1.out"},0);
+tl.fromTo("#fadeout",{opacity:0},{opacity:1,duration:0.35,ease:"power1.in"},16.680);
+tl.fromTo("#glow",{x:-80,y:0},{x:80,y:-30,duration:17.030,ease:"none"},0);
+tl.fromTo("#bd1",{opacity:0,x:-60},{opacity:1,x:0,duration:0.6,ease:"power3.out"},0.300);
+tl.set("#bt_caret",{opacity:0},0);
+tl.fromTo("#co2",{opacity:0,scale:0.6},{opacity:1,scale:1,duration:0.45,ease:"back.out(1.7)"},0.230);
+tl.to("#co2",{opacity:0,duration:0.4,ease:"power2.in"},6.590);
+tl.fromTo("#co3",{opacity:0,scale:0.6},{opacity:1,scale:1,duration:0.45,ease:"back.out(1.7)"},12.410);
+tl.to("#co3",{opacity:0,duration:0.4,ease:"power2.in"},16.730);
+window.__timelines["s10"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>

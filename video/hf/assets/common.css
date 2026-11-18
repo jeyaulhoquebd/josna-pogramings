@@ -1,0 +1,79 @@
+/* জোছনার টিউটোরিয়াল ভিডিও — সব দৃশ্যের সাধারণ সাজ */
+@font-face { font-family: "Hind Siliguri"; src: url("fonts/HindSiliguri-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Hind Siliguri"; src: url("fonts/HindSiliguri-SemiBold.ttf"); font-weight: 600; }
+@font-face { font-family: "Hind Siliguri"; src: url("fonts/HindSiliguri-Bold.ttf"); font-weight: 700; }
+@font-face { font-family: "Tiro Bangla"; src: url("fonts/TiroBangla-Regular.ttf"); font-weight: 400; }
+:root {
+  --night: #070d1f; --night2: #13234d; --gold: #f2c14e; --gold2: #ffd978; --ink: #eef2ff; --muted: #a9b3d3;
+  --card: rgba(255, 255, 255, .06); --line: rgba(255, 255, 255, .12); --green: #3fb950; --blue: #4c8dff; --red: #ff6b6b;
+  --ui: "Hind Siliguri", "Nirmala UI", sans-serif; --title: "Tiro Bangla", "Hind Siliguri", serif;
+  --mono: Consolas, "Hind Siliguri", "Nirmala UI", monospace;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--night); }
+#root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: var(--ui); color: var(--ink); }
+.bg { position: absolute; inset: 0; background: radial-gradient(1200px 700px at 78% 18%, rgba(242, 193, 78, .10), transparent 60%), linear-gradient(160deg, #060b1a 0%, #0c1733 55%, #15285a 100%); }
+.stars { position: absolute; inset: 0; opacity: .7; background-image:
+  radial-gradient(1.6px 1.6px at 6% 12%, #fff 50%, transparent 52%), radial-gradient(1.2px 1.2px at 18% 70%, #fff 50%, transparent 52%),
+  radial-gradient(1.8px 1.8px at 31% 22%, #ffe9b0 50%, transparent 52%), radial-gradient(1.2px 1.2px at 44% 84%, #fff 50%, transparent 52%),
+  radial-gradient(1.5px 1.5px at 57% 9%, #fff 50%, transparent 52%), radial-gradient(1.2px 1.2px at 66% 58%, #fff 50%, transparent 52%),
+  radial-gradient(1.7px 1.7px at 79% 33%, #fff 50%, transparent 52%), radial-gradient(1.2px 1.2px at 88% 77%, #ffe9b0 50%, transparent 52%),
+  radial-gradient(1.4px 1.4px at 95% 15%, #fff 50%, transparent 52%), radial-gradient(1.1px 1.1px at 12% 44%, #fff 50%, transparent 52%),
+  radial-gradient(1.3px 1.3px at 50% 40%, rgba(255,255,255,.6) 50%, transparent 52%), radial-gradient(1.1px 1.1px at 72% 92%, #fff 50%, transparent 52%); }
+.glow { position: absolute; width: 900px; height: 900px; left: 1150px; top: -380px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 217, 120, .16), transparent 62%); }
+.fadeblk { position: absolute; inset: 0; background: #070d1f; pointer-events: none; z-index: 900; opacity: 0; }
+
+/* মঞ্চ: রেকর্ডিংয়ের ফ্রেম */
+.stage { position: absolute; left: 200px; top: 62px; width: 1520px; height: 855px; border-radius: 16px; overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 30px 80px rgba(0, 0, 0, .55); background: #1e1e1e; }
+.stage .zoom { position: absolute; inset: 0; transform-origin: 0 0; }
+.vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.stage img.shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* হাইলাইট আর লেবেল */
+.hl { position: absolute; z-index: 300; border: 4px solid var(--gold); box-shadow: 0 0 0 6px rgba(242, 193, 78, .22), 0 0 34px rgba(242, 193, 78, .55); opacity: 0; pointer-events: none; }
+.lbwrap { position: absolute; z-index: 310; }
+.lb { opacity: 0; background: var(--gold); color: #1a1405; font-weight: 700; font-size: 32px; line-height: 1.25; padding: 10px 22px; border-radius: 12px; white-space: nowrap; box-shadow: 0 10px 30px rgba(0, 0, 0, .45); }
+.lb small { display: block; font-weight: 600; font-size: 22px; opacity: .8; }
+.kcwrap { position: absolute; z-index: 320; transform: translate(-50%, -50%); }
+.kc { opacity: 0; display: flex; gap: 12px; align-items: center; background: rgba(7, 13, 31, .92); padding: 14px 22px; border-radius: 16px; border: 1px solid var(--line); box-shadow: 0 16px 40px rgba(0, 0, 0, .5); }
+.kc kbd { font: 700 38px/1 var(--ui); color: #fff; background: linear-gradient(#3a4466, #252c45); border: 1px solid #56618a; border-bottom-width: 5px; border-radius: 10px; padding: 10px 18px; }
+.kc kbd + kbd::before { content: ""; }
+
+/* ধাপের ব্যাজ */
+.badge { position: absolute; left: 200px; top: 10px; z-index: 200; opacity: 0; display: flex; align-items: center; gap: 12px; font-size: 26px; font-weight: 600; color: var(--ink); }
+.bstep { background: var(--gold); color: #1a1405; font-weight: 700; padding: 2px 14px; border-radius: 999px; font-size: 22px; }
+
+/* ক্যাপশন */
+.capw { position: absolute; left: 0; right: 0; bottom: 0; top: auto !important; height: 160px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 26px; z-index: 800; pointer-events: none; }
+.cap { max-width: 1640px; text-align: center; font-size: 40px; line-height: 1.45; font-weight: 600; color: #fff; background: rgba(5, 9, 22, .82); border: 1px solid rgba(255, 255, 255, .08); padding: 8px 28px 10px; border-radius: 14px; text-shadow: 0 2px 6px rgba(0, 0, 0, .6); }
+
+/* বড় লেখা */
+.title { font-family: var(--title); font-weight: 400; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 20px 60px rgba(0, 0, 0, .35); }
+.o0 { opacity: 0; }
+.abs { position: absolute; }
+.code { font-family: var(--mono); }
+.k { color: #c586c0; font-weight: 700; } .b { color: #4ec9b0; } .s { color: #ce9178; } .n { color: #b5cea8; } .f { color: #dcdcaa; } .c { color: #6a9955; font-style: italic; } .v { color: #9cdcfe; }
+.pk { color: #569cd6; font-weight: 700; }
+
+/* ব্রাউজারের ফ্রেম */
+.browser { position: absolute; border-radius: 14px; overflow: hidden; background: #202124; box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 30px 80px rgba(0, 0, 0, .55); }
+.browser .bar { height: 64px; background: #35363a; display: flex; align-items: center; gap: 16px; padding: 0 18px; }
+.browser .dots { display: flex; gap: 9px; } .browser .dots i { width: 13px; height: 13px; border-radius: 50%; background: #5f6368; display: block; }
+.browser .addr { flex: 1; height: 42px; border-radius: 21px; background: #202124; display: flex; align-items: center; padding: 0 22px; gap: 12px; font: 400 25px/1 "Segoe UI", var(--ui); color: #e8eaed; }
+.browser .addr .lock { color: #9aa0a6; font-size: 20px; }
+.browser .content { position: absolute; left: 0; right: 0; top: 64px; bottom: 0; overflow: hidden; background: #fff; }
+.browser .content > * { position: absolute; }
+.caret { display: inline-block; width: 2px; height: 28px; background: #e8eaed; margin-left: 2px; }
+.loadbar { position: absolute; left: 0; top: 64px; height: 4px; background: #8ab4f8; width: 0; z-index: 5; }
+
+/* মাউস-কার্সর (নিজে আঁকা দৃশ্যের জন্য) */
+.cursor { position: absolute; z-index: 600; width: 44px; height: 44px; left: 0; top: 0; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .5)); }
+.ripple { position: absolute; z-index: 590; width: 70px; height: 70px; margin: -35px 0 0 -35px; border-radius: 50%; border: 4px solid var(--gold); opacity: 0; }
+
+/* উইন্ডোজের জানালা */
+.win { position: absolute; background: #fff; color: #1b1b1b; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px rgba(0, 0, 0, .3), 0 30px 80px rgba(0, 0, 0, .55); font-family: "Segoe UI", var(--ui); }
+.win .wbar { height: 52px; display: flex; align-items: center; padding: 0 18px; gap: 12px; font-size: 22px; background: #f3f3f3; border-bottom: 1px solid #e5e5e5; }
+.win .wbar .sp { flex: 1; }
+.win .wbar .ctl { display: flex; gap: 34px; color: #444; font-size: 20px; }

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920, height=1080">
+<link rel="stylesheet" href="../assets/common.css">
+<script src="../assets/gsap.min.js"></script>
+
+</head>
+<body>
+<div id="root" class="" data-composition-id="s05" data-start="0" data-duration="42.990" data-width="1920" data-height="1080" data-fps="30">
+<div class="bg"><div class="stars"></div><div class="glow" id="glow"></div></div>
+<div id="bd1" class="badge"><span class="bstep">ধাপ ৩</span>জোছনা এডিটর</div>
+<div id="desk" class="abs" style="left:200px;top:62px;width:1520px;height:855px;border-radius:16px;overflow:hidden;background:linear-gradient(135deg,#0b3d91,#1b6fd0 55%,#5aa7ff);box-shadow:0 30px 80px rgba(0,0,0,.55)"><div style="position:absolute;left:50px;top:50px;display:flex;flex-direction:column;gap:46px;color:#fff;font-size:30px;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.6)"><div style="width:180px;font-size:30px"><span style="font-size:70px">🗑️</span><br>Recycle Bin</div><div id="dicon" style="width:180px;padding:10px;border-radius:10px"><div style="width:120px;height:120px;margin:0 auto 8px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="120" height="120">
+<title>জোছনা</title>
+<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="rgb(12, 22, 54)"/><stop offset="1" stop-color="rgb(34, 58, 120)"/>
+  </linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0.15" stop-color="rgb(255, 223, 120)"/><stop offset="1" stop-color="rgb(240, 168, 40)"/>
+  </linearGradient>
+  <radialGradient id="glow" cx="60.0" cy="66.0" r="66.0" gradientUnits="userSpaceOnUse">
+    <stop offset="0.545" stop-color="rgb(255, 223, 120)" stop-opacity=".22"/>
+    <stop offset="1" stop-color="rgb(255, 223, 120)" stop-opacity="0"/>
+  </radialGradient>
+  <mask id="cut"><rect width="128" height="128" fill="#fff"/><circle cx="80.0" cy="50.0" r="33.0" fill="#000"/></mask>
+  <clipPath id="box"><rect width="128" height="128" rx="26.0"/></clipPath>
+</defs>
+<g clip-path="url(#box)">
+  <rect width="128" height="128" fill="url(#sky)"/>
+  <circle cx="60.0" cy="66.0" r="66.0" fill="url(#glow)"/>
+  <circle cx="26" cy="26" r="1.6" fill="#fff" opacity=".85"/><circle cx="44" cy="16" r="1.1" fill="#fff" opacity=".85"/><circle cx="104" cy="86" r="1.4" fill="#fff" opacity=".85"/><circle cx="96" cy="108" r="1.0" fill="#fff" opacity=".85"/><circle cx="20" cy="98" r="1.2" fill="#fff" opacity=".85"/><circle cx="110" cy="22" r="1.3" fill="#fff" opacity=".85"/><circle cx="70" cy="112" r="0.9" fill="#fff" opacity=".85"/>
+</g>
+<circle cx="60.0" cy="66.0" r="40.0" fill="url(#gold)" mask="url(#cut)"/>
+<path d="M88.00 29.00 Q88.00 44.00 103.00 44.00 Q88.00 44.00 88.00 59.00 Q88.00 44.00 73.00 44.00 Q88.00 44.00 88.00 29.00Z" fill="#fff6d6"/>
+</svg>
+</div>জোছনা এডিটর</div><div style="width:180px"><span style="font-size:70px">📁</span><br>Documents</div></div><div style="position:absolute;left:0;right:0;bottom:0;height:56px;background:rgba(20,20,30,.75)"></div></div>
+<img id="ide" class="abs" src="../assets/img/ide_welcome.png" style="left:200px;top:62px;width:1520px;height:855px;border-radius:16px;opacity:0;box-shadow:0 30px 80px rgba(0,0,0,.55);transform-origin:150px 330px">
+<div id="cur2" class="cursor o0"><svg viewBox="0 0 24 24" width="44" height="44"><path d="M4 2.5 L4 19.5 L8.6 15.2 L11.6 21.6 L14.4 20.3 L11.4 14 L17.6 14 Z" fill="#fff" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/></svg></div><div id="rp3" class="ripple"></div>
+<div id="co4" class="abs o0" style="left:960px;top:420px;transform:translateX(-50%);z-index:420;background:rgba(7,13,31,.92);border:1px solid rgba(242,193,78,.55);border-radius:16px;padding:14px 26px;font-size:34px;font-weight:600;box-shadow:0 16px 40px rgba(0,0,0,.5);white-space:nowrap">ভিতরে ভিজ্যুয়াল স্টুডিও কোডের নিজের এডিটর (Monaco)</div>
+<div id="hl5" class="hl" style="left:261px;top:104px;width:265px;height:783px;border-radius:14px"></div>
+<div class="lbwrap" style="left:548px;top:495px;transform:translateY(-50%)"><div id="lb6" class="lb">এক্সপ্লোরার<small>ফাইল আর ফোল্ডার</small></div></div>
+<div id="hl7" class="hl" style="left:536px;top:174px;width:1178px;height:462px;border-radius:14px"></div>
+<div class="lbwrap" style="left:1125px;top:405px;transform:translate(-50%,-50%)"><div id="lb8" class="lb">কোড লেখার জায়গা</div></div>
+<div id="hl9" class="hl" style="left:1604px;top:58px;width:114px;height:44px;border-radius:14px"></div>
+<div class="lbwrap" style="left:1661px;top:120px;transform:translateX(-50%)"><div id="lb10" class="lb">চালাও</div></div>
+<div id="hl11" class="hl" style="left:534px;top:646px;width:1182px;height:241px;border-radius:14px"></div>
+<div class="lbwrap" style="left:1125px;top:628px;transform:translate(-50%,-100%)"><div id="lb12" class="lb">টার্মিনাল: ফলাফল এখানে</div></div>
+<div id="hl13" class="hl" style="left:192px;top:92px;width:73px;height:254px;border-radius:14px"></div>
+<div class="lbwrap" style="left:287px;top:219px;transform:translateY(-50%)"><div id="lb14" class="lb">এক্সপ্লোরার · খোঁজা<small>পাঠশালা · বই</small></div></div>
+<div id="co15" class="abs o0" style="left:960px;top:470px;transform:translateX(-50%);z-index:420;background:rgba(7,13,31,.92);border:1px solid rgba(242,193,78,.55);border-radius:16px;padding:14px 26px;font-size:34px;font-weight:600;box-shadow:0 16px 40px rgba(0,0,0,.5);white-space:nowrap">📁 Documents › জোছনা</div>
+<div class="clip capw" data-start="0.120" data-duration="3.050"><div class="cap">ইনস্টল শেষে জোছনা এডিটর নিজেই খুলে যাবে।</div></div>
+<div class="clip capw" data-start="3.210" data-duration="5.170"><div class="cap">পরে যেকোনো সময় খুলতে ডেস্কটপের &quot;জোছনা এডিটর&quot; আইকনে ডাবল-ক্লিক করুন।</div></div>
+<div class="clip capw" data-start="8.430" data-duration="4.500"><div class="cap">যারা ভিজ্যুয়াল স্টুডিও কোড দেখেছেন, তাদের কাছে এটা খুব চেনা লাগবে।</div></div>
+<div class="clip capw" data-start="12.970" data-duration="4.060"><div class="cap">কারণ এর ভিতরে আছে ভিজ্যুয়াল স্টুডিও কোডের নিজের এডিটর।</div></div>
+<div class="clip capw" data-start="17.140" data-duration="1.780"><div class="cap">চলুন জায়গাগুলো চিনে নিই।</div></div>
+<div class="clip capw" data-start="19.010" data-duration="4.700"><div class="cap">বাম পাশে এক্সপ্লোরার, এখানে আপনার সব ফাইল আর ফোল্ডার থাকে।</div></div>
+<div class="clip capw" data-start="23.750" data-duration="2.570"><div class="cap">মাঝখানে বড় জায়গাটায় কোড লিখবেন।</div></div>
+<div class="clip capw" data-start="26.360" data-duration="2.960"><div class="cap">উপরে ডান কোণে সবুজ &quot;চালাও&quot; বোতাম।</div></div>
+<div class="clip capw" data-start="29.360" data-duration="3.480"><div class="cap">নিচে টার্মিনাল, যেখানে প্রোগ্রামের ফলাফল দেখা যায়।</div></div>
+<div class="clip capw" data-start="32.880" data-duration="5.100"><div class="cap">আর একদম বাম পাশের সারিতে আছে এক্সপ্লোরার, পাঠশালা আর বইয়ের বোতাম।</div></div>
+<div class="clip capw" data-start="38.020" data-duration="4.970"><div class="cap">আপনার সব কাজ জমা থাকে Documents ফোল্ডারের ভিতরে জোছনা নামের ফোল্ডারে।</div></div>
+<div class="fadeblk" id="fadein"></div>
+<div class="fadeblk" id="fadeout"></div>
+</div>
+<script>
+
+window.__timelines = window.__timelines || {};
+const tl = gsap.timeline({ paused: true });
+tl.fromTo("#fadein",{opacity:1},{opacity:0,duration:0.45,ease:"power1.out"},0);
+tl.fromTo("#fadeout",{opacity:0},{opacity:1,duration:0.35,ease:"power1.in"},42.640);
+tl.fromTo("#glow",{x:-80,y:0},{x:80,y:-30,duration:42.990,ease:"none"},0);
+tl.fromTo("#bd1",{opacity:0,x:-60},{opacity:1,x:0,duration:0.6,ease:"power3.out"},0.300);
+tl.to("#dicon",{backgroundColor:"rgba(255,255,255,.25)",duration:0.15},5.810);
+tl.fromTo("#ide",{opacity:0,scale:0.1},{opacity:1,scale:1,duration:0.7,ease:"power3.out"},6.310);
+tl.set("#cur2",{x:894,y:596},0);
+tl.to("#cur2",{opacity:1,duration:0.3},4.810);
+tl.to("#cur2",{x:334,y:376,duration:0.90,ease:"power2.inOut"},4.910);
+tl.set("#rp3",{x:340,y:380},5.860);
+tl.fromTo("#rp3",{opacity:1,scale:0.3},{opacity:0,scale:1.4,duration:0.45,ease:"power2.out"},5.860);
+tl.fromTo("#cur2",{scale:1},{scale:0.85,duration:0.08,yoyo:true,repeat:1},5.860);
+tl.set("#rp3",{x:340,y:380},6.080);
+tl.fromTo("#rp3",{opacity:1,scale:0.3},{opacity:0,scale:1.4,duration:0.45,ease:"power2.out"},6.080);
+tl.fromTo("#cur2",{scale:1},{scale:0.85,duration:0.08,yoyo:true,repeat:1},6.080);
+tl.to("#cur2",{opacity:0,duration:0.3},6.810);
+tl.fromTo("#co4",{opacity:0,y:40},{opacity:1,y:0,duration:0.45,ease:"power3.out"},12.970);
+tl.to("#co4",{opacity:0,duration:0.4,ease:"power2.in"},16.940);
+tl.fromTo("#hl5",{opacity:0,scale:1.25},{opacity:1,scale:1,duration:0.45,ease:"power3.out"},19.010);
+tl.to("#hl5",{opacity:0,duration:0.35},23.650);
+tl.fromTo("#lb6",{opacity:0,y:12},{opacity:1,y:0,duration:0.4,ease:"power3.out"},19.160);
+tl.to("#lb6",{opacity:0,duration:0.3},23.650);
+tl.fromTo("#hl7",{opacity:0,scale:1.25},{opacity:1,scale:1,duration:0.45,ease:"power3.out"},23.750);
+tl.to("#hl7",{opacity:0,duration:0.35},26.260);
+tl.fromTo("#lb8",{opacity:0,y:12},{opacity:1,y:0,duration:0.4,ease:"power3.out"},23.900);
+tl.to("#lb8",{opacity:0,duration:0.3},26.260);
+tl.fromTo("#hl9",{opacity:0,scale:1.25},{opacity:1,scale:1,duration:0.45,ease:"power3.out"},26.360);
+tl.to("#hl9",{opacity:0,duration:0.35},29.260);
+tl.fromTo("#lb10",{opacity:0,y:12},{opacity:1,y:0,duration:0.4,ease:"power3.out"},26.510);
+tl.to("#lb10",{opacity:0,duration:0.3},29.260);
+tl.fromTo("#hl11",{opacity:0,scale:1.25},{opacity:1,scale:1,duration:0.45,ease:"power3.out"},29.360);
+tl.to("#hl11",{opacity:0,duration:0.35},32.780);
+tl.fromTo("#lb12",{opacity:0,y:12},{opacity:1,y:0,duration:0.4,ease:"power3.out"},29.510);
+tl.to("#lb12",{opacity:0,duration:0.3},32.780);
+tl.fromTo("#hl13",{opacity:0,scale:1.25},{opacity:1,scale:1,duration:0.45,ease:"power3.out"},32.880);
+tl.to("#hl13",{opacity:0,duration:0.35},37.920);
+tl.fromTo("#lb14",{opacity:0,y:12},{opacity:1,y:0,duration:0.4,ease:"power3.out"},33.030);
+tl.to("#lb14",{opacity:0,duration:0.3},37.920);
+tl.fromTo("#co15",{opacity:0,scale:0.6},{opacity:1,scale:1,duration:0.45,ease:"back.out(1.7)"},38.020);
+tl.to("#co15",{opacity:0,duration:0.4,ease:"power2.in"},42.990);
+window.__timelines["s05"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>

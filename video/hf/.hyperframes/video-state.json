@@ -1,0 +1,2460 @@
+{
+  "version": 1,
+  "historyId": "8742a054-e4c2-4b56-b6be-b181b7b81d6e",
+  "currentRevision": "05afd62d-215c-41ec-9c3b-200fc053b4c9",
+  "pendingChanges": false,
+  "files": {
+    "assets/clips/s06_01_s6_name.mp4": {
+      "hash": "acb5bc9af0403311967d03eea67d3fd2552866b90fa3db028a300f2d846bb7f2",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\ac\\acb5bc9af0403311967d03eea67d3fd2552866b90fa3db028a300f2d846bb7f2"
+    },
+    "assets/clips/s06_02_s6_de.mp4": {
+      "hash": "a2543f8ed9cfe708fee271b631ffd98216e3463522ef13cf70a030b189ce6ec8",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\a2\\a2543f8ed9cfe708fee271b631ffd98216e3463522ef13cf70a030b189ce6ec8"
+    },
+    "assets/clips/s06_03_s6_accept.mp4": {
+      "hash": "ff613614ea304af2e7a218f2a1d613fa822b6a6147316ccbb27006e2448d02d1",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\ff\\ff613614ea304af2e7a218f2a1d613fa822b6a6147316ccbb27006e2448d02d1"
+    },
+    "assets/clips/s06_04_s6_text.mp4": {
+      "hash": "ec66d0cd91f7d55a1c213d8326f6df81991740641b46e64d1cd91b3f49566fe7",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\ec\\ec66d0cd91f7d55a1c213d8326f6df81991740641b46e64d1cd91b3f49566fe7"
+    },
+    "assets/clips/s06_05_s6_runclick.mp4": {
+      "hash": "8b0295832ea6407712f6e5e9eada40c1ba1d922d8eb5426fecfbc9e6ceaec720",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\8b\\8b0295832ea6407712f6e5e9eada40c1ba1d922d8eb5426fecfbc9e6ceaec720"
+    },
+    "assets/clips/s06_06_s6_output.mp4": {
+      "hash": "dbac35f0d810796166f85396764878cc66e8c130b6a0961422304446f7eed1e9",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\db\\dbac35f0d810796166f85396764878cc66e8c130b6a0961422304446f7eed1e9"
+    },
+    "assets/clips/s06_08_s6_inputrun.mp4": {
+      "hash": "7afa752a5a4784f5095c686077d20cd8544d05c61ae7efde0f18923c333dc2b7",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\7a\\7afa752a5a4784f5095c686077d20cd8544d05c61ae7efde0f18923c333dc2b7"
+    },
+    "assets/clips/s06_09_s6_inputtype.mp4": {
+      "hash": "33c67cde5a3ade6b91ba68856f274ce3b87297816edc4810752fab4090769f00",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\33\\33c67cde5a3ade6b91ba68856f274ce3b87297816edc4810752fab4090769f00"
+    },
+    "assets/common.css": {
+      "hash": "4e18be05604f9bf3a3b66e44f04b472b29f16ed15c9a057213fb5612969e07b7",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\4e\\4e18be05604f9bf3a3b66e44f04b472b29f16ed15c9a057213fb5612969e07b7"
+    },
+    "assets/fonts/HindSiliguri-Bold.ttf": {
+      "hash": "d135765781d1a4aebc7dd4a2af221427ec8689060121d8a48b19bca3eeb3977e",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\d1\\d135765781d1a4aebc7dd4a2af221427ec8689060121d8a48b19bca3eeb3977e"
+    },
+    "assets/fonts/HindSiliguri-Regular.ttf": {
+      "hash": "45071a7da902a74877f432722f525d00502d61aef71fca4cab3da8a23156c33d",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\45\\45071a7da902a74877f432722f525d00502d61aef71fca4cab3da8a23156c33d"
+    },
+    "assets/fonts/HindSiliguri-SemiBold.ttf": {
+      "hash": "92a9a68240883467830b87b2568242a59e68d4535e9e15f087650e12c4aaca83",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\92\\92a9a68240883467830b87b2568242a59e68d4535e9e15f087650e12c4aaca83"
+    },
+    "assets/fonts/TiroBangla-Regular.ttf": {
+      "hash": "a763523dc3f90a71962cb8d9400b8f0a86b40b2cb01676f165101a2967127ae4",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\a7\\a763523dc3f90a71962cb8d9400b8f0a86b40b2cb01676f165101a2967127ae4"
+    },
+    "assets/gsap.min.js": {
+      "hash": "92bb9a96476f983d212a2bc4f54c889039c1696dd4461d40a736860938570fbb",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\92\\92bb9a96476f983d212a2bc4f54c889039c1696dd4461d40a736860938570fbb"
+    },
+    "compositions/s06.html": {
+      "hash": "89ad7ef1d976cb8d6862386f463e8991efaf4d2523391883e3517a059245805c",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\89\\89ad7ef1d976cb8d6862386f463e8991efaf4d2523391883e3517a059245805c"
+    },
+    "hyperframes.json": {
+      "hash": "7760693dcdca6a31fffd9ed53b7fe9b4d7877089b1778edc5a5de0cb4bac517d",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\77\\7760693dcdca6a31fffd9ed53b7fe9b4d7877089b1778edc5a5de0cb4bac517d"
+    },
+    "index.html": {
+      "hash": "032a8eb9fcd1e66d6bb813a55dee47d84094002be5c2e791b4aa77018641c486",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\03\\032a8eb9fcd1e66d6bb813a55dee47d84094002be5c2e791b4aa77018641c486"
+    },
+    "meta.json": {
+      "hash": "f446334b7084ee17e12f24758c67ed72e55097261a120f94b5fba79181f3c429",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\f4\\f446334b7084ee17e12f24758c67ed72e55097261a120f94b5fba79181f3c429"
+    },
+    "assets/clips/s06_00_s6_newfile.mp4": {
+      "hash": "5f07a0a924681c7f29b73999752135d1e996dd99923644848a1a9299c4cd144d",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\5f\\5f07a0a924681c7f29b73999752135d1e996dd99923644848a1a9299c4cd144d"
+    },
+    "assets/clips/s06_07_s6_inputcode.mp4": {
+      "hash": "57ec1452292c744ad5e987eb8c33dbac6eba57b72dd48b10afa47e1ecb0a5e4a",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\57\\57ec1452292c744ad5e987eb8c33dbac6eba57b72dd48b10afa47e1ecb0a5e4a"
+    },
+    "assets/clips/s06_10_s6_looptype.mp4": {
+      "hash": "3e1827c486ca1bd4b4afb13c6951ca523d04fe5f44929502e3824a445a138dc3",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\3e\\3e1827c486ca1bd4b4afb13c6951ca523d04fe5f44929502e3824a445a138dc3"
+    },
+    "assets/clips/s06_11_s6_looprun.mp4": {
+      "hash": "2e86252c0eead2e7a63275e526571c00c8d1f30df2164aed43bee20f8f5a944d",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\2e\\2e86252c0eead2e7a63275e526571c00c8d1f30df2164aed43bee20f8f5a944d"
+    },
+    "assets/clips/s03_download.mp4": {
+      "hash": "fdbea8f2838632098b169605864ab6ef27261bf0a51357e957f692339dc3e72a",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\fd\\fdbea8f2838632098b169605864ab6ef27261bf0a51357e957f692339dc3e72a"
+    },
+    "assets/clips/s07_00_s7_type.mp4": {
+      "hash": "c1e38e38aa0abd97022b16d56ca2eba15d0f7ffa3ead35ee7ff0bdf970ec1bd6",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\c1\\c1e38e38aa0abd97022b16d56ca2eba15d0f7ffa3ead35ee7ff0bdf970ec1bd6"
+    },
+    "assets/clips/s07_01_s7_squiggle.mp4": {
+      "hash": "430685323d343e5b9db5baa229f7795cb6ce6f35e2a593feeb32c647d41ad661",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\43\\430685323d343e5b9db5baa229f7795cb6ce6f35e2a593feeb32c647d41ad661"
+    },
+    "assets/clips/s07_02_s7_hover.mp4": {
+      "hash": "2184f7c647ea335883036610017cd7abab159cc4ca2e9971bbf6146d678dd0e4",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\21\\2184f7c647ea335883036610017cd7abab159cc4ca2e9971bbf6146d678dd0e4"
+    },
+    "assets/clips/s07_03_s7_quickfix.mp4": {
+      "hash": "4c66173a3174d09719056dce54316a2ba10b17d598c1a32b4b83f13d512a3eae",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\4c\\4c66173a3174d09719056dce54316a2ba10b17d598c1a32b4b83f13d512a3eae"
+    },
+    "assets/clips/s07_04_s7_fixed.mp4": {
+      "hash": "d93f7daf946c192c11d71ca985d8f0c84136aac9a0fd61e8ab963598089f0c60",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\d9\\d93f7daf946c192c11d71ca985d8f0c84136aac9a0fd61e8ab963598089f0c60"
+    },
+    "assets/clips/s07_05_s7_runtime.mp4": {
+      "hash": "b83a779df175ec19172d1cc6cc8132f1ccb6a9f608c6bec342c3b3ae5b086986",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\b8\\b83a779df175ec19172d1cc6cc8132f1ccb6a9f608c6bec342c3b3ae5b086986"
+    },
+    "assets/clips/s08_00_s8_bookclick.mp4": {
+      "hash": "90b036d7c378e493f5ff0e1a395fb21fd99ebb7ade02950a63167f4f3a9bf73b",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\90\\90b036d7c378e493f5ff0e1a395fb21fd99ebb7ade02950a63167f4f3a9bf73b"
+    },
+    "assets/clips/s08_01_s8_bookopen.mp4": {
+      "hash": "c3eb6301e7389412a0f76dbedecfae029b291dfef0b1ea86931a3ac3d299e47d",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\c3\\c3eb6301e7389412a0f76dbedecfae029b291dfef0b1ea86931a3ac3d299e47d"
+    },
+    "assets/clips/s08_02_s8_toc.mp4": {
+      "hash": "b86321c87431423b1714e5e3f061a5d521b93191ab8e9ea8eda9c27ac390c3fa",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\b8\\b86321c87431423b1714e5e3f061a5d521b93191ab8e9ea8eda9c27ac390c3fa"
+    },
+    "assets/clips/s08_03_s8_scroll.mp4": {
+      "hash": "0fa7affbf1e241fdeda98b5c6de55f999cfb3557821958cb3c4ec752618ae993",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\0f\\0fa7affbf1e241fdeda98b5c6de55f999cfb3557821958cb3c4ec752618ae993"
+    },
+    "assets/clips/s08_04_s8_practice.mp4": {
+      "hash": "c136270919cf85600204054585b4d34c830be6016dc51eef80a2a4e2f52b8d89",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\c1\\c136270919cf85600204054585b4d34c830be6016dc51eef80a2a4e2f52b8d89"
+    },
+    "assets/clips/s08_05_s8_typerun.mp4": {
+      "hash": "065cf614a90325fa5bad70aed55ca4b39db5e60dd40be49b498ff4b08ce9caf5",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\06\\065cf614a90325fa5bad70aed55ca4b39db5e60dd40be49b498ff4b08ce9caf5"
+    },
+    "assets/clips/s08_06_s8_lessons.mp4": {
+      "hash": "8023f43f0b29c78a9cc2fe9680795b1cb2c53c55103e66bc36ad6104aa7b2720",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\80\\8023f43f0b29c78a9cc2fe9680795b1cb2c53c55103e66bc36ad6104aa7b2720"
+    },
+    "assets/clips/s08_07_s8_lessonopen.mp4": {
+      "hash": "b02cc008475a92ef0d57ac2622d5ba935f845adc9c4a1f73639037caad510e8c",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\b0\\b02cc008475a92ef0d57ac2622d5ba935f845adc9c4a1f73639037caad510e8c"
+    },
+    "assets/clips/s10_res.mp4": {
+      "hash": "7804c6646e6211c602db0d6c5f4691c74fd8019b4c3988d12fad351fde7dd06e",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\78\\7804c6646e6211c602db0d6c5f4691c74fd8019b4c3988d12fad351fde7dd06e"
+    },
+    "assets/clips/s10_try.mp4": {
+      "hash": "8521f1cbf35edd84783589c888e49e5d72b243a93d425ca65790f9a32a9d9bac",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\85\\8521f1cbf35edd84783589c888e49e5d72b243a93d425ca65790f9a32a9d9bac"
+    },
+    "assets/img/book-cover.jpg": {
+      "hash": "2c48591b71582838c814cc4c410080fd625eb07af2b6c5062f3f1434d6f81fe5",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\2c\\2c48591b71582838c814cc4c410080fd625eb07af2b6c5062f3f1434d6f81fe5"
+    },
+    "assets/img/ide_welcome.png": {
+      "hash": "794255371d0376107131a41c07963a34ca402647e67b23270c2971ba9952186e",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\79\\794255371d0376107131a41c07963a34ca402647e67b23270c2971ba9952186e"
+    },
+    "assets/img/installer_done_raw.png": {
+      "hash": "e770df47db3fabce2a8fb89751575d8b83c787462cef1a590222e6235e2f82b3",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\e7\\e770df47db3fabce2a8fb89751575d8b83c787462cef1a590222e6235e2f82b3"
+    },
+    "assets/img/installer_page1.png": {
+      "hash": "1a43e02015c16ff9b7c214a4096719b6ced4a7c51e44495c1914d588444fcafd",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\1a\\1a43e02015c16ff9b7c214a4096719b6ced4a7c51e44495c1914d588444fcafd"
+    },
+    "assets/img/site_hero.png": {
+      "hash": "381d9869b006daab997f85b6dd6b16977044eaa9a4047ddb495e17b37c7dc416",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\38\\381d9869b006daab997f85b6dd6b16977044eaa9a4047ddb495e17b37c7dc416"
+    },
+    "assets/img/vscode_site.png": {
+      "hash": "48c0c3516e10199355a767adc964e4679276cdb74eece9cfd4501fb01ab66b3e",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\48\\48c0c3516e10199355a767adc964e4679276cdb74eece9cfd4501fb01ab66b3e"
+    },
+    "compositions/s01.html": {
+      "hash": "843d9c5ca02044cc7236e0ad88d99996761a430ee8b819c3865b9a84a7dfad88",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\84\\843d9c5ca02044cc7236e0ad88d99996761a430ee8b819c3865b9a84a7dfad88"
+    },
+    "compositions/s02.html": {
+      "hash": "e502a658ec20fa500548c7295b79a893bfab980d4d56b941fd0bbc482bc7d9de",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\e5\\e502a658ec20fa500548c7295b79a893bfab980d4d56b941fd0bbc482bc7d9de"
+    },
+    "compositions/s03.html": {
+      "hash": "460fc8a96a0f7de92b57519921e8d247c60de3ea1d5c22b7559f4e79418ad6b8",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\46\\460fc8a96a0f7de92b57519921e8d247c60de3ea1d5c22b7559f4e79418ad6b8"
+    },
+    "compositions/s04.html": {
+      "hash": "19412debe85822d874aaa5620c98f42ba1d08b5e22e564dde91b10264ce6692b",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\19\\19412debe85822d874aaa5620c98f42ba1d08b5e22e564dde91b10264ce6692b"
+    },
+    "compositions/s05.html": {
+      "hash": "8eb994c89d4af3f4dd181aadb273b77d6dc99eb2a4c22bdee072219cfca70e14",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\8e\\8eb994c89d4af3f4dd181aadb273b77d6dc99eb2a4c22bdee072219cfca70e14"
+    },
+    "compositions/s07.html": {
+      "hash": "75b1e96698136dbd0211224a3fd96a779a21e74e7798d32509eb7b4ad459302e",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\75\\75b1e96698136dbd0211224a3fd96a779a21e74e7798d32509eb7b4ad459302e"
+    },
+    "compositions/s08.html": {
+      "hash": "13fd8a2fffddc582ab4a8de99bbd9be88dfa45406fc39e4aac6662ffffa00a4f",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\13\\13fd8a2fffddc582ab4a8de99bbd9be88dfa45406fc39e4aac6662ffffa00a4f"
+    },
+    "compositions/s09.html": {
+      "hash": "c074070c866f52e96f4752757b178a87cde3dafcfaf6b353bded6efbdb6caad4",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\c0\\c074070c866f52e96f4752757b178a87cde3dafcfaf6b353bded6efbdb6caad4"
+    },
+    "compositions/s10.html": {
+      "hash": "6a2946cfaa2cb221732abcf82a99891da45b744ddcac7faee3fc550048640890",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\6a\\6a2946cfaa2cb221732abcf82a99891da45b744ddcac7faee3fc550048640890"
+    },
+    "compositions/s11.html": {
+      "hash": "fc602e6d2d1572aaa85b38d6a3c1d0298a62d4ba778c884e0e6ca3df72074647",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\fc\\fc602e6d2d1572aaa85b38d6a3c1d0298a62d4ba778c884e0e6ca3df72074647"
+    },
+    "thumbnail.html": {
+      "hash": "038b2760515530d36edd5385aa3e5b77c02d40f9b35307f0c5946620c0acb4c0",
+      "content": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\03\\038b2760515530d36edd5385aa3e5b77c02d40f9b35307f0c5946620c0acb4c0"
+    }
+  },
+  "revisions": {
+    "f35b727f-d5b2-4fe8-9889-bae7bdc3f195": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1794201978020,
+      "endedAt": 1794201978352,
+      "files": {
+        "assets/clips/s03_download.mp4": {
+          "before": null,
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\fd\\fdbea8f2838632098b169605864ab6ef27261bf0a51357e957f692339dc3e72a"
+        },
+        "assets/clips/s07_00_s7_type.mp4": {
+          "before": null,
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\c1\\c1e38e38aa0abd97022b16d56ca2eba15d0f7ffa3ead35ee7ff0bdf970ec1bd6"
+        },
+        "assets/clips/s07_01_s7_squiggle.mp4": {
+          "before": null,
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\43\\430685323d343e5b9db5baa229f7795cb6ce6f35e2a593feeb32c647d41ad661"
+        },
+        "assets/clips/s07_02_s7_hover.mp4": {
+          "before": null,
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\21\\2184f7c647ea335883036610017cd7abab159cc4ca2e9971bbf6146d678dd0e4"
+        },
+        "assets/clips/s07_03_s7_quickfix.mp4": {
+          "before": null,
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\4c\\4c66173a3174d09719056dce54316a2ba10b17d598c1a32b4b83f13d512a3eae"
+        },
+        "assets/clips/s07_04_s7_fixed.mp4": {
+          "before": null,
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\d9\\d93f7daf946c192c11d71ca985d8f0c84136aac9a0fd61e8ab963598089f0c60"
+        },
+        "assets/clips/s07_05_s7_runtime.mp4": {
+          "before": null,
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\b8\\b83a779df175ec19172d1cc6cc8132f1ccb6a9f608c6bec342c3b3ae5b086986"
+        },
+        "assets/clips/s08_00_s8_bookclick.mp4": {
+          "before": null,
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\90\\90b036d7c378e493f5ff0e1a395fb21fd99ebb7ade02950a63167f4f3a9bf73b"
+        },
+        "assets/clips/s08_01_s8_bookopen.mp4": {
+          "before": null,
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\c3\\c3eb6301e7389412a0f76dbedecfae029b291dfef0b1ea86931a3ac3d299e47d"
+        },
+        "assets/clips/s08_02_s8_toc.mp4": {
+          "before": null,
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\b8\\b86321c87431423b1714e5e3f061a5d521b93191ab8e9ea8eda9c27ac390c3fa"
+        },
+        "assets/clips/s08_03_s8_scroll.mp4": {
+          "before": null,
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\0f\\0fa7affbf1e241fdeda98b5c6de55f999cfb3557821958cb3c4ec752618ae993"
+        },
+        "assets/clips/s08_04_s8_practice.mp4": {
+          "before": null,
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\c1\\c136270919cf85600204054585b4d34c830be6016dc51eef80a2a4e2f52b8d89"
+        },
+        "assets/clips/s08_05_s8_typerun.mp4": {
+          "before": null,
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\06\\065cf614a90325fa5bad70aed55ca4b39db5e60dd40be49b498ff4b08ce9caf5"
+        },
+        "assets/clips/s08_06_s8_lessons.mp4": {
+          "before": null,
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\80\\8023f43f0b29c78a9cc2fe9680795b1cb2c53c55103e66bc36ad6104aa7b2720"
+        },
+        "assets/clips/s08_07_s8_lessonopen.mp4": {
+          "before": null,
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\b0\\b02cc008475a92ef0d57ac2622d5ba935f845adc9c4a1f73639037caad510e8c"
+        },
+        "assets/clips/s10_res.mp4": {
+          "before": null,
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\78\\7804c6646e6211c602db0d6c5f4691c74fd8019b4c3988d12fad351fde7dd06e"
+        },
+        "assets/clips/s10_try.mp4": {
+          "before": null,
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\85\\8521f1cbf35edd84783589c888e49e5d72b243a93d425ca65790f9a32a9d9bac"
+        },
+        "assets/img/book-cover.jpg": {
+          "before": null,
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\2c\\2c48591b71582838c814cc4c410080fd625eb07af2b6c5062f3f1434d6f81fe5"
+        },
+        "assets/img/ide_welcome.png": {
+          "before": null,
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\79\\794255371d0376107131a41c07963a34ca402647e67b23270c2971ba9952186e"
+        },
+        "assets/img/installer_done_raw.png": {
+          "before": null,
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\e7\\e770df47db3fabce2a8fb89751575d8b83c787462cef1a590222e6235e2f82b3"
+        },
+        "assets/img/installer_page1.png": {
+          "before": null,
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\1a\\1a43e02015c16ff9b7c214a4096719b6ced4a7c51e44495c1914d588444fcafd"
+        },
+        "assets/img/site_hero.png": {
+          "before": null,
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\38\\381d9869b006daab997f85b6dd6b16977044eaa9a4047ddb495e17b37c7dc416"
+        },
+        "assets/img/vscode_site.png": {
+          "before": null,
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\48\\48c0c3516e10199355a767adc964e4679276cdb74eece9cfd4501fb01ab66b3e"
+        },
+        "compositions/s01.html": {
+          "before": null,
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\99\\9988468b6d593f3e5fbfc5eb3e97eee7ea80fe92751ee855fdadaece33ca77e1"
+        },
+        "compositions/s02.html": {
+          "before": null,
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\60\\6059848ad893247cb57679ddf6a58dd98d83ccd71357a7ff8dcc8dffa912be82"
+        },
+        "compositions/s03.html": {
+          "before": null,
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\21\\213de8a308a035869b9a78f488c306625043317d42100699ab992e15fcd7413b"
+        },
+        "compositions/s04.html": {
+          "before": null,
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\cf\\cf05ac10c938619a853d7bf9f82a75c3133f22b015a54edba7e9193d7a90aeb4"
+        },
+        "compositions/s05.html": {
+          "before": null,
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\79\\79af08b329dc397259997635eeee146fb2fee24dc4a4b9ecdd666f4e59356e9d"
+        },
+        "compositions/s07.html": {
+          "before": null,
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\95\\95bb8b273b0c6989fdf9cb9c1e38e122670a1f7016dbd83900f72e59ab362bb1"
+        },
+        "compositions/s08.html": {
+          "before": null,
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\4e\\4ee691b3565621065bac878ccc8abc3191081e657567cbe898ec21ab0914d5fc"
+        },
+        "compositions/s09.html": {
+          "before": null,
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\e8\\e82e781a6826cfe40de047ca2f77fff278bd463f69b0b70300099e6d508123b8"
+        },
+        "compositions/s10.html": {
+          "before": null,
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\2d\\2d05c1bf75482ed2b43d4f3530daeec8f0fdfa38ae0983c6b7cf55ba434e3fcf"
+        },
+        "compositions/s11.html": {
+          "before": null,
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\df\\df0590d45476f32506185c6231f701205aad72d3389f917bdd1972cd0dacdefc"
+        },
+        "index.html": {
+          "before": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\b6\\b610b617c8aef0a1ace745bf1c546a260eca0400b1f2055cfbd4f0bd03f7c328",
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\93\\93944b7f3a741c28cbb9e5dfa9a2de77411bdca31a93284b1eb0a59166f08ccf"
+        }
+      }
+    },
+    "9a51987f-ed60-4752-9d71-f158676ae708": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1794201993949,
+      "endedAt": 1794201993954,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\93\\93944b7f3a741c28cbb9e5dfa9a2de77411bdca31a93284b1eb0a59166f08ccf",
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\f6\\f646725f7181d45cc88e9beedf1f622e9cef6a291d622414bb6b9f7965fbb88f"
+        }
+      }
+    },
+    "fd30e563-345f-4fb8-bac6-ed7bb26687da": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1794202008670,
+      "endedAt": 1794202008674,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\f6\\f646725f7181d45cc88e9beedf1f622e9cef6a291d622414bb6b9f7965fbb88f",
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\33\\336d64263113ddab143bd1e1e3236b5a68a50fa3565d3d0baf12ecc3db5f0178"
+        }
+      }
+    },
+    "58fa3f9a-4b08-4fa4-a4fe-74889b29eb99": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1794202025750,
+      "endedAt": 1794202025754,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\33\\336d64263113ddab143bd1e1e3236b5a68a50fa3565d3d0baf12ecc3db5f0178",
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\d5\\d512e58a4b6fa113f2e860378d7a36a0a2046072bb1a483d72c8b866d70667cc"
+        }
+      }
+    },
+    "a4d12167-9366-4938-81ef-bca866239b6c": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1794202040503,
+      "endedAt": 1794202040507,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\d5\\d512e58a4b6fa113f2e860378d7a36a0a2046072bb1a483d72c8b866d70667cc",
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\31\\3181396f8f70e2dd40677fb318f74df88a02127fe66af6bf400554955ff6d151"
+        }
+      }
+    },
+    "5267d316-7641-4af1-a751-7589b7513576": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1794202094913,
+      "endedAt": 1794202094918,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\31\\3181396f8f70e2dd40677fb318f74df88a02127fe66af6bf400554955ff6d151",
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\d1\\d175b52ca730584aa2699c025f9f3bd6a4d6bae8dc674035cca234c27ae92f87"
+        }
+      }
+    },
+    "bdff8f9c-c066-4e58-a448-859133a395f7": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1794202115431,
+      "endedAt": 1794202115435,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\d1\\d175b52ca730584aa2699c025f9f3bd6a4d6bae8dc674035cca234c27ae92f87",
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\7b\\7b2465f90e2d7b49cc21d655bf6244cb3b87f05c2eba7a974ae9d930db8985cb"
+        }
+      }
+    },
+    "ce234639-25f5-40e6-a7d0-5daeec3e0904": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1794202135948,
+      "endedAt": 1794202135952,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\7b\\7b2465f90e2d7b49cc21d655bf6244cb3b87f05c2eba7a974ae9d930db8985cb",
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\a7\\a7c9a9e784d82ecc0c5069007c62c4adf6f079c38c43d81f87055606787240ad"
+        }
+      }
+    },
+    "ba77eb29-3788-4872-8248-93a85ef838d7": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1794202150795,
+      "endedAt": 1794202150799,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\a7\\a7c9a9e784d82ecc0c5069007c62c4adf6f079c38c43d81f87055606787240ad",
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\76\\76a857b9cb78925e0b3932c11f151c6028ee8aa8e220371120f8fe3d51592032"
+        }
+      }
+    },
+    "bc9d6a5a-2c9a-4513-bbe1-977de9d146ba": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1794202167267,
+      "endedAt": 1794202167271,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\76\\76a857b9cb78925e0b3932c11f151c6028ee8aa8e220371120f8fe3d51592032",
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\4a\\4add73a962684a06b3051d2922c37900455ced9f4c1bc042d1ec5c80b2862e63"
+        }
+      }
+    },
+    "3ed7aa5d-90e8-4803-8724-2a3683148055": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1794202307767,
+      "endedAt": 1794202308280,
+      "files": {
+        "compositions/s01.html": {
+          "before": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\99\\9988468b6d593f3e5fbfc5eb3e97eee7ea80fe92751ee855fdadaece33ca77e1",
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\84\\843d9c5ca02044cc7236e0ad88d99996761a430ee8b819c3865b9a84a7dfad88"
+        },
+        "compositions/s02.html": {
+          "before": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\60\\6059848ad893247cb57679ddf6a58dd98d83ccd71357a7ff8dcc8dffa912be82",
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\e5\\e502a658ec20fa500548c7295b79a893bfab980d4d56b941fd0bbc482bc7d9de"
+        },
+        "compositions/s03.html": {
+          "before": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\21\\213de8a308a035869b9a78f488c306625043317d42100699ab992e15fcd7413b",
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\46\\460fc8a96a0f7de92b57519921e8d247c60de3ea1d5c22b7559f4e79418ad6b8"
+        },
+        "compositions/s04.html": {
+          "before": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\cf\\cf05ac10c938619a853d7bf9f82a75c3133f22b015a54edba7e9193d7a90aeb4",
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\19\\19412debe85822d874aaa5620c98f42ba1d08b5e22e564dde91b10264ce6692b"
+        },
+        "compositions/s05.html": {
+          "before": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\79\\79af08b329dc397259997635eeee146fb2fee24dc4a4b9ecdd666f4e59356e9d",
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\8e\\8eb994c89d4af3f4dd181aadb273b77d6dc99eb2a4c22bdee072219cfca70e14"
+        },
+        "compositions/s06.html": {
+          "before": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\15\\1570f64d343fe23a50e2c39959fd3c63c75e9a4afcb9144d9fb8988e58332f87",
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\89\\89ad7ef1d976cb8d6862386f463e8991efaf4d2523391883e3517a059245805c"
+        },
+        "compositions/s07.html": {
+          "before": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\95\\95bb8b273b0c6989fdf9cb9c1e38e122670a1f7016dbd83900f72e59ab362bb1",
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\75\\75b1e96698136dbd0211224a3fd96a779a21e74e7798d32509eb7b4ad459302e"
+        },
+        "compositions/s08.html": {
+          "before": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\4e\\4ee691b3565621065bac878ccc8abc3191081e657567cbe898ec21ab0914d5fc",
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\13\\13fd8a2fffddc582ab4a8de99bbd9be88dfa45406fc39e4aac6662ffffa00a4f"
+        },
+        "compositions/s09.html": {
+          "before": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\e8\\e82e781a6826cfe40de047ca2f77fff278bd463f69b0b70300099e6d508123b8",
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\c0\\c074070c866f52e96f4752757b178a87cde3dafcfaf6b353bded6efbdb6caad4"
+        },
+        "compositions/s10.html": {
+          "before": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\2d\\2d05c1bf75482ed2b43d4f3530daeec8f0fdfa38ae0983c6b7cf55ba434e3fcf",
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\6a\\6a2946cfaa2cb221732abcf82a99891da45b744ddcac7faee3fc550048640890"
+        },
+        "compositions/s11.html": {
+          "before": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\df\\df0590d45476f32506185c6231f701205aad72d3389f917bdd1972cd0dacdefc",
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\fc\\fc602e6d2d1572aaa85b38d6a3c1d0298a62d4ba778c884e0e6ca3df72074647"
+        }
+      }
+    },
+    "ca4c269a-d4a2-491c-b039-2bf404276c29": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1794202432128,
+      "endedAt": 1794202432132,
+      "files": {
+        "thumbnail.html": {
+          "before": null,
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\03\\038b2760515530d36edd5385aa3e5b77c02d40f9b35307f0c5946620c0acb4c0"
+        }
+      }
+    },
+    "d91d1bf1-46ba-474d-85fc-4e23ffbae2d0": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1794202450097,
+      "endedAt": 1794202450109,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\4a\\4add73a962684a06b3051d2922c37900455ced9f4c1bc042d1ec5c80b2862e63",
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\a9\\a9f589f93b7c77559def12f8e663af1d93816b1c21edc80d56e0d9cf1ff004dd"
+        }
+      }
+    },
+    "659a4132-bdcb-4777-919a-a374c2132d27": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1794202470644,
+      "endedAt": 1794202470651,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\a9\\a9f589f93b7c77559def12f8e663af1d93816b1c21edc80d56e0d9cf1ff004dd",
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\03\\032a8eb9fcd1e66d6bb813a55dee47d84094002be5c2e791b4aa77018641c486"
+        }
+      }
+    },
+    "172676ce-8860-4591-99d9-2dda5cb475f6": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1794202487650,
+      "endedAt": 1794202487655,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\03\\032a8eb9fcd1e66d6bb813a55dee47d84094002be5c2e791b4aa77018641c486",
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\54\\5434c602664fc01e23edbf55138ba5499747e40a99f097a9c8e026c6a1a5ca7a"
+        }
+      }
+    },
+    "05afd62d-215c-41ec-9c3b-200fc053b4c9": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1794202509605,
+      "endedAt": 1794202509610,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\54\\5434c602664fc01e23edbf55138ba5499747e40a99f097a9c8e026c6a1a5ca7a",
+          "after": "C:\\Users\\Lenovo\\.cache\\hyperframes\\history\\8742a054-e4c2-4b56-b6be-b181b7b81d6e\\blobs\\03\\032a8eb9fcd1e66d6bb813a55dee47d84094002be5c2e791b4aa77018641c486"
+        }
+      }
+    }
+  },
+  "checks": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "snapshots": {
+    "latest": {
+      "revision": "05afd62d-215c-41ec-9c3b-200fc053b4c9",
+      "id": "d2f36ce4-eb8d-4b9a-9513-600051bcbd73-1"
+    },
+    "revisions": {
+      "f35b727f-d5b2-4fe8-9889-bae7bdc3f195": [
+        {
+          "scope": "full",
+          "id": "d2acc6d2-21e6-42f9-9703-e599c3fb7e2a-0",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s01\\frame-00-at-3.75s.png",
+          "time": 3.75,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794201991355,
+          "contentHash": "33ecb1b5378374cc153563bd82485e94423369356663b4c685077d13319a1622",
+          "revision": "f35b727f-d5b2-4fe8-9889-bae7bdc3f195",
+          "inputFingerprint": "cf973b20588447747c026e0c1cfecafcd26865d14a2f1c46b454608c67407f76",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "d2acc6d2-21e6-42f9-9703-e599c3fb7e2a-1",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s01\\frame-01-at-7.5s.png",
+          "time": 7.5,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794201991355,
+          "contentHash": "5f94414f8fa4fbbc6d667c0d79aecde0079c75aad26f1f87781df5d1e17a37fe",
+          "revision": "f35b727f-d5b2-4fe8-9889-bae7bdc3f195",
+          "inputFingerprint": "cf973b20588447747c026e0c1cfecafcd26865d14a2f1c46b454608c67407f76",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "d2acc6d2-21e6-42f9-9703-e599c3fb7e2a-2",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s01\\frame-02-at-11.26s.png",
+          "time": 11.26,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794201991356,
+          "contentHash": "7bf264793c327b57cce46bdb6c8e692c2d064287e64cedace96bb42287555dec",
+          "revision": "f35b727f-d5b2-4fe8-9889-bae7bdc3f195",
+          "inputFingerprint": "cf973b20588447747c026e0c1cfecafcd26865d14a2f1c46b454608c67407f76",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "d2acc6d2-21e6-42f9-9703-e599c3fb7e2a-3",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s01\\frame-03-at-15.01s.png",
+          "time": 15.01,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794201991356,
+          "contentHash": "019a881017cdc4961b7f1cad2ef072d399e67ab3f06d2b2a804c84eb186d87ba",
+          "revision": "f35b727f-d5b2-4fe8-9889-bae7bdc3f195",
+          "inputFingerprint": "cf973b20588447747c026e0c1cfecafcd26865d14a2f1c46b454608c67407f76",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "d2acc6d2-21e6-42f9-9703-e599c3fb7e2a-4",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s01\\frame-04-at-18.76s.png",
+          "time": 18.76,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794201991356,
+          "contentHash": "6a498101b214e1dfb5c154577bdf4a74f972771adaf4d09d9f431769f5664f84",
+          "revision": "f35b727f-d5b2-4fe8-9889-bae7bdc3f195",
+          "inputFingerprint": "cf973b20588447747c026e0c1cfecafcd26865d14a2f1c46b454608c67407f76",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "d2acc6d2-21e6-42f9-9703-e599c3fb7e2a-5",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s01\\frame-05-at-22.51s.png",
+          "time": 22.51,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794201991357,
+          "contentHash": "2847c817993f8dc03239af7c8b05cf40896c7f01c57eda9c6df81b36684025d0",
+          "revision": "f35b727f-d5b2-4fe8-9889-bae7bdc3f195",
+          "inputFingerprint": "cf973b20588447747c026e0c1cfecafcd26865d14a2f1c46b454608c67407f76",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "d2acc6d2-21e6-42f9-9703-e599c3fb7e2a-6",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s01\\frame-06-at-26.27s.png",
+          "time": 26.27,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794201991357,
+          "contentHash": "f7df4fa34c6c8f5109ce4b6b56ca6a2cc007fea06a8ef3376fff77d169392061",
+          "revision": "f35b727f-d5b2-4fe8-9889-bae7bdc3f195",
+          "inputFingerprint": "cf973b20588447747c026e0c1cfecafcd26865d14a2f1c46b454608c67407f76",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "d2acc6d2-21e6-42f9-9703-e599c3fb7e2a-7",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s01\\frame-07-at-30.02s.png",
+          "time": 30.02,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794201991357,
+          "contentHash": "2eaada182d0eb6bd05e4873d3f78633bbd2df640cc64d38fc12d1425ec815d5e",
+          "revision": "f35b727f-d5b2-4fe8-9889-bae7bdc3f195",
+          "inputFingerprint": "cf973b20588447747c026e0c1cfecafcd26865d14a2f1c46b454608c67407f76",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ],
+      "9a51987f-ed60-4752-9d71-f158676ae708": [
+        {
+          "scope": "full",
+          "id": "f980f0a7-5f13-4991-907a-568e3236384f-0",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s02\\frame-00-at-4.05s.png",
+          "time": 4.05,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202005930,
+          "contentHash": "63a01ac9ae8e339dff698fdac0ea41af14013ea6fd96108236a7dd301876aa43",
+          "revision": "9a51987f-ed60-4752-9d71-f158676ae708",
+          "inputFingerprint": "360f16e4eb438280395a1f18c6a39fa928ecd7fce5a5e196b939b8d62011b228",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "f980f0a7-5f13-4991-907a-568e3236384f-1",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s02\\frame-01-at-8.11s.png",
+          "time": 8.11,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202005930,
+          "contentHash": "57ee721f2bf2aebf92ef0d239750a7373c9673ace644d60b0a028f53de456ec9",
+          "revision": "9a51987f-ed60-4752-9d71-f158676ae708",
+          "inputFingerprint": "360f16e4eb438280395a1f18c6a39fa928ecd7fce5a5e196b939b8d62011b228",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "f980f0a7-5f13-4991-907a-568e3236384f-2",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s02\\frame-02-at-12.16s.png",
+          "time": 12.16,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202005931,
+          "contentHash": "15ef30a57881b667e052845d4a45e194e802e5c9889a155e7d9f02500d1f4280",
+          "revision": "9a51987f-ed60-4752-9d71-f158676ae708",
+          "inputFingerprint": "360f16e4eb438280395a1f18c6a39fa928ecd7fce5a5e196b939b8d62011b228",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "f980f0a7-5f13-4991-907a-568e3236384f-3",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s02\\frame-03-at-16.22s.png",
+          "time": 16.22,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202005931,
+          "contentHash": "5929b5e9ae07420c5b70fd4a2bb2330fee0d678a6145f429923b0c599c403532",
+          "revision": "9a51987f-ed60-4752-9d71-f158676ae708",
+          "inputFingerprint": "360f16e4eb438280395a1f18c6a39fa928ecd7fce5a5e196b939b8d62011b228",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "f980f0a7-5f13-4991-907a-568e3236384f-4",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s02\\frame-04-at-20.27s.png",
+          "time": 20.27,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202005932,
+          "contentHash": "64e7d56b4752f91ab85410442407c4b420d5a3a1120c8d1370f4f971abafcf32",
+          "revision": "9a51987f-ed60-4752-9d71-f158676ae708",
+          "inputFingerprint": "360f16e4eb438280395a1f18c6a39fa928ecd7fce5a5e196b939b8d62011b228",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "f980f0a7-5f13-4991-907a-568e3236384f-5",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s02\\frame-05-at-24.33s.png",
+          "time": 24.33,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202005932,
+          "contentHash": "fc87edf6b474a2b6849e832c223f007c994c110418dfd216bce413ff753165af",
+          "revision": "9a51987f-ed60-4752-9d71-f158676ae708",
+          "inputFingerprint": "360f16e4eb438280395a1f18c6a39fa928ecd7fce5a5e196b939b8d62011b228",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "f980f0a7-5f13-4991-907a-568e3236384f-6",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s02\\frame-06-at-28.38s.png",
+          "time": 28.38,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202005932,
+          "contentHash": "5f9f5ec65df926150e00e22bd76aa969a8d7f44273ddbc1300d2f3ced9a34208",
+          "revision": "9a51987f-ed60-4752-9d71-f158676ae708",
+          "inputFingerprint": "360f16e4eb438280395a1f18c6a39fa928ecd7fce5a5e196b939b8d62011b228",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "f980f0a7-5f13-4991-907a-568e3236384f-7",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s02\\frame-07-at-32.44s.png",
+          "time": 32.44,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202005933,
+          "contentHash": "9372af7770898a4f60e5678470fa20cf62189fc00b4a99b928c0e7e41335fdf6",
+          "revision": "9a51987f-ed60-4752-9d71-f158676ae708",
+          "inputFingerprint": "360f16e4eb438280395a1f18c6a39fa928ecd7fce5a5e196b939b8d62011b228",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ],
+      "fd30e563-345f-4fb8-bac6-ed7bb26687da": [],
+      "58fa3f9a-4b08-4fa4-a4fe-74889b29eb99": [],
+      "a4d12167-9366-4938-81ef-bca866239b6c": [
+        {
+          "scope": "full",
+          "id": "47c34d68-4bda-4c25-a7e6-f76681670357-0",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s05\\frame-00-at-4.78s.png",
+          "time": 4.78,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202052232,
+          "contentHash": "a2892270e11dcb7f360e4b6c1d966b7324a9036f1dfec036fc32865acf95f662",
+          "revision": "a4d12167-9366-4938-81ef-bca866239b6c",
+          "inputFingerprint": "62cc0facaee3052f0c118f9336c9b553e14cd8a92a60fe86372ebd7c45abd533",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "47c34d68-4bda-4c25-a7e6-f76681670357-1",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s05\\frame-01-at-9.55s.png",
+          "time": 9.55,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202052233,
+          "contentHash": "16b79136bac074d018c972fb5a6e447c3eee622b58cc0e81f52950ed8890dece",
+          "revision": "a4d12167-9366-4938-81ef-bca866239b6c",
+          "inputFingerprint": "62cc0facaee3052f0c118f9336c9b553e14cd8a92a60fe86372ebd7c45abd533",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "47c34d68-4bda-4c25-a7e6-f76681670357-2",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s05\\frame-02-at-14.33s.png",
+          "time": 14.33,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202052234,
+          "contentHash": "0a9b570b551b6d1af7f8380ec161e902bb807d12c5480bef1736bfbdca977215",
+          "revision": "a4d12167-9366-4938-81ef-bca866239b6c",
+          "inputFingerprint": "62cc0facaee3052f0c118f9336c9b553e14cd8a92a60fe86372ebd7c45abd533",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "47c34d68-4bda-4c25-a7e6-f76681670357-3",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s05\\frame-03-at-19.11s.png",
+          "time": 19.11,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202052235,
+          "contentHash": "7c0b343d5579befff0a1bae5b30a73411903cbf3b3f819a85760a87e8603bedd",
+          "revision": "a4d12167-9366-4938-81ef-bca866239b6c",
+          "inputFingerprint": "62cc0facaee3052f0c118f9336c9b553e14cd8a92a60fe86372ebd7c45abd533",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "47c34d68-4bda-4c25-a7e6-f76681670357-4",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s05\\frame-04-at-23.88s.png",
+          "time": 23.88,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202052237,
+          "contentHash": "48f0963296d7ab219955ef47f13642327c59a99ac4b332de87c841966dcb68fd",
+          "revision": "a4d12167-9366-4938-81ef-bca866239b6c",
+          "inputFingerprint": "62cc0facaee3052f0c118f9336c9b553e14cd8a92a60fe86372ebd7c45abd533",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "47c34d68-4bda-4c25-a7e6-f76681670357-5",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s05\\frame-05-at-28.66s.png",
+          "time": 28.66,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202052237,
+          "contentHash": "1c4fbc0fbe34e1adf6d172b603b97e3cb211442479fcc4572377ebae5e64688a",
+          "revision": "a4d12167-9366-4938-81ef-bca866239b6c",
+          "inputFingerprint": "62cc0facaee3052f0c118f9336c9b553e14cd8a92a60fe86372ebd7c45abd533",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "47c34d68-4bda-4c25-a7e6-f76681670357-6",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s05\\frame-06-at-33.44s.png",
+          "time": 33.44,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202052239,
+          "contentHash": "9e6efeba5fcd9049b5f8ba4b346d988588e48baae52727d449090b01837a715c",
+          "revision": "a4d12167-9366-4938-81ef-bca866239b6c",
+          "inputFingerprint": "62cc0facaee3052f0c118f9336c9b553e14cd8a92a60fe86372ebd7c45abd533",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "47c34d68-4bda-4c25-a7e6-f76681670357-7",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s05\\frame-07-at-38.21s.png",
+          "time": 38.21,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202052240,
+          "contentHash": "41854a5ff95d3de5cd25890586799d288f4e227fa5cd001c5a20d134d6e92bb5",
+          "revision": "a4d12167-9366-4938-81ef-bca866239b6c",
+          "inputFingerprint": "62cc0facaee3052f0c118f9336c9b553e14cd8a92a60fe86372ebd7c45abd533",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ],
+      "5267d316-7641-4af1-a751-7589b7513576": [
+        {
+          "scope": "full",
+          "id": "54c38839-4eaf-4317-9230-6d78d574a514-0",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s07\\frame-00-at-3.34s.png",
+          "time": 3.34,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202112440,
+          "contentHash": "7fc69e5f28886250ec6a61e8d671d0f57b863b2c1e845479335feba5e4e99bab",
+          "revision": "5267d316-7641-4af1-a751-7589b7513576",
+          "inputFingerprint": "011e016afc63bfc180299ca0633cc495432aa9eacb2dbf2aa1ae8574c69d83a8",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "54c38839-4eaf-4317-9230-6d78d574a514-1",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s07\\frame-01-at-6.68s.png",
+          "time": 6.68,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202112442,
+          "contentHash": "10328172042f2699f7d8d3d15bd6b7d287b4a4e2c5c86ad39f9379731077b78a",
+          "revision": "5267d316-7641-4af1-a751-7589b7513576",
+          "inputFingerprint": "011e016afc63bfc180299ca0633cc495432aa9eacb2dbf2aa1ae8574c69d83a8",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "54c38839-4eaf-4317-9230-6d78d574a514-2",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s07\\frame-02-at-10.02s.png",
+          "time": 10.02,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202112443,
+          "contentHash": "e00fc36cedde317a51523c9b6c8688e497278d2737e455add20f05d2a3abd949",
+          "revision": "5267d316-7641-4af1-a751-7589b7513576",
+          "inputFingerprint": "011e016afc63bfc180299ca0633cc495432aa9eacb2dbf2aa1ae8574c69d83a8",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "54c38839-4eaf-4317-9230-6d78d574a514-3",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s07\\frame-03-at-13.36s.png",
+          "time": 13.36,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202112444,
+          "contentHash": "9c58721772ab2c44c303c5b08afdba1e5d008f5b6d2041762b7433a1ea36e204",
+          "revision": "5267d316-7641-4af1-a751-7589b7513576",
+          "inputFingerprint": "011e016afc63bfc180299ca0633cc495432aa9eacb2dbf2aa1ae8574c69d83a8",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "54c38839-4eaf-4317-9230-6d78d574a514-4",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s07\\frame-04-at-16.7s.png",
+          "time": 16.7,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202112445,
+          "contentHash": "b4ac2f8232563f92b2a2d1dba89485c03961193e6b997999e0ce07b1ef35432b",
+          "revision": "5267d316-7641-4af1-a751-7589b7513576",
+          "inputFingerprint": "011e016afc63bfc180299ca0633cc495432aa9eacb2dbf2aa1ae8574c69d83a8",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "54c38839-4eaf-4317-9230-6d78d574a514-5",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s07\\frame-05-at-20.04s.png",
+          "time": 20.04,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202112446,
+          "contentHash": "4cfb84ffd8a4d881cae9b88f7780eb937aa44e00f8f8ad6f24b777d5299c5fea",
+          "revision": "5267d316-7641-4af1-a751-7589b7513576",
+          "inputFingerprint": "011e016afc63bfc180299ca0633cc495432aa9eacb2dbf2aa1ae8574c69d83a8",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "54c38839-4eaf-4317-9230-6d78d574a514-6",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s07\\frame-06-at-23.38s.png",
+          "time": 23.38,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202112448,
+          "contentHash": "c2ca1f84fc93c31c944290b9872b8e50a68a06db3dc988edc1897b9f83e1fd71",
+          "revision": "5267d316-7641-4af1-a751-7589b7513576",
+          "inputFingerprint": "011e016afc63bfc180299ca0633cc495432aa9eacb2dbf2aa1ae8574c69d83a8",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "54c38839-4eaf-4317-9230-6d78d574a514-7",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s07\\frame-07-at-26.72s.png",
+          "time": 26.72,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202112449,
+          "contentHash": "00adb08613970b3f214ed057ad4c9e4747293eee72ade3fbda70cf295128b4d9",
+          "revision": "5267d316-7641-4af1-a751-7589b7513576",
+          "inputFingerprint": "011e016afc63bfc180299ca0633cc495432aa9eacb2dbf2aa1ae8574c69d83a8",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ],
+      "bdff8f9c-c066-4e58-a448-859133a395f7": [
+        {
+          "scope": "full",
+          "id": "ecbd81e9-5abe-4dd8-90c2-e1602729027f-0",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s08\\frame-00-at-6.93s.png",
+          "time": 6.93,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202133189,
+          "contentHash": "e3c8d944985406f290a7b03ac6c9f5bed5cf1a35dfb553c76ecca02e4b2c5051",
+          "revision": "bdff8f9c-c066-4e58-a448-859133a395f7",
+          "inputFingerprint": "a1f66f6b49fc9b267da26c2528bdbbecbb43e4f9696cd838ab87b08df980ef05",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "ecbd81e9-5abe-4dd8-90c2-e1602729027f-1",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s08\\frame-01-at-13.85s.png",
+          "time": 13.85,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202133191,
+          "contentHash": "7d424e3873452bb3d5eac5be60db669ca52e05be7d54c40e8f19fd6b4a3a8bfc",
+          "revision": "bdff8f9c-c066-4e58-a448-859133a395f7",
+          "inputFingerprint": "a1f66f6b49fc9b267da26c2528bdbbecbb43e4f9696cd838ab87b08df980ef05",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "ecbd81e9-5abe-4dd8-90c2-e1602729027f-2",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s08\\frame-02-at-20.78s.png",
+          "time": 20.78,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202133193,
+          "contentHash": "3f3bc9f6356d745076ecd68e51f1e77c6f846b70f442496913fba0fb8259d6c1",
+          "revision": "bdff8f9c-c066-4e58-a448-859133a395f7",
+          "inputFingerprint": "a1f66f6b49fc9b267da26c2528bdbbecbb43e4f9696cd838ab87b08df980ef05",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "ecbd81e9-5abe-4dd8-90c2-e1602729027f-3",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s08\\frame-03-at-27.71s.png",
+          "time": 27.71,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202133194,
+          "contentHash": "e62b376bf477e9926aaa585ee8d264c3ad3589513952d94223f151c1e7ac7977",
+          "revision": "bdff8f9c-c066-4e58-a448-859133a395f7",
+          "inputFingerprint": "a1f66f6b49fc9b267da26c2528bdbbecbb43e4f9696cd838ab87b08df980ef05",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "ecbd81e9-5abe-4dd8-90c2-e1602729027f-4",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s08\\frame-04-at-34.63s.png",
+          "time": 34.63,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202133196,
+          "contentHash": "599fdb6a297ae3f2524e7828b395bb1793f022b7b7845ddf71f4ea3c616fac5f",
+          "revision": "bdff8f9c-c066-4e58-a448-859133a395f7",
+          "inputFingerprint": "a1f66f6b49fc9b267da26c2528bdbbecbb43e4f9696cd838ab87b08df980ef05",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "ecbd81e9-5abe-4dd8-90c2-e1602729027f-5",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s08\\frame-05-at-41.56s.png",
+          "time": 41.56,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202133197,
+          "contentHash": "20b84b71ae709dd0367345d9aa85d400708c4230ee302fe8b533e8ba3e262b82",
+          "revision": "bdff8f9c-c066-4e58-a448-859133a395f7",
+          "inputFingerprint": "a1f66f6b49fc9b267da26c2528bdbbecbb43e4f9696cd838ab87b08df980ef05",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "ecbd81e9-5abe-4dd8-90c2-e1602729027f-6",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s08\\frame-06-at-48.49s.png",
+          "time": 48.49,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202133199,
+          "contentHash": "b4c866bf7f8e5a46f56ffe64db04ccd398319bcd46f5e51a244001b15a70e7eb",
+          "revision": "bdff8f9c-c066-4e58-a448-859133a395f7",
+          "inputFingerprint": "a1f66f6b49fc9b267da26c2528bdbbecbb43e4f9696cd838ab87b08df980ef05",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "ecbd81e9-5abe-4dd8-90c2-e1602729027f-7",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s08\\frame-07-at-55.41s.png",
+          "time": 55.41,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202133200,
+          "contentHash": "65e69e2946f1724d174b71b6b198e9aa051d40824eeaade1a6d9361bc3d1bdef",
+          "revision": "bdff8f9c-c066-4e58-a448-859133a395f7",
+          "inputFingerprint": "a1f66f6b49fc9b267da26c2528bdbbecbb43e4f9696cd838ab87b08df980ef05",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ],
+      "ce234639-25f5-40e6-a7d0-5daeec3e0904": [
+        {
+          "scope": "full",
+          "id": "9f8b8f59-f2b1-4604-95ef-d93b336b3256-0",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s09\\frame-00-at-10.58s.png",
+          "time": 10.58,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202148004,
+          "contentHash": "25196884ea6cdcede630971c5608ad33577cc1da13a5a4b05dd2efcd2c5acf68",
+          "revision": "ce234639-25f5-40e6-a7d0-5daeec3e0904",
+          "inputFingerprint": "7c61d443e9943802a2b828db32c5fad127ec4acf8590fcd8865c3b70627949e6",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "9f8b8f59-f2b1-4604-95ef-d93b336b3256-1",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s09\\frame-01-at-21.15s.png",
+          "time": 21.15,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202148007,
+          "contentHash": "b9363dc152a6afe9b90c920b55b694c1149dcc97b03c7b51829da8056cc50791",
+          "revision": "ce234639-25f5-40e6-a7d0-5daeec3e0904",
+          "inputFingerprint": "7c61d443e9943802a2b828db32c5fad127ec4acf8590fcd8865c3b70627949e6",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "9f8b8f59-f2b1-4604-95ef-d93b336b3256-2",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s09\\frame-02-at-31.73s.png",
+          "time": 31.73,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202148010,
+          "contentHash": "7d2db53a2ae8a74ad633c0e35b7833ae6c3e0b568e345240cb02e49053f91d9a",
+          "revision": "ce234639-25f5-40e6-a7d0-5daeec3e0904",
+          "inputFingerprint": "7c61d443e9943802a2b828db32c5fad127ec4acf8590fcd8865c3b70627949e6",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "9f8b8f59-f2b1-4604-95ef-d93b336b3256-3",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s09\\frame-03-at-42.3s.png",
+          "time": 42.3,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202148012,
+          "contentHash": "d21e51c210f4b7145b263520594a1545c73823d0dd81764a3fe65ce2f9b080f8",
+          "revision": "ce234639-25f5-40e6-a7d0-5daeec3e0904",
+          "inputFingerprint": "7c61d443e9943802a2b828db32c5fad127ec4acf8590fcd8865c3b70627949e6",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "9f8b8f59-f2b1-4604-95ef-d93b336b3256-4",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s09\\frame-04-at-52.88s.png",
+          "time": 52.88,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202148013,
+          "contentHash": "97275cb734bf840b833d8e741b095240e117e09a5f603a2c1d98ae8ffecbb2d5",
+          "revision": "ce234639-25f5-40e6-a7d0-5daeec3e0904",
+          "inputFingerprint": "7c61d443e9943802a2b828db32c5fad127ec4acf8590fcd8865c3b70627949e6",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "9f8b8f59-f2b1-4604-95ef-d93b336b3256-5",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s09\\frame-05-at-63.45s.png",
+          "time": 63.45,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202148015,
+          "contentHash": "9d0a2ae0aa40e728e4415a410b25ae357fc8fdbf8f8d56f67d33b8b6e1162fdc",
+          "revision": "ce234639-25f5-40e6-a7d0-5daeec3e0904",
+          "inputFingerprint": "7c61d443e9943802a2b828db32c5fad127ec4acf8590fcd8865c3b70627949e6",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "9f8b8f59-f2b1-4604-95ef-d93b336b3256-6",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s09\\frame-06-at-74.03s.png",
+          "time": 74.03,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202148017,
+          "contentHash": "54e085588dea36ae0b1ad7137f03f7dec9511351b4c6a415bb62e1dfb58498a5",
+          "revision": "ce234639-25f5-40e6-a7d0-5daeec3e0904",
+          "inputFingerprint": "7c61d443e9943802a2b828db32c5fad127ec4acf8590fcd8865c3b70627949e6",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "9f8b8f59-f2b1-4604-95ef-d93b336b3256-7",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s09\\frame-07-at-84.6s.png",
+          "time": 84.6,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202148018,
+          "contentHash": "3bb8d0bb4eb1ef5e1a1813194e8a8f64f5b8f5ddeb2561c0fadab1bfc06c8045",
+          "revision": "ce234639-25f5-40e6-a7d0-5daeec3e0904",
+          "inputFingerprint": "7c61d443e9943802a2b828db32c5fad127ec4acf8590fcd8865c3b70627949e6",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ],
+      "ba77eb29-3788-4872-8248-93a85ef838d7": [
+        {
+          "scope": "full",
+          "id": "61b5242b-186b-43ae-ab35-8368a349cf46-0",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s10\\frame-00-at-1.89s.png",
+          "time": 1.89,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202164588,
+          "contentHash": "d297d4486ffdf9d631cd60984bba63120f193da8f8aa111fe6516fc7abf10adc",
+          "revision": "ba77eb29-3788-4872-8248-93a85ef838d7",
+          "inputFingerprint": "840e924022017021d4c11dd7f954980e8c2960c8a5bcf23917cf4ddc9f010ad7",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "61b5242b-186b-43ae-ab35-8368a349cf46-1",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s10\\frame-01-at-3.78s.png",
+          "time": 3.78,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202164590,
+          "contentHash": "264d93c609dd0fd1c39f312c39831290494c78ca40c2b0ea47a2ff0a983e80a0",
+          "revision": "ba77eb29-3788-4872-8248-93a85ef838d7",
+          "inputFingerprint": "840e924022017021d4c11dd7f954980e8c2960c8a5bcf23917cf4ddc9f010ad7",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "61b5242b-186b-43ae-ab35-8368a349cf46-2",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s10\\frame-02-at-5.68s.png",
+          "time": 5.68,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202164592,
+          "contentHash": "f27f63bea9fc588e1cb34868263a942ae2496a0be80ada17d09565ef8fad6de5",
+          "revision": "ba77eb29-3788-4872-8248-93a85ef838d7",
+          "inputFingerprint": "840e924022017021d4c11dd7f954980e8c2960c8a5bcf23917cf4ddc9f010ad7",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "61b5242b-186b-43ae-ab35-8368a349cf46-3",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s10\\frame-03-at-7.57s.png",
+          "time": 7.57,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202164594,
+          "contentHash": "1a7ff224216b7cdac5a057bd48d14fa335579262e7e79e04db2dd82d8723e196",
+          "revision": "ba77eb29-3788-4872-8248-93a85ef838d7",
+          "inputFingerprint": "840e924022017021d4c11dd7f954980e8c2960c8a5bcf23917cf4ddc9f010ad7",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "61b5242b-186b-43ae-ab35-8368a349cf46-4",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s10\\frame-04-at-9.46s.png",
+          "time": 9.46,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202164596,
+          "contentHash": "7fc1594f0dd3416bf639423fefce9e75c95eda84ad5c912e3d5e92795e56013a",
+          "revision": "ba77eb29-3788-4872-8248-93a85ef838d7",
+          "inputFingerprint": "840e924022017021d4c11dd7f954980e8c2960c8a5bcf23917cf4ddc9f010ad7",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "61b5242b-186b-43ae-ab35-8368a349cf46-5",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s10\\frame-05-at-11.35s.png",
+          "time": 11.35,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202164598,
+          "contentHash": "d2bfd99f4521352e87c5be5138ef309cdcee26b46fcef795b8bc25c4b8059bc0",
+          "revision": "ba77eb29-3788-4872-8248-93a85ef838d7",
+          "inputFingerprint": "840e924022017021d4c11dd7f954980e8c2960c8a5bcf23917cf4ddc9f010ad7",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "61b5242b-186b-43ae-ab35-8368a349cf46-6",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s10\\frame-06-at-13.25s.png",
+          "time": 13.25,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202164600,
+          "contentHash": "cc0d34663d25a18404054d0330ad4e1fa717dd11362ddd41efeb413cfbdcce63",
+          "revision": "ba77eb29-3788-4872-8248-93a85ef838d7",
+          "inputFingerprint": "840e924022017021d4c11dd7f954980e8c2960c8a5bcf23917cf4ddc9f010ad7",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "61b5242b-186b-43ae-ab35-8368a349cf46-7",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s10\\frame-07-at-15.14s.png",
+          "time": 15.14,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202164602,
+          "contentHash": "f6396aa1440aefe397f5519a3c371c652719ac5c11672b6d763a1265c4c16ac6",
+          "revision": "ba77eb29-3788-4872-8248-93a85ef838d7",
+          "inputFingerprint": "840e924022017021d4c11dd7f954980e8c2960c8a5bcf23917cf4ddc9f010ad7",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ],
+      "bc9d6a5a-2c9a-4513-bbe1-977de9d146ba": [],
+      "d91d1bf1-46ba-474d-85fc-4e23ffbae2d0": [
+        {
+          "scope": "full",
+          "id": "73ee149a-fccb-4a35-acad-4fbc41bd098c-0",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s03\\frame-00-at-5.06s.png",
+          "time": 5.06,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202465763,
+          "contentHash": "9617ff5e1a9e1c20de9190349096852ca34b350535fd758e200ac73b994f04a6",
+          "revision": "d91d1bf1-46ba-474d-85fc-4e23ffbae2d0",
+          "inputFingerprint": "b8412aa2b8a659d4b6fc05702be557105913fbe011ff3c2001539828e79f9657",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "73ee149a-fccb-4a35-acad-4fbc41bd098c-1",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s03\\frame-01-at-10.13s.png",
+          "time": 10.13,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202465768,
+          "contentHash": "a1ecd86341368bfd271d9c1c539f03385bd1e9a4840178f199e30ddb8974a3b4",
+          "revision": "d91d1bf1-46ba-474d-85fc-4e23ffbae2d0",
+          "inputFingerprint": "b8412aa2b8a659d4b6fc05702be557105913fbe011ff3c2001539828e79f9657",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "73ee149a-fccb-4a35-acad-4fbc41bd098c-2",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s03\\frame-02-at-15.19s.png",
+          "time": 15.19,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202465773,
+          "contentHash": "a0e76a94127ebb9cc422b8ed9992b6b5e075906a16ebbe5b6369ab429be58471",
+          "revision": "d91d1bf1-46ba-474d-85fc-4e23ffbae2d0",
+          "inputFingerprint": "b8412aa2b8a659d4b6fc05702be557105913fbe011ff3c2001539828e79f9657",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "73ee149a-fccb-4a35-acad-4fbc41bd098c-3",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s03\\frame-03-at-20.26s.png",
+          "time": 20.26,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202465785,
+          "contentHash": "06a14269ad6a06d416006766e554720b3d8cd7abe94570762db752d2efd0a4f8",
+          "revision": "d91d1bf1-46ba-474d-85fc-4e23ffbae2d0",
+          "inputFingerprint": "b8412aa2b8a659d4b6fc05702be557105913fbe011ff3c2001539828e79f9657",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "73ee149a-fccb-4a35-acad-4fbc41bd098c-4",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s03\\frame-04-at-25.32s.png",
+          "time": 25.32,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202465790,
+          "contentHash": "52bbcf8cb78e51eda03b13ea4effde3cef8b42fb0008b8501df8245464e04338",
+          "revision": "d91d1bf1-46ba-474d-85fc-4e23ffbae2d0",
+          "inputFingerprint": "b8412aa2b8a659d4b6fc05702be557105913fbe011ff3c2001539828e79f9657",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "73ee149a-fccb-4a35-acad-4fbc41bd098c-5",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s03\\frame-05-at-30.39s.png",
+          "time": 30.39,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202465794,
+          "contentHash": "5cf52e97c0ba7139fe9fe39de7554bdad98990bd1c6beaafcb8bde0d2740818c",
+          "revision": "d91d1bf1-46ba-474d-85fc-4e23ffbae2d0",
+          "inputFingerprint": "b8412aa2b8a659d4b6fc05702be557105913fbe011ff3c2001539828e79f9657",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "73ee149a-fccb-4a35-acad-4fbc41bd098c-6",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s03\\frame-06-at-35.45s.png",
+          "time": 35.45,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202465800,
+          "contentHash": "91212d7ee962926503f09a1fd57de875462291c82afaba8035d5a88a72620446",
+          "revision": "d91d1bf1-46ba-474d-85fc-4e23ffbae2d0",
+          "inputFingerprint": "b8412aa2b8a659d4b6fc05702be557105913fbe011ff3c2001539828e79f9657",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "73ee149a-fccb-4a35-acad-4fbc41bd098c-7",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s03\\frame-07-at-40.52s.png",
+          "time": 40.52,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202465806,
+          "contentHash": "11c0e9e9061dcfb5699e76ec307e102c781ea1b722c4b4944de43c8a43c6986e",
+          "revision": "d91d1bf1-46ba-474d-85fc-4e23ffbae2d0",
+          "inputFingerprint": "b8412aa2b8a659d4b6fc05702be557105913fbe011ff3c2001539828e79f9657",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ],
+      "659a4132-bdcb-4777-919a-a374c2132d27": [
+        {
+          "scope": "full",
+          "id": "1d9f3001-8ecc-448c-a730-053011c83518-0",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s04\\frame-00-at-8.08s.png",
+          "time": 8.08,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202484433,
+          "contentHash": "3ebf3d936c7ae19a1fbf90b2571bf478499684c6da64278b886578aa7ebbc948",
+          "revision": "659a4132-bdcb-4777-919a-a374c2132d27",
+          "inputFingerprint": "74354cc5f55f54a890c07a32df755e05a0659f5270ab363a14a8ea1e92fd86b7",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "1d9f3001-8ecc-448c-a730-053011c83518-1",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s04\\frame-01-at-16.16s.png",
+          "time": 16.16,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202484436,
+          "contentHash": "d80d6ce350551a4a3904aa7b397b643a68442e91e80909c0940a9631c8a3af50",
+          "revision": "659a4132-bdcb-4777-919a-a374c2132d27",
+          "inputFingerprint": "74354cc5f55f54a890c07a32df755e05a0659f5270ab363a14a8ea1e92fd86b7",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "1d9f3001-8ecc-448c-a730-053011c83518-2",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s04\\frame-02-at-24.24s.png",
+          "time": 24.24,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202484440,
+          "contentHash": "cc6250737fb5611f97002ba2e22ff3ef431dad73d60a738322a6b586fad8598b",
+          "revision": "659a4132-bdcb-4777-919a-a374c2132d27",
+          "inputFingerprint": "74354cc5f55f54a890c07a32df755e05a0659f5270ab363a14a8ea1e92fd86b7",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "1d9f3001-8ecc-448c-a730-053011c83518-3",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s04\\frame-03-at-32.32s.png",
+          "time": 32.32,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202484443,
+          "contentHash": "1f3a421ab30a37c933a23e5c3ef6767414b1f6a90b9fddf971bac0f279672ac2",
+          "revision": "659a4132-bdcb-4777-919a-a374c2132d27",
+          "inputFingerprint": "74354cc5f55f54a890c07a32df755e05a0659f5270ab363a14a8ea1e92fd86b7",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "1d9f3001-8ecc-448c-a730-053011c83518-4",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s04\\frame-04-at-40.39s.png",
+          "time": 40.39,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202484447,
+          "contentHash": "2b6b24509717dd1bf64032bdabf6e49ffb3b7408ded4d95368c7de5eebd8b117",
+          "revision": "659a4132-bdcb-4777-919a-a374c2132d27",
+          "inputFingerprint": "74354cc5f55f54a890c07a32df755e05a0659f5270ab363a14a8ea1e92fd86b7",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "1d9f3001-8ecc-448c-a730-053011c83518-5",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s04\\frame-05-at-48.47s.png",
+          "time": 48.47,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202484452,
+          "contentHash": "051205bc490a8bc935c5b212f55fffa80ef488a5071269b1a3e6354eb9a87f22",
+          "revision": "659a4132-bdcb-4777-919a-a374c2132d27",
+          "inputFingerprint": "74354cc5f55f54a890c07a32df755e05a0659f5270ab363a14a8ea1e92fd86b7",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "1d9f3001-8ecc-448c-a730-053011c83518-6",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s04\\frame-06-at-56.55s.png",
+          "time": 56.55,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202484459,
+          "contentHash": "8918d77f29925970775a29ce74a07880732e48bd0405a9e1a5dce75ad8ef7e86",
+          "revision": "659a4132-bdcb-4777-919a-a374c2132d27",
+          "inputFingerprint": "74354cc5f55f54a890c07a32df755e05a0659f5270ab363a14a8ea1e92fd86b7",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "1d9f3001-8ecc-448c-a730-053011c83518-7",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s04\\frame-07-at-64.63s.png",
+          "time": 64.63,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202484465,
+          "contentHash": "955139d5607cae19b5d0a9eafb1548bdac4a62dd20b8c3db8a1d4d2d0bc3ad23",
+          "revision": "659a4132-bdcb-4777-919a-a374c2132d27",
+          "inputFingerprint": "74354cc5f55f54a890c07a32df755e05a0659f5270ab363a14a8ea1e92fd86b7",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ],
+      "172676ce-8860-4591-99d9-2dda5cb475f6": [
+        {
+          "scope": "full",
+          "id": "8b0f6134-2496-488c-b352-272025dbbd86-0",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s11\\frame-00-at-3.78s.png",
+          "time": 3.78,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202496974,
+          "contentHash": "33183db88ed05e4dab70ced9ffedd14e9cbd9f69c1e85cec19ea5e30489a7734",
+          "revision": "172676ce-8860-4591-99d9-2dda5cb475f6",
+          "inputFingerprint": "4f5809765af8b48b3e238efea54c38abb8ff0bf9d05f7c4012aa48e7e75f2f1d",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "8b0f6134-2496-488c-b352-272025dbbd86-1",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s11\\frame-01-at-7.55s.png",
+          "time": 7.55,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202496977,
+          "contentHash": "1103d2980b9215a2d791eb9dbdb4a754485f736fa25c9682e30192ee8c88636e",
+          "revision": "172676ce-8860-4591-99d9-2dda5cb475f6",
+          "inputFingerprint": "4f5809765af8b48b3e238efea54c38abb8ff0bf9d05f7c4012aa48e7e75f2f1d",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "8b0f6134-2496-488c-b352-272025dbbd86-2",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s11\\frame-02-at-11.33s.png",
+          "time": 11.33,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202496981,
+          "contentHash": "7cea5e3a50cddf51fbf442eac15d4cd7eb5f052d6e372b8d4c0502a6ba973f1b",
+          "revision": "172676ce-8860-4591-99d9-2dda5cb475f6",
+          "inputFingerprint": "4f5809765af8b48b3e238efea54c38abb8ff0bf9d05f7c4012aa48e7e75f2f1d",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "8b0f6134-2496-488c-b352-272025dbbd86-3",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s11\\frame-03-at-15.11s.png",
+          "time": 15.11,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202496985,
+          "contentHash": "a2697f8ece89f6af16348fc41ca32fbeb3022df71a4cf59a028d70c639b15623",
+          "revision": "172676ce-8860-4591-99d9-2dda5cb475f6",
+          "inputFingerprint": "4f5809765af8b48b3e238efea54c38abb8ff0bf9d05f7c4012aa48e7e75f2f1d",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "8b0f6134-2496-488c-b352-272025dbbd86-4",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s11\\frame-04-at-18.88s.png",
+          "time": 18.88,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202496990,
+          "contentHash": "6a6bc6d6422a8cfa42063da3a17cc89879b234bfb91713e97e93cfc48cac3def",
+          "revision": "172676ce-8860-4591-99d9-2dda5cb475f6",
+          "inputFingerprint": "4f5809765af8b48b3e238efea54c38abb8ff0bf9d05f7c4012aa48e7e75f2f1d",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "8b0f6134-2496-488c-b352-272025dbbd86-5",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s11\\frame-05-at-22.66s.png",
+          "time": 22.66,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202496997,
+          "contentHash": "eca3288549f59752af4c1a8e13983a137952c62fd14e878869f57860cbf1b244",
+          "revision": "172676ce-8860-4591-99d9-2dda5cb475f6",
+          "inputFingerprint": "4f5809765af8b48b3e238efea54c38abb8ff0bf9d05f7c4012aa48e7e75f2f1d",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "8b0f6134-2496-488c-b352-272025dbbd86-6",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s11\\frame-06-at-26.44s.png",
+          "time": 26.44,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202496999,
+          "contentHash": "a4e553ade2b5443efd59027c3c80e6ff8a03a8c2a37ca6b7cbe415bb92d9b989",
+          "revision": "172676ce-8860-4591-99d9-2dda5cb475f6",
+          "inputFingerprint": "4f5809765af8b48b3e238efea54c38abb8ff0bf9d05f7c4012aa48e7e75f2f1d",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "8b0f6134-2496-488c-b352-272025dbbd86-7",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s11\\frame-07-at-30.21s.png",
+          "time": 30.21,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202497001,
+          "contentHash": "4c2f1fda33ae471ad01fca89278f9c989d202a1c08db724ec2e3b7a4e8c54b4e",
+          "revision": "172676ce-8860-4591-99d9-2dda5cb475f6",
+          "inputFingerprint": "4f5809765af8b48b3e238efea54c38abb8ff0bf9d05f7c4012aa48e7e75f2f1d",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ],
+      "05afd62d-215c-41ec-9c3b-200fc053b4c9": [
+        {
+          "scope": "full",
+          "id": "d2f36ce4-eb8d-4b9a-9513-600051bcbd73-0",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s04b\\frame-00-at-67s.png",
+          "time": 67,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202517800,
+          "contentHash": "0f04adc5e423072e158618f64ba7f1f300281a81255594b1732d2c85c75b6a70",
+          "revision": "05afd62d-215c-41ec-9c3b-200fc053b4c9",
+          "inputFingerprint": "74354cc5f55f54a890c07a32df755e05a0659f5270ab363a14a8ea1e92fd86b7",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "d2f36ce4-eb8d-4b9a-9513-600051bcbd73-1",
+          "image": "E:\\pdf books\\josna pograming\\video\\snap\\s04b\\frame-01-at-71.5s.png",
+          "time": 71.5,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1794202517806,
+          "contentHash": "58144f6390bec224ea7fb92fbb40abe890161af622d5965a115ce77d631b4ef9",
+          "revision": "05afd62d-215c-41ec-9c3b-200fc053b4c9",
+          "inputFingerprint": "74354cc5f55f54a890c07a32df755e05a0659f5270ab363a14a8ea1e92fd86b7",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ]
+    },
+    "unversioned": [
+      {
+        "scope": "full",
+        "id": "91889168-4c7a-4783-822e-d5d5c95a017c-0",
+        "image": "E:\\pdf books\\josna pograming\\video\\snap\\s06\\frame-00-at-4s.png",
+        "time": 4,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1794201899323,
+        "contentHash": "2e03949e7cd3cbd052dd40898ff74b073549710c2b162faa7a3823e806291caf",
+        "revision": null,
+        "inputFingerprint": "22544be0c8a10b0a695bafc0928247930f5e24ae270ae443e43ad398f4af300b",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "91889168-4c7a-4783-822e-d5d5c95a017c-1",
+        "image": "E:\\pdf books\\josna pograming\\video\\snap\\s06\\frame-01-at-14s.png",
+        "time": 14,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1794201899323,
+        "contentHash": "b2b6cdcc382380e37efa99bb86bf03d1dfda71bbb649d934568157623bf87ed6",
+        "revision": null,
+        "inputFingerprint": "22544be0c8a10b0a695bafc0928247930f5e24ae270ae443e43ad398f4af300b",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "91889168-4c7a-4783-822e-d5d5c95a017c-2",
+        "image": "E:\\pdf books\\josna pograming\\video\\snap\\s06\\frame-02-at-26s.png",
+        "time": 26,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1794201899323,
+        "contentHash": "1c9931dd6671831dee616dd9c6f7a59b2fd7b9b3a0f29deee8e1696bce62f7f6",
+        "revision": null,
+        "inputFingerprint": "22544be0c8a10b0a695bafc0928247930f5e24ae270ae443e43ad398f4af300b",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "91889168-4c7a-4783-822e-d5d5c95a017c-3",
+        "image": "E:\\pdf books\\josna pograming\\video\\snap\\s06\\frame-03-at-35s.png",
+        "time": 35,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1794201899323,
+        "contentHash": "35a9af551e5fa9a1257f572320b051a7321b6e38cee1a5b129af304c1f7a179a",
+        "revision": null,
+        "inputFingerprint": "22544be0c8a10b0a695bafc0928247930f5e24ae270ae443e43ad398f4af300b",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "91889168-4c7a-4783-822e-d5d5c95a017c-4",
+        "image": "E:\\pdf books\\josna pograming\\video\\snap\\s06\\frame-04-at-54s.png",
+        "time": 54,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1794201899324,
+        "contentHash": "2f313aee3440a2cc844b1a3b74108bc978617ce71a44276c8f419d3802a8bf22",
+        "revision": null,
+        "inputFingerprint": "22544be0c8a10b0a695bafc0928247930f5e24ae270ae443e43ad398f4af300b",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "91889168-4c7a-4783-822e-d5d5c95a017c-5",
+        "image": "E:\\pdf books\\josna pograming\\video\\snap\\s06\\frame-05-at-72s.png",
+        "time": 72,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1794201899324,
+        "contentHash": "4e6311d549d9ee70b4ca3b3a7f6f41658e8dfb3b885f45304ab1a71ae801f241",
+        "revision": null,
+        "inputFingerprint": "22544be0c8a10b0a695bafc0928247930f5e24ae270ae443e43ad398f4af300b",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "renders": {
+    "latest": {
+      "id": "64bd181a-49bc-4ddb-8fd8-c2178cc263ac",
+      "completedAt": 1794203389855,
+      "output": "E:\\pdf books\\josna pograming\\video\\hf\\renders\\s11.mp4",
+      "status": "completed",
+      "revision": "05afd62d-215c-41ec-9c3b-200fc053b4c9"
+    },
+    "retainedRevisions": [
+      "05afd62d-215c-41ec-9c3b-200fc053b4c9",
+      "3ed7aa5d-90e8-4803-8724-2a3683148055"
+    ]
+  },
+  "pendingArtifactCleanup": []
+}

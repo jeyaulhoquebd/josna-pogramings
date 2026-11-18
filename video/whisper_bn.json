@@ -1,0 +1,2793 @@
+{
+	"systeminfo": "WHISPER : VITISAI = 0 | COREML = 0 | OPENVINO = 0 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | OPENMP = 1 | REPACK = 1 | ",
+	"model": {
+		"type": "small",
+		"multilingual": true,
+		"vocab": 51865,
+		"audio": {
+			"ctx": 1500,
+			"state": 768,
+			"head": 12,
+			"layer": 12
+		},
+		"text": {
+			"ctx": 448,
+			"state": 768,
+			"head": 12,
+			"layer": 12
+		},
+		"mels": 80,
+		"ftype": 1
+	},
+	"params": {
+		"model": "C:\\Users\\Lenovo\\AppData\\Local\\Programs\\whisper.cpp\\models\\ggml-small.bin",
+		"language": "bn",
+		"translate": false
+	},
+	"result": {
+		"language": "bn"
+	},
+	"transcription": [
+		{
+			"timestamps": {
+				"from": "00:00:00,000",
+				"to": "00:00:05,400"
+			},
+			"offsets": {
+				"from": 0,
+				"to": 5400
+			},
+			"text": " మార్ట్ట్ మార్ట్ట్ మార్ట్ మార్ట్ మార్ట్ మార్ట్"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:05,400",
+				"to": "00:00:19,440"
+			},
+			"offsets": {
+				"from": 5400,
+				"to": 19440
+			},
+			"text": " మార్ట్ మార్ట్ మార్ట్ మార్ట్ మార్ట్ మార్ట్"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:19,440",
+				"to": "00:00:30,000"
+			},
+			"offsets": {
+				"from": 19440,
+				"to": 30000
+			},
+			"text": " మార్ట్ మార్ట్ మార్ట్ మార్ట్ మ"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:30,000",
+				"to": "00:00:34,130"
+			},
+			"offsets": {
+				"from": 30000,
+				"to": 34130
+			},
+			"text": " आपनी लेखें बंगलाई, और जोचना भीटोरे भीटोरे"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:34,130",
+				"to": "00:00:35,000"
+			},
+			"offsets": {
+				"from": 34130,
+				"to": 35000
+			},
+			"text": " शेटा के पाइतने बोदले चालाई,"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:35,000",
+				"to": "00:00:36,190"
+			},
+			"offsets": {
+				"from": 35000,
+				"to": 36190
+			},
+			"text": " पाइतन हो लो प्रितिविर शब्चे जणो प्रियो"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:36,190",
+				"to": "00:00:37,220"
+			},
+			"offsets": {
+				"from": 36190,
+				"to": 37220
+			},
+			"text": " प्रियो प्रियो प्रियो प्रियो प्रियो प्रियो"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:37,220",
+				"to": "00:00:39,000"
+			},
+			"offsets": {
+				"from": 37220,
+				"to": 39000
+			},
+			"text": " प्रियो बाशागो लो एक टी,"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:39,000",
+				"to": "00:00:39,000"
+			},
+			"offsets": {
+				"from": 39000,
+				"to": 39000
+			},
+			"text": " आर क्रित्रिम बुद्द्यम"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:39,000",
+				"to": "00:00:44,850"
+			},
+			"offsets": {
+				"from": 39000,
+				"to": 44850
+			},
+			"text": " आर क्रित्रीम बुद्द्यमद्दार, बेशिर बाख काजाई"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:44,850",
+				"to": "00:00:50,430"
+			},
+			"offsets": {
+				"from": 44850,
+				"to": 50430
+			},
+			"text": " पाइतनेई, ताई जोचना शिकले आपनी शुद आक्ता"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:50,430",
+				"to": "00:00:57,000"
+			},
+			"offsets": {
+				"from": 50430,
+				"to": 57000
+			},
+			"text": " बाशा शिक्चना पाइतने पूरो जगोते डर्जा खूल्चन,"
+		},
+		{
+			"timestamps": {
+				"from": "00:00:57,000",
+				"to": "00:00:59,480"
+			},
+			"offsets": {
+				"from": 57000,
+				"to": 59480
+			},
+			"text": " Jochna, shankha lekha jae bangla onke."
+		},
+		{
+			"timestamps": {
+				"from": "00:00:59,480",
+				"to": "00:01:02,250"
+			},
+			"offsets": {
+				"from": 59480,
+				"to": 62250
+			},
+			"text": " Bhul hule, Jochna banglae boledai kon"
+		},
+		{
+			"timestamps": {
+				"from": "00:01:02,250",
+				"to": "00:01:03,280"
+			},
+			"offsets": {
+				"from": 62250,
+				"to": 63280
+			},
+			"text": " laine ki bhul."
+		},
+		{
+			"timestamps": {
+				"from": "00:01:03,280",
+				"to": "00:01:06,880"
+			},
+			"offsets": {
+				"from": 63280,
+				"to": 66880
+			},
+			"text": " Arache Poneroti bangla part, ekti shampurno"
+		},
+		{
+			"timestamps": {
+				"from": "00:01:06,880",
+				"to": "00:01:09,670"
+			},
+			"offsets": {
+				"from": 66880,
+				"to": 69670
+			},
+			"text": " boy, ar visual studio koder motu nijosho"
+		},
+		{
+			"timestamps": {
+				"from": "00:01:09,670",
+				"to": "00:01:10,320"
+			},
+			"offsets": {
+				"from": 69670,
+				"to": 70320
+			},
+			"text": " editor."
+		},
+		{
+			"timestamps": {
+				"from": "00:01:10,320",
+				"to": "00:01:13,240"
+			},
+			"offsets": {
+				"from": 70320,
+				"to": 73240
+			},
+			"text": " Prothom kaaj, Jochna download kora."
+		},
+		{
+			"timestamps": {
+				"from": "00:01:13,240",
+				"to": "00:01:16,150"
+			},
+			"offsets": {
+				"from": 73240,
+				"to": 76150
+			},
+			"text": " Apna computerer browser khulun, jamun"
+		},
+		{
+			"timestamps": {
+				"from": "00:01:16,150",
+				"to": "00:01:17,240"
+			},
+			"offsets": {
+				"from": 76150,
+				"to": 77240
+			},
+			"text": " chrome ba edge."
+		},
+		{
+			"timestamps": {
+				"from": "00:01:17,240",
+				"to": "00:01:22,010"
+			},
+			"offsets": {
+				"from": 77240,
+				"to": 82010
+			},
+			"text": " Upore thikanar ghare likhun, Jochna.pages.dev,"
+		},
+		{
+			"timestamps": {
+				"from": "00:01:22,010",
+				"to": "00:01:23,400"
+			},
+			"offsets": {
+				"from": 82010,
+				"to": 83400
+			},
+			"text": " tapar enter chapun."
+		},
+		{
+			"timestamps": {
+				"from": "00:01:23,400",
+				"to": "00:01:25,320"
+			},
+			"offsets": {
+				"from": 83400,
+				"to": 85320
+			},
+			"text": " Jochna website khule jabe."
+		},
+		{
+			"timestamps": {
+				"from": "00:01:25,320",
+				"to": "00:01:27,990"
+			},
+			"offsets": {
+				"from": 85320,
+				"to": 87990
+			},
+			"text": " Upo rei dekben, shonali ronger ekti boro"
+		},
+		{
+			"timestamps": {
+				"from": "00:01:27,990",
+				"to": "00:01:30,400"
+			},
+			"offsets": {
+				"from": 87990,
+				"to": 90400
+			},
+			"text": " botam, windowser jonno download."
+		},
+		{
+			"timestamps": {
+				"from": "00:01:30,400",
+				"to": "00:01:31,920"
+			},
+			"offsets": {
+				"from": 90400,
+				"to": 91920
+			},
+			"text": " Ehi gota me klikkorun."
+		},
+		{
+			"timestamps": {
+				"from": "00:01:31,920",
+				"to": "00:01:34,790"
+			},
+			"offsets": {
+				"from": 91920,
+				"to": 94790
+			},
+			"text": " File T matro 2 megabyteer motu, tai kwaek"
+		},
+		{
+			"timestamps": {
+				"from": "00:01:34,790",
+				"to": "00:01:36,120"
+			},
+			"offsets": {
+				"from": 94790,
+				"to": 96120
+			},
+			"text": " sekende hi neme jabe."
+		},
+		{
+			"timestamps": {
+				"from": "00:01:36,120",
+				"to": "00:01:38,760"
+			},
+			"offsets": {
+				"from": 96120,
+				"to": 98760
+			},
+			"text": " File ne nam habe, Jochna set up."
+		},
+		{
+			"timestamps": {
+				"from": "00:01:38,760",
+				"to": "00:01:41,240"
+			},
+			"offsets": {
+				"from": 98760,
+				"to": 101240
+			},
+			"text": " Eta shadharano to apna downloads foldere"
+		},
+		{
+			"timestamps": {
+				"from": "00:01:41,240",
+				"to": "00:01:41,880"
+			},
+			"offsets": {
+				"from": 101240,
+				"to": 101880
+			},
+			"text": " thake."
+		},
+		{
+			"timestamps": {
+				"from": "00:01:41,880",
+				"to": "00:01:43,750"
+			},
+			"offsets": {
+				"from": 101880,
+				"to": 103750
+			},
+			"text": " Ekta kotha mone rakben, Jochna"
+		},
+		{
+			"timestamps": {
+				"from": "00:01:43,750",
+				"to": "00:01:46,350"
+			},
+			"offsets": {
+				"from": 103750,
+				"to": 106350
+			},
+			"text": " installer akhun shudhu windows computere"
+		},
+		{
+			"timestamps": {
+				"from": "00:01:46,350",
+				"to": "00:01:47,000"
+			},
+			"offsets": {
+				"from": 106350,
+				"to": 107000
+			},
+			"text": " jonno."
+		},
+		{
+			"timestamps": {
+				"from": "00:01:47,000",
+				"to": "00:01:49,670"
+			},
+			"offsets": {
+				"from": 107000,
+				"to": 109670
+			},
+			"text": " Apna jodi Mac ba mobile thake, chinta"
+		},
+		{
+			"timestamps": {
+				"from": "00:01:49,670",
+				"to": "00:01:50,120"
+			},
+			"offsets": {
+				"from": 109670,
+				"to": 110120
+			},
+			"text": " nei."
+		},
+		{
+			"timestamps": {
+				"from": "00:01:50,120",
+				"to": "00:01:52,430"
+			},
+			"offsets": {
+				"from": 110120,
+				"to": 112430
+			},
+			"text": " Videor sheshet dike dekha bo, kichu"
+		},
+		{
+			"timestamps": {
+				"from": "00:01:52,430",
+				"to": "00:01:55,060"
+			},
+			"offsets": {
+				"from": 112430,
+				"to": 115060
+			},
+			"text": " install na korei kibhabe browsere Jochna"
+		},
+		{
+			"timestamps": {
+				"from": "00:01:55,060",
+				"to": "00:01:56,000"
+			},
+			"offsets": {
+				"from": 115060,
+				"to": 116000
+			},
+			"text": " chalano jai."
+		},
+		{
+			"timestamps": {
+				"from": "00:01:56,000",
+				"to": "00:01:57,920"
+			},
+			"offsets": {
+				"from": 116000,
+				"to": 117920
+			},
+			"text": " Ebar install kora pala."
+		},
+		{
+			"timestamps": {
+				"from": "00:01:57,920",
+				"to": "00:01:59,940"
+			},
+			"offsets": {
+				"from": 117920,
+				"to": 119940
+			},
+			"text": " Download hawa Jochna set up filee"
+		},
+		{
+			"timestamps": {
+				"from": "00:01:59,940",
+				"to": "00:02:01,320"
+			},
+			"offsets": {
+				"from": 119940,
+				"to": 121320
+			},
+			"text": " double klikkorun."
+		},
+		{
+			"timestamps": {
+				"from": "00:02:01,320",
+				"to": "00:02:03,800"
+			},
+			"offsets": {
+				"from": 121320,
+				"to": 123800
+			},
+			"text": " Prothom ba windows ekta neel ronger satur"
+		},
+		{
+			"timestamps": {
+				"from": "00:02:03,800",
+				"to": "00:02:05,280"
+			},
+			"offsets": {
+				"from": 123800,
+				"to": 125280
+			},
+			"text": " ko bharta dekha te pare."
+		},
+		{
+			"timestamps": {
+				"from": "00:02:05,280",
+				"to": "00:02:07,520"
+			},
+			"offsets": {
+				"from": 125280,
+				"to": 127520
+			},
+			"text": " Windows protected your PC."
+		},
+		{
+			"timestamps": {
+				"from": "00:02:07,520",
+				"to": "00:02:08,480"
+			},
+			"offsets": {
+				"from": 127520,
+				"to": 128480
+			},
+			"text": " Bhai pa benna."
+		},
+		{
+			"timestamps": {
+				"from": "00:02:08,480",
+				"to": "00:02:10,790"
+			},
+			"offsets": {
+				"from": 128480,
+				"to": 130790
+			},
+			"text": " Notun softwaree windows eta pry dekha"
+		},
+		{
+			"timestamps": {
+				"from": "00:02:10,790",
+				"to": "00:02:11,280"
+			},
+			"offsets": {
+				"from": 130790,
+				"to": 131280
+			},
+			"text": " hai."
+		},
+		{
+			"timestamps": {
+				"from": "00:02:11,280",
+				"to": "00:02:14,200"
+			},
+			"offsets": {
+				"from": 131280,
+				"to": 134200
+			},
+			"text": " Lekha niche more info lekhae klikkorun."
+		},
+		{
+			"timestamps": {
+				"from": "00:02:14,200",
+				"to": "00:02:17,040"
+			},
+			"offsets": {
+				"from": 134200,
+				"to": 137040
+			},
+			"text": " Tapar run anyway botam ek klikkorun."
+		},
+		{
+			"timestamps": {
+				"from": "00:02:17,040",
+				"to": "00:02:19,320"
+			},
+			"offsets": {
+				"from": 137040,
+				"to": 139320
+			},
+			"text": " Ebar Jochnar installer khulbe."
+		},
+		{
+			"timestamps": {
+				"from": "00:02:19,320",
+				"to": "00:02:20,600"
+			},
+			"offsets": {
+				"from": 139320,
+				"to": 140600
+			},
+			"text": " Purota banglae."
+		},
+		{
+			"timestamps": {
+				"from": "00:02:20,600",
+				"to": "00:02:22,960"
+			},
+			"offsets": {
+				"from": 140600,
+				"to": 142960
+			},
+			"text": " Ekha ne koi ekta tick dewa ghora chhe."
+		},
+		{
+			"timestamps": {
+				"from": "00:02:22,960",
+				"to": "00:02:24,320"
+			},
+			"offsets": {
+				"from": 142960,
+				"to": 144320
+			},
+			"text": " Prothom ta python."
+		},
+		{
+			"timestamps": {
+				"from": "00:02:24,320",
+				"to": "00:02:26,300"
+			},
+			"offsets": {
+				"from": 144320,
+				"to": 146300
+			},
+			"text": " Apna computere python na tha klhe"
+		},
+		{
+			"timestamps": {
+				"from": "00:02:26,300",
+				"to": "00:02:29,080"
+			},
+			"offsets": {
+				"from": 146300,
+				"to": 149080
+			},
+			"text": " installer nijai sheta namie bo shihe debe."
+		},
+		{
+			"timestamps": {
+				"from": "00:02:29,080",
+				"to": "00:02:32,480"
+			},
+			"offsets": {
+				"from": 149080,
+				"to": 152480
+			},
+			"text": " Ebar chhe .jn filee Jochnar icon."
+		},
+		{
+			"timestamps": {
+				"from": "00:02:32,480",
+				"to": "00:02:35,960"
+			},
+			"offsets": {
+				"from": 152480,
+				"to": 155960
+			},
+			"text": " Jochnar coder filee sheshet hake .jn."
+		},
+		{
+			"timestamps": {
+				"from": "00:02:35,960",
+				"to": "00:02:39,280"
+			},
+			"offsets": {
+				"from": 155960,
+				"to": 159280
+			},
+			"text": " Tapar desktope Jochna editore shortcut."
+		},
+		{
+			"timestamps": {
+				"from": "00:02:39,280",
+				"to": "00:02:42,480"
+			},
+			"offsets": {
+				"from": 159280,
+				"to": 162480
+			},
+			"text": " Ar visual studio coder Jochna extension."
+		},
+		{
+			"timestamps": {
+				"from": "00:02:42,480",
+				"to": "00:02:45,280"
+			},
+			"offsets": {
+				"from": 162480,
+				"to": 165280
+			},
+			"text": " Ar apni jodi pare AI ar data nye kachkotte"
+		},
+		{
+			"timestamps": {
+				"from": "00:02:45,280",
+				"to": "00:02:45,960"
+			},
+			"offsets": {
+				"from": 165280,
+				"to": 165960
+			},
+			"text": " chan."
+		},
+		{
+			"timestamps": {
+				"from": "00:02:45,960",
+				"to": "00:02:47,440"
+			},
+			"offsets": {
+				"from": 165960,
+				"to": 167440
+			},
+			"text": " Shesher ghare tick din."
+		},
+		{
+			"timestamps": {
+				"from": "00:02:47,440",
+				"to": "00:02:49,760"
+			},
+			"offsets": {
+				"from": 167440,
+				"to": 169760
+			},
+			"text": " Ed jurno ektu beshi download lage."
+		},
+		{
+			"timestamps": {
+				"from": "00:02:49,760",
+				"to": "00:02:51,440"
+			},
+			"offsets": {
+				"from": 169760,
+				"to": 171440
+			},
+			"text": " Ta chai le pareo kora jai."
+		},
+		{
+			"timestamps": {
+				"from": "00:02:51,440",
+				"to": "00:02:53,660"
+			},
+			"offsets": {
+				"from": 171440,
+				"to": 173660
+			},
+			"text": " Shab kichu thik tha klhe niche install"
+		},
+		{
+			"timestamps": {
+				"from": "00:02:53,660",
+				"to": "00:02:55,280"
+			},
+			"offsets": {
+				"from": 173660,
+				"to": 175280
+			},
+			"text": " koro botam ek klikkorun."
+		},
+		{
+			"timestamps": {
+				"from": "00:02:55,280",
+				"to": "00:02:57,950"
+			},
+			"offsets": {
+				"from": 175280,
+				"to": 177950
+			},
+			"text": " Install hote ektheke koi ek minute lakte"
+		},
+		{
+			"timestamps": {
+				"from": "00:02:57,950",
+				"to": "00:02:58,240"
+			},
+			"offsets": {
+				"from": 177950,
+				"to": 178240
+			},
+			"text": " pare."
+		},
+		{
+			"timestamps": {
+				"from": "00:02:58,240",
+				"to": "00:03:00,440"
+			},
+			"offsets": {
+				"from": 178240,
+				"to": 180440
+			},
+			"text": " Interneter goti rupo nirbhar pare."
+		},
+		{
+			"timestamps": {
+				"from": "00:03:00,440",
+				"to": "00:03:02,950"
+			},
+			"offsets": {
+				"from": 180440,
+				"to": 182950
+			},
+			"text": " Shesh hole lekha ashbe Jochnar install"
+		},
+		{
+			"timestamps": {
+				"from": "00:03:02,950",
+				"to": "00:03:03,840"
+			},
+			"offsets": {
+				"from": 182950,
+				"to": 183840
+			},
+			"text": " hoye chhe."
+		},
+		{
+			"timestamps": {
+				"from": "00:03:03,840",
+				"to": "00:03:06,350"
+			},
+			"offsets": {
+				"from": 183840,
+				"to": 186350
+			},
+			"text": " Akhuni Jochnar editor kholo ghare tick"
+		},
+		{
+			"timestamps": {
+				"from": "00:03:06,350",
+				"to": "00:03:08,640"
+			},
+			"offsets": {
+				"from": 186350,
+				"to": 188640
+			},
+			"text": " rekhhe shesh botam ek klikkorun."
+		},
+		{
+			"timestamps": {
+				"from": "00:03:08,640",
+				"to": "00:03:11,160"
+			},
+			"offsets": {
+				"from": 188640,
+				"to": 191160
+			},
+			"text": " Install sheshe Jochnar editor nijai khule"
+		},
+		{
+			"timestamps": {
+				"from": "00:03:11,160",
+				"to": "00:03:11,680"
+			},
+			"offsets": {
+				"from": 191160,
+				"to": 191680
+			},
+			"text": " jabe."
+		},
+		{
+			"timestamps": {
+				"from": "00:03:11,680",
+				"to": "00:03:14,560"
+			},
+			"offsets": {
+				"from": 191680,
+				"to": 194560
+			},
+			"text": " Pare jkona shomai khulte desktope Jochnar"
+		},
+		{
+			"timestamps": {
+				"from": "00:03:14,560",
+				"to": "00:03:16,920"
+			},
+			"offsets": {
+				"from": 194560,
+				"to": 196920
+			},
+			"text": " editor icone double klikkorun."
+		},
+		{
+			"timestamps": {
+				"from": "00:03:16,920",
+				"to": "00:03:19,160"
+			},
+			"offsets": {
+				"from": 196920,
+				"to": 199160
+			},
+			"text": " Jara visual studio coder dekhhe chen."
+		},
+		{
+			"timestamps": {
+				"from": "00:03:19,160",
+				"to": "00:03:21,480"
+			},
+			"offsets": {
+				"from": 199160,
+				"to": 201480
+			},
+			"text": " Ta der kachhe echa khoop chena lagbe."
+		},
+		{
+			"timestamps": {
+				"from": "00:03:21,480",
+				"to": "00:03:24,150"
+			},
+			"offsets": {
+				"from": 201480,
+				"to": 204150
+			},
+			"text": " Karun erbhi tore achhe visual studio"
+		},
+		{
+			"timestamps": {
+				"from": "00:03:24,150",
+				"to": "00:03:25,640"
+			},
+			"offsets": {
+				"from": 204150,
+				"to": 205640
+			},
+			"text": " coder nijer editor."
+		},
+		{
+			"timestamps": {
+				"from": "00:03:25,640",
+				"to": "00:03:27,520"
+			},
+			"offsets": {
+				"from": 205640,
+				"to": 207520
+			},
+			"text": " Chodun jayga gulu chineni."
+		},
+		{
+			"timestamps": {
+				"from": "00:03:27,520",
+				"to": "00:03:29,320"
+			},
+			"offsets": {
+				"from": 207520,
+				"to": 209320
+			},
+			"text": " Bampashe explorer."
+		},
+		{
+			"timestamps": {
+				"from": "00:03:29,320",
+				"to": "00:03:32,240"
+			},
+			"offsets": {
+				"from": 209320,
+				"to": 212240
+			},
+			"text": " Ekane apna shab file ar folder thake."
+		},
+		{
+			"timestamps": {
+				"from": "00:03:32,240",
+				"to": "00:03:34,840"
+			},
+			"offsets": {
+				"from": 212240,
+				"to": 214840
+			},
+			"text": " Machkhane bodho jayga tay code likben."
+		},
+		{
+			"timestamps": {
+				"from": "00:03:34,840",
+				"to": "00:03:37,840"
+			},
+			"offsets": {
+				"from": 214840,
+				"to": 217840
+			},
+			"text": " Upore dun kone shobuj chala ho botam."
+		},
+		{
+			"timestamps": {
+				"from": "00:03:37,840",
+				"to": "00:03:39,160"
+			},
+			"offsets": {
+				"from": 217840,
+				"to": 219160
+			},
+			"text": " Niche terminal."
+		},
+		{
+			"timestamps": {
+				"from": "00:03:39,160",
+				"to": "00:03:40,960"
+			},
+			"offsets": {
+				"from": 219160,
+				"to": 220960
+			},
+			"text": " Jaykhane program er phala phala dekhah"
+		},
+		{
+			"timestamps": {
+				"from": "00:03:40,960",
+				"to": "00:03:41,360"
+			},
+			"offsets": {
+				"from": 220960,
+				"to": 221360
+			},
+			"text": " jay."
+		},
+		{
+			"timestamps": {
+				"from": "00:03:41,360",
+				"to": "00:03:43,820"
+			},
+			"offsets": {
+				"from": 221360,
+				"to": 223820
+			},
+			"text": " Ar ekdom Bampashe shari te achhe"
+		},
+		{
+			"timestamps": {
+				"from": "00:03:43,820",
+				"to": "00:03:44,560"
+			},
+			"offsets": {
+				"from": 223820,
+				"to": 224560
+			},
+			"text": " explorer."
+		},
+		{
+			"timestamps": {
+				"from": "00:03:44,560",
+				"to": "00:03:46,520"
+			},
+			"offsets": {
+				"from": 224560,
+				"to": 226520
+			},
+			"text": " Patshala ar boyer botam."
+		},
+		{
+			"timestamps": {
+				"from": "00:03:46,520",
+				"to": "00:03:48,760"
+			},
+			"offsets": {
+				"from": 226520,
+				"to": 228760
+			},
+			"text": " Apna shab ka jamatha ke documents"
+		},
+		{
+			"timestamps": {
+				"from": "00:03:48,760",
+				"to": "00:03:51,500"
+			},
+			"offsets": {
+				"from": 228760,
+				"to": 231500
+			},
+			"text": " folder er bhi tore Jochnar namer folder"
+		},
+		{
+			"timestamps": {
+				"from": "00:03:51,500",
+				"to": "00:03:51,720"
+			},
+			"offsets": {
+				"from": 231500,
+				"to": 231720
+			},
+			"text": " re."
+		},
+		{
+			"timestamps": {
+				"from": "00:03:51,720",
+				"to": "00:03:53,360"
+			},
+			"offsets": {
+				"from": 231720,
+				"to": 233360
+			},
+			"text": " Ebar ashal maja."
+		},
+		{
+			"timestamps": {
+				"from": "00:03:53,360",
+				"to": "00:03:54,760"
+			},
+			"offsets": {
+				"from": 233360,
+				"to": 234760
+			},
+			"text": " Prothom code likha."
+		},
+		{
+			"timestamps": {
+				"from": "00:03:54,760",
+				"to": "00:03:57,070"
+			},
+			"offsets": {
+				"from": 234760,
+				"to": 237070
+			},
+			"text": " Explorer er upore notun file botam ek"
+		},
+		{
+			"timestamps": {
+				"from": "00:03:57,070",
+				"to": "00:03:58,040"
+			},
+			"offsets": {
+				"from": 237070,
+				"to": 238040
+			},
+			"text": " klikkorun."
+		},
+		{
+			"timestamps": {
+				"from": "00:03:58,040",
+				"to": "00:04:00,920"
+			},
+			"offsets": {
+				"from": 238040,
+				"to": 240920
+			},
+			"text": " Namdeen prothom.jn."
+		},
+		{
+			"timestamps": {
+				"from": "00:04:00,920",
+				"to": "00:04:02,520"
+			},
+			"offsets": {
+				"from": 240920,
+				"to": 242520
+			},
+			"text": " Ta par enter chapun."
+		},
+		{
+			"timestamps": {
+				"from": "00:04:02,520",
+				"to": "00:04:04,080"
+			},
+			"offsets": {
+				"from": 242520,
+				"to": 244080
+			},
+			"text": " Ebar likhun dehe."
+		},
+		{
+			"timestamps": {
+				"from": "00:04:04,080",
+				"to": "00:04:05,970"
+			},
+			"offsets": {
+				"from": 244080,
+				"to": 245970
+			},
+			"text": " Dekhun likhar shathe shathe niche"
+		},
+		{
+			"timestamps": {
+				"from": "00:04:05,970",
+				"to": "00:04:07,720"
+			},
+			"offsets": {
+				"from": 245970,
+				"to": 247720
+			},
+			"text": " suggestion chole shechhe."
+		},
+		{
+			"timestamps": {
+				"from": "00:04:07,720",
+				"to": "00:04:08,680"
+			},
+			"offsets": {
+				"from": 247720,
+				"to": 248680
+			},
+			"text": " Dakhhao."
+		},
+		{
+			"timestamps": {
+				"from": "00:04:08,680",
+				"to": "00:04:11,200"
+			},
+			"offsets": {
+				"from": 248680,
+				"to": 251200
+			},
+			"text": " Enter chap lehi puro shabdota boshe jay."
+		},
+		{
+			"timestamps": {
+				"from": "00:04:11,200",
+				"to": "00:04:13,660"
+			},
+			"offsets": {
+				"from": 251200,
+				"to": 253660
+			},
+			"text": " Ebar bandhunir bhi tore ujriti chinher"
+		},
+		{
+			"timestamps": {
+				"from": "00:04:13,660",
+				"to": "00:04:14,600"
+			},
+			"offsets": {
+				"from": 253660,
+				"to": 254600
+			},
+			"text": " moddhe likhun."
+		},
+		{
+			"timestamps": {
+				"from": "00:04:14,600",
+				"to": "00:04:16,200"
+			},
+			"offsets": {
+				"from": 254600,
+				"to": 256200
+			},
+			"text": " Assalamu alaikum."
+		},
+		{
+			"timestamps": {
+				"from": "00:04:16,200",
+				"to": "00:04:18,920"
+			},
+			"offsets": {
+				"from": 256200,
+				"to": 258920
+			},
+			"text": " Chalanar jono upore shobuj chalao botam"
+		},
+		{
+			"timestamps": {
+				"from": "00:04:18,920",
+				"to": "00:04:19,880"
+			},
+			"offsets": {
+				"from": 258920,
+				"to": 259880
+			},
+			"text": " ek klikkorun."
+		},
+		{
+			"timestamps": {
+				"from": "00:04:19,880",
+				"to": "00:04:22,360"
+			},
+			"offsets": {
+				"from": 259880,
+				"to": 262360
+			},
+			"text": " Athoba keyboard e f5 chapun."
+		},
+		{
+			"timestamps": {
+				"from": "00:04:22,360",
+				"to": "00:04:25,240"
+			},
+			"offsets": {
+				"from": 262360,
+				"to": 265240
+			},
+			"text": " Niche terminale dekhun likha chole shechhe."
+		},
+		{
+			"timestamps": {
+				"from": "00:04:25,240",
+				"to": "00:04:26,120"
+			},
+			"offsets": {
+				"from": 265240,
+				"to": 266120
+			},
+			"text": " Ovinandan."
+		},
+		{
+			"timestamps": {
+				"from": "00:04:26,120",
+				"to": "00:04:28,510"
+			},
+			"offsets": {
+				"from": 266120,
+				"to": 268510
+			},
+			"text": " Apni apna prothom Jochnar program chali"
+		},
+		{
+			"timestamps": {
+				"from": "00:04:28,510",
+				"to": "00:04:29,520"
+			},
+			"offsets": {
+				"from": 268510,
+				"to": 269520
+			},
+			"text": " e phala chen."
+		},
+		{
+			"timestamps": {
+				"from": "00:04:29,520",
+				"to": "00:04:32,320"
+			},
+			"offsets": {
+				"from": 269520,
+				"to": 272320
+			},
+			"text": " Ebar programta ke ektu kathabolte shekhai."
+		},
+		{
+			"timestamps": {
+				"from": "00:04:32,320",
+				"to": "00:04:35,880"
+			},
+			"offsets": {
+				"from": 272320,
+				"to": 275880
+			},
+			"text": " Likhun naam shaman input ar bandhunir bhi"
+		},
+		{
+			"timestamps": {
+				"from": "00:04:35,880",
+				"to": "00:04:36,760"
+			},
+			"offsets": {
+				"from": 275880,
+				"to": 276760
+			},
+			"text": " tore proshno."
+		},
+		{
+			"timestamps": {
+				"from": "00:04:36,760",
+				"to": "00:04:38,160"
+			},
+			"offsets": {
+				"from": 276760,
+				"to": 278160
+			},
+			"text": " Apna naam ki."
+		},
+		{
+			"timestamps": {
+				"from": "00:04:38,160",
+				"to": "00:04:40,830"
+			},
+			"offsets": {
+				"from": 278160,
+				"to": 280830
+			},
+			"text": " Ta par dakhhao deye naam shaho shubhet"
+		},
+		{
+			"timestamps": {
+				"from": "00:04:40,830",
+				"to": "00:04:41,240"
+			},
+			"offsets": {
+				"from": 280830,
+				"to": 281240
+			},
+			"text": " cha."
+		},
+		{
+			"timestamps": {
+				"from": "00:04:41,240",
+				"to": "00:04:44,040"
+			},
+			"offsets": {
+				"from": 281240,
+				"to": 284040
+			},
+			"text": " Chabale program apna naam janthe chayde."
+		},
+		{
+			"timestamps": {
+				"from": "00:04:44,040",
+				"to": "00:04:47,120"
+			},
+			"offsets": {
+				"from": 284040,
+				"to": 287120
+			},
+			"text": " Niche input ghare naam likhe enter chapun."
+		},
+		{
+			"timestamps": {
+				"from": "00:04:47,120",
+				"to": "00:04:49,880"
+			},
+			"offsets": {
+				"from": 287120,
+				"to": 289880
+			},
+			"text": " Program apna naam dore shubhet cha janabhe."
+		},
+		{
+			"timestamps": {
+				"from": "00:04:49,880",
+				"to": "00:04:52,640"
+			},
+			"offsets": {
+				"from": 289880,
+				"to": 292640
+			},
+			"text": " Ar matro teen laine puro naamta."
+		},
+		{
+			"timestamps": {
+				"from": "00:04:52,640",
+				"to": "00:04:55,880"
+			},
+			"offsets": {
+				"from": 292640,
+				"to": 295880
+			},
+			"text": " Prothiti ka moddhe porisar ektheke agarho."
+		},
+		{
+			"timestamps": {
+				"from": "00:04:55,880",
+				"to": "00:04:57,280"
+			},
+			"offsets": {
+				"from": 295880,
+				"to": 297280
+			},
+			"text": " Ta par dakhhao."
+		},
+		{
+			"timestamps": {
+				"from": "00:04:57,280",
+				"to": "00:04:58,240"
+			},
+			"offsets": {
+				"from": 297280,
+				"to": 298240
+			},
+			"text": " Chali e dekhun."
+		},
+		{
+			"timestamps": {
+				"from": "00:04:58,240",
+				"to": "00:05:00,480"
+			},
+			"offsets": {
+				"from": 298240,
+				"to": 300480
+			},
+			"text": " Shater naamta chokher paaloke chole e"
+		},
+		{
+			"timestamps": {
+				"from": "00:05:00,480",
+				"to": "00:05:00,840"
+			},
+			"offsets": {
+				"from": 300480,
+				"to": 300840
+			},
+			"text": " lo."
+		},
+		{
+			"timestamps": {
+				"from": "00:05:00,840",
+				"to": "00:05:02,000"
+			},
+			"offsets": {
+				"from": 300840,
+				"to": 302000
+			},
+			"text": " Ar ekta shubhida."
+		},
+		{
+			"timestamps": {
+				"from": "00:05:02,000",
+				"to": "00:05:04,230"
+			},
+			"offsets": {
+				"from": 302000,
+				"to": 304230
+			},
+			"text": " Apni likhte thaak le Jochnar nijai apnar"
+		},
+		{
+			"timestamps": {
+				"from": "00:05:04,230",
+				"to": "00:05:06,360"
+			},
+			"offsets": {
+				"from": 304230,
+				"to": 306360
+			},
+			"text": " kaaj shangrakkhon kore rakhhe."
+		},
+		{
+			"timestamps": {
+				"from": "00:05:06,360",
+				"to": "00:05:08,600"
+			},
+			"offsets": {
+				"from": 306360,
+				"to": 308600
+			},
+			"text": " Alada kore save karar chinta nei."
+		},
+		{
+			"timestamps": {
+				"from": "00:05:08,600",
+				"to": "00:05:10,400"
+			},
+			"offsets": {
+				"from": 308600,
+				"to": 310400
+			},
+			"text": " Programming e bhol hobai."
+		},
+		{
+			"timestamps": {
+				"from": "00:05:10,400",
+				"to": "00:05:12,200"
+			},
+			"offsets": {
+				"from": 310400,
+				"to": 312200
+			},
+			"text": " Ar sheta ekdom shabhabik."
+		},
+		{
+			"timestamps": {
+				"from": "00:05:12,200",
+				"to": "00:05:14,870"
+			},
+			"offsets": {
+				"from": 312200,
+				"to": 314870
+			},
+			"text": " Dhekhun, ami ichha kore naam banan bhol"
+		},
+		{
+			"timestamps": {
+				"from": "00:05:14,870",
+				"to": "00:05:15,480"
+			},
+			"offsets": {
+				"from": 314870,
+				"to": 315480
+			},
+			"text": " likhlam."
+		},
+		{
+			"timestamps": {
+				"from": "00:05:15,480",
+				"to": "00:05:18,140"
+			},
+			"offsets": {
+				"from": 315480,
+				"to": 318140
+			},
+			"text": " Chalanor age jochna shekhane lal dak diye"
+		},
+		{
+			"timestamps": {
+				"from": "00:05:18,140",
+				"to": "00:05:18,760"
+			},
+			"offsets": {
+				"from": 318140,
+				"to": 318760
+			},
+			"text": " dhi lo."
+		},
+		{
+			"timestamps": {
+				"from": "00:05:18,760",
+				"to": "00:05:20,760"
+			},
+			"offsets": {
+				"from": 318760,
+				"to": 320760
+			},
+			"text": " Mausraht le Banglai gol chhe."
+		},
+		{
+			"timestamps": {
+				"from": "00:05:20,760",
+				"to": "00:05:22,040"
+			},
+			"offsets": {
+				"from": 320760,
+				"to": 322040
+			},
+			"text": " Ehi naame kichu nei."
+		},
+		{
+			"timestamps": {
+				"from": "00:05:22,040",
+				"to": "00:05:23,960"
+			},
+			"offsets": {
+				"from": 322040,
+				"to": 323960
+			},
+			"text": " Apni ki naam likhte cha chen?"
+		},
+		{
+			"timestamps": {
+				"from": "00:05:23,960",
+				"to": "00:05:26,520"
+			},
+			"offsets": {
+				"from": 323960,
+				"to": 326520
+			},
+			"text": " Pashe ekta choto batir chin ho ashe."
+		},
+		{
+			"timestamps": {
+				"from": "00:05:26,520",
+				"to": "00:05:28,690"
+			},
+			"offsets": {
+				"from": 326520,
+				"to": 328690
+			},
+			"text": " Shekhane klikkor le ek klikke hi bhol"
+		},
+		{
+			"timestamps": {
+				"from": "00:05:28,690",
+				"to": "00:05:29,880"
+			},
+			"offsets": {
+				"from": 328690,
+				"to": 329880
+			},
+			"text": " ta dikh ho e jay."
+		},
+		{
+			"timestamps": {
+				"from": "00:05:29,880",
+				"to": "00:05:32,270"
+			},
+			"offsets": {
+				"from": 329880,
+				"to": 332270
+			},
+			"text": " Program chalanor paar bhol hole ho"
+		},
+		{
+			"timestamps": {
+				"from": "00:05:32,270",
+				"to": "00:05:34,320"
+			},
+			"offsets": {
+				"from": 332270,
+				"to": 334320
+			},
+			"text": " terminale Banglai batta ashe."
+		},
+		{
+			"timestamps": {
+				"from": "00:05:34,320",
+				"to": "00:05:36,810"
+			},
+			"offsets": {
+				"from": 334320,
+				"to": 336810
+			},
+			"text": " Shei batta e klikkor le editor apna ke"
+		},
+		{
+			"timestamps": {
+				"from": "00:05:36,810",
+				"to": "00:05:38,720"
+			},
+			"offsets": {
+				"from": 336810,
+				"to": 338720
+			},
+			"text": " soja bhole laine nijay."
+		},
+		{
+			"timestamps": {
+				"from": "00:05:38,720",
+				"to": "00:05:41,320"
+			},
+			"offsets": {
+				"from": 338720,
+				"to": 341320
+			},
+			"text": " Ebar jochnar ekta bishes jenis dakha hi."
+		},
+		{
+			"timestamps": {
+				"from": "00:05:41,320",
+				"to": "00:05:42,400"
+			},
+			"offsets": {
+				"from": 341320,
+				"to": 342400
+			},
+			"text": " Boi."
+		},
+		{
+			"timestamps": {
+				"from": "00:05:42,400",
+				"to": "00:05:45,120"
+			},
+			"offsets": {
+				"from": 342400,
+				"to": 345120
+			},
+			"text": " Jochna shekhar jonno ekta shampurno boi"
+		},
+		{
+			"timestamps": {
+				"from": "00:05:45,120",
+				"to": "00:05:45,560"
+			},
+			"offsets": {
+				"from": 345120,
+				"to": 345560
+			},
+			"text": " ashe."
+		},
+		{
+			"timestamps": {
+				"from": "00:05:45,560",
+				"to": "00:05:48,760"
+			},
+			"offsets": {
+				"from": 345560,
+				"to": 348760
+			},
+			"text": " Naam, AIR jughe jochna programming."
+		},
+		{
+			"timestamps": {
+				"from": "00:05:48,760",
+				"to": "00:05:51,240"
+			},
+			"offsets": {
+				"from": 348760,
+				"to": 351240
+			},
+			"text": " Aksha chobbi shprishtha rei boi ekdom"
+		},
+		{
+			"timestamps": {
+				"from": "00:05:51,240",
+				"to": "00:05:53,810"
+			},
+			"offsets": {
+				"from": 351240,
+				"to": 353810
+			},
+			"text": " shuru teke krittin buddhi matta pur jonto"
+		},
+		{
+			"timestamps": {
+				"from": "00:05:53,810",
+				"to": "00:05:54,480"
+			},
+			"offsets": {
+				"from": 353810,
+				"to": 354480
+			},
+			"text": " shekhane."
+		},
+		{
+			"timestamps": {
+				"from": "00:05:54,480",
+				"to": "00:05:57,320"
+			},
+			"offsets": {
+				"from": 354480,
+				"to": 357320
+			},
+			"text": " Editorer upore boi batta me klikkorun."
+		},
+		{
+			"timestamps": {
+				"from": "00:05:57,320",
+				"to": "00:05:59,320"
+			},
+			"offsets": {
+				"from": 357320,
+				"to": 359320
+			},
+			"text": " Boi ta danpashhe khule jabhe."
+		},
+		{
+			"timestamps": {
+				"from": "00:05:59,320",
+				"to": "00:06:01,560"
+			},
+			"offsets": {
+				"from": 359320,
+				"to": 361560
+			},
+			"text": " Upore shuchi patrotheke jekon ho oddhaye"
+		},
+		{
+			"timestamps": {
+				"from": "00:06:01,560",
+				"to": "00:06:02,320"
+			},
+			"offsets": {
+				"from": 361560,
+				"to": 362320
+			},
+			"text": " bechenin."
+		},
+		{
+			"timestamps": {
+				"from": "00:06:02,320",
+				"to": "00:06:04,850"
+			},
+			"offsets": {
+				"from": 362320,
+				"to": 364850
+			},
+			"text": " Shabche shundar bhapar holo boi purte"
+		},
+		{
+			"timestamps": {
+				"from": "00:06:04,850",
+				"to": "00:06:07,700"
+			},
+			"offsets": {
+				"from": 364850,
+				"to": 367700
+			},
+			"text": " purte bampashhe code likhe shathe shathe"
+		},
+		{
+			"timestamps": {
+				"from": "00:06:07,700",
+				"to": "00:06:08,760"
+			},
+			"offsets": {
+				"from": 367700,
+				"to": 368760
+			},
+			"text": " chaliye dakha jay."
+		},
+		{
+			"timestamps": {
+				"from": "00:06:08,760",
+				"to": "00:06:11,430"
+			},
+			"offsets": {
+				"from": 368760,
+				"to": 371430
+			},
+			"text": " Nijay rei oddhaye ornusilan file batta"
+		},
+		{
+			"timestamps": {
+				"from": "00:06:11,430",
+				"to": "00:06:13,980"
+			},
+			"offsets": {
+				"from": 371430,
+				"to": 373980
+			},
+			"text": " me klikkor le oddhaye naame ekta notun"
+		},
+		{
+			"timestamps": {
+				"from": "00:06:13,980",
+				"to": "00:06:15,440"
+			},
+			"offsets": {
+				"from": 373980,
+				"to": 375440
+			},
+			"text": " file toriye jay."
+		},
+		{
+			"timestamps": {
+				"from": "00:06:15,440",
+				"to": "00:06:18,110"
+			},
+			"offsets": {
+				"from": 375440,
+				"to": 378110
+			},
+			"text": " Boi'er code ta nijayre hate type korun,"
+		},
+		{
+			"timestamps": {
+				"from": "00:06:18,110",
+				"to": "00:06:20,520"
+			},
+			"offsets": {
+				"from": 378110,
+				"to": 380520
+			},
+			"text": " chalan, ektu buddhle abar chalan."
+		},
+		{
+			"timestamps": {
+				"from": "00:06:20,520",
+				"to": "00:06:22,520"
+			},
+			"offsets": {
+				"from": 380520,
+				"to": 382520
+			},
+			"text": " Ebhabe hi hate kolome shekha hai."
+		},
+		{
+			"timestamps": {
+				"from": "00:06:22,520",
+				"to": "00:06:24,360"
+			},
+			"offsets": {
+				"from": 382520,
+				"to": 384360
+			},
+			"text": " Boi'cha online ne purte hai."
+		},
+		{
+			"timestamps": {
+				"from": "00:06:24,360",
+				"to": "00:06:26,760"
+			},
+			"offsets": {
+				"from": 384360,
+				"to": 386760
+			},
+			"text": " Tai er jonno internet shang jog laghe."
+		},
+		{
+			"timestamps": {
+				"from": "00:06:26,760",
+				"to": "00:06:29,710"
+			},
+			"offsets": {
+				"from": 386760,
+				"to": 389710
+			},
+			"text": " Ar bampashhe patshala batta me ashe Poneroti"
+		},
+		{
+			"timestamps": {
+				"from": "00:06:29,710",
+				"to": "00:06:30,760"
+			},
+			"offsets": {
+				"from": 389710,
+				"to": 390760
+			},
+			"text": " Bangla Pat."
+		},
+		{
+			"timestamps": {
+				"from": "00:06:30,760",
+				"to": "00:06:33,140"
+			},
+			"offsets": {
+				"from": 390760,
+				"to": 393140
+			},
+			"text": " Prothom program teke shuru kore neural"
+		},
+		{
+			"timestamps": {
+				"from": "00:06:33,140",
+				"to": "00:06:35,840"
+			},
+			"offsets": {
+				"from": 393140,
+				"to": 395840
+			},
+			"text": " network aur nijayre chat bot purt jonto."
+		},
+		{
+			"timestamps": {
+				"from": "00:06:35,840",
+				"to": "00:06:38,440"
+			},
+			"offsets": {
+				"from": 395840,
+				"to": 398440
+			},
+			"text": " Jekon ho pathe klikkor le sheta khule jay."
+		},
+		{
+			"timestamps": {
+				"from": "00:06:38,440",
+				"to": "00:06:41,120"
+			},
+			"offsets": {
+				"from": 398440,
+				"to": 401120
+			},
+			"text": " Porun, chalan, buddhle dekhon."
+		},
+		{
+			"timestamps": {
+				"from": "00:06:41,120",
+				"to": "00:06:43,230"
+			},
+			"offsets": {
+				"from": 401120,
+				"to": 403230
+			},
+			"text": " Onneke hi programming korene visual"
+		},
+		{
+			"timestamps": {
+				"from": "00:06:43,230",
+				"to": "00:06:46,320"
+			},
+			"offsets": {
+				"from": 403230,
+				"to": 406320
+			},
+			"text": " studio code, shankhe pe vs code."
+		},
+		{
+			"timestamps": {
+				"from": "00:06:46,320",
+				"to": "00:06:49,120"
+			},
+			"offsets": {
+				"from": 406320,
+				"to": 409120
+			},
+			"text": " Eta bina mulle ar prithibir shabche jonno"
+		},
+		{
+			"timestamps": {
+				"from": "00:06:49,120",
+				"to": "00:06:50,480"
+			},
+			"offsets": {
+				"from": 409120,
+				"to": 410480
+			},
+			"text": " priyo code editor."
+		},
+		{
+			"timestamps": {
+				"from": "00:06:50,480",
+				"to": "00:06:52,840"
+			},
+			"offsets": {
+				"from": 410480,
+				"to": 412840
+			},
+			"text": " Jochna ekha ne ho chamotkar kaj kore."
+		},
+		{
+			"timestamps": {
+				"from": "00:06:52,840",
+				"to": "00:06:55,510"
+			},
+			"offsets": {
+				"from": 412840,
+				"to": 415510
+			},
+			"text": " Apna computere vs code na tha klhe aage"
+		},
+		{
+			"timestamps": {
+				"from": "00:06:55,510",
+				"to": "00:06:57,080"
+			},
+			"offsets": {
+				"from": 415510,
+				"to": 417080
+			},
+			"text": " sheta install koreneen."
+		},
+		{
+			"timestamps": {
+				"from": "00:06:57,080",
+				"to": "00:07:01,200"
+			},
+			"offsets": {
+				"from": 417080,
+				"to": 421200
+			},
+			"text": " Browser le likhoon code.visualstudio.com."
+		},
+		{
+			"timestamps": {
+				"from": "00:07:01,200",
+				"to": "00:07:04,030"
+			},
+			"offsets": {
+				"from": 421200,
+				"to": 424030
+			},
+			"text": " Tarpor download for windows botame klikkor"
+		},
+		{
+			"timestamps": {
+				"from": "00:07:04,030",
+				"to": "00:07:05,400"
+			},
+			"offsets": {
+				"from": 424030,
+				"to": 425400
+			},
+			"text": " le install korun."
+		},
+		{
+			"timestamps": {
+				"from": "00:07:05,400",
+				"to": "00:07:06,800"
+			},
+			"offsets": {
+				"from": 425400,
+				"to": 426800
+			},
+			"text": " Ekta joruri katha."
+		},
+		{
+			"timestamps": {
+				"from": "00:07:06,800",
+				"to": "00:07:09,680"
+			},
+			"offsets": {
+				"from": 426800,
+				"to": 429680
+			},
+			"text": " vs code aage install kore tarpor jochna"
+		},
+		{
+			"timestamps": {
+				"from": "00:07:09,680",
+				"to": "00:07:10,840"
+			},
+			"offsets": {
+				"from": 429680,
+				"to": 430840
+			},
+			"text": " install korle."
+		},
+		{
+			"timestamps": {
+				"from": "00:07:10,840",
+				"to": "00:07:13,790"
+			},
+			"offsets": {
+				"from": 430840,
+				"to": 433790
+			},
+			"text": " Jochnar installer nijay vs code je jochna"
+		},
+		{
+			"timestamps": {
+				"from": "00:07:13,790",
+				"to": "00:07:15,720"
+			},
+			"offsets": {
+				"from": 433790,
+				"to": 435720
+			},
+			"text": " extension boshiye dai."
+		},
+		{
+			"timestamps": {
+				"from": "00:07:15,720",
+				"to": "00:07:18,080"
+			},
+			"offsets": {
+				"from": 435720,
+				"to": 438080
+			},
+			"text": " Apni jodi jochna aage install kore tha"
+		},
+		{
+			"timestamps": {
+				"from": "00:07:18,080",
+				"to": "00:07:18,440"
+			},
+			"offsets": {
+				"from": 438080,
+				"to": 438440
+			},
+			"text": " ken,"
+		},
+		{
+			"timestamps": {
+				"from": "00:07:18,440",
+				"to": "00:07:21,110"
+			},
+			"offsets": {
+				"from": 438440,
+				"to": 441110
+			},
+			"text": " tahole vs code installer par jochna"
+		},
+		{
+			"timestamps": {
+				"from": "00:07:21,110",
+				"to": "00:07:23,520"
+			},
+			"offsets": {
+				"from": 441110,
+				"to": 443520
+			},
+			"text": " setup file ta ar ek bar chaliye din."
+		},
+		{
+			"timestamps": {
+				"from": "00:07:23,520",
+				"to": "00:07:26,160"
+			},
+			"offsets": {
+				"from": 443520,
+				"to": 446160
+			},
+			"text": " Ebar dekhhi extension ta tikmoto aachhe"
+		},
+		{
+			"timestamps": {
+				"from": "00:07:26,160",
+				"to": "00:07:26,480"
+			},
+			"offsets": {
+				"from": 446160,
+				"to": 446480
+			},
+			"text": " kina."
+		},
+		{
+			"timestamps": {
+				"from": "00:07:26,480",
+				"to": "00:07:27,880"
+			},
+			"offsets": {
+				"from": 446480,
+				"to": 447880
+			},
+			"text": " vs code khulun."
+		},
+		{
+			"timestamps": {
+				"from": "00:07:27,880",
+				"to": "00:07:30,590"
+			},
+			"offsets": {
+				"from": 447880,
+				"to": 450590
+			},
+			"text": " Bampashhe shari te chatta choto burger"
+		},
+		{
+			"timestamps": {
+				"from": "00:07:30,590",
+				"to": "00:07:32,080"
+			},
+			"offsets": {
+				"from": 450590,
+				"to": 452080
+			},
+			"text": " moto ekta icon aache."
+		},
+		{
+			"timestamps": {
+				"from": "00:07:32,080",
+				"to": "00:07:34,000"
+			},
+			"offsets": {
+				"from": 452080,
+				"to": 454000
+			},
+			"text": " Ennaam extensions."
+		},
+		{
+			"timestamps": {
+				"from": "00:07:34,000",
+				"to": "00:07:35,200"
+			},
+			"offsets": {
+				"from": 454000,
+				"to": 455200
+			},
+			"text": " Ete klikkorun."
+		},
+		{
+			"timestamps": {
+				"from": "00:07:35,200",
+				"to": "00:07:38,230"
+			},
+			"offsets": {
+				"from": 455200,
+				"to": 458230
+			},
+			"text": " Atho ba keyboarde control, shift and x"
+		},
+		{
+			"timestamps": {
+				"from": "00:07:38,230",
+				"to": "00:07:39,960"
+			},
+			"offsets": {
+				"from": 458230,
+				"to": 459960
+			},
+			"text": " akshate chatun."
+		},
+		{
+			"timestamps": {
+				"from": "00:07:39,960",
+				"to": "00:07:42,560"
+			},
+			"offsets": {
+				"from": 459960,
+				"to": 462560
+			},
+			"text": " Upore search kore likhoon jochna."
+		},
+		{
+			"timestamps": {
+				"from": "00:07:42,560",
+				"to": "00:07:44,890"
+			},
+			"offsets": {
+				"from": 462560,
+				"to": 464890
+			},
+			"text": " Tali kaya dekh ben jochna language"
+		},
+		{
+			"timestamps": {
+				"from": "00:07:44,890",
+				"to": "00:07:45,680"
+			},
+			"offsets": {
+				"from": 464890,
+				"to": 465680
+			},
+			"text": " extension."
+		},
+		{
+			"timestamps": {
+				"from": "00:07:45,680",
+				"to": "00:07:47,840"
+			},
+			"offsets": {
+				"from": 465680,
+				"to": 467840
+			},
+			"text": " Taar pashhe lekha installed."
+		},
+		{
+			"timestamps": {
+				"from": "00:07:47,840",
+				"to": "00:07:49,440"
+			},
+			"offsets": {
+				"from": 467840,
+				"to": 469440
+			},
+			"text": " Mane shab prashtut."
+		},
+		{
+			"timestamps": {
+				"from": "00:07:49,440",
+				"to": "00:07:50,760"
+			},
+			"offsets": {
+				"from": 469440,
+				"to": 470760
+			},
+			"text": " Ebar code likhi."
+		},
+		{
+			"timestamps": {
+				"from": "00:07:50,760",
+				"to": "00:07:53,280"
+			},
+			"offsets": {
+				"from": 470760,
+				"to": 473280
+			},
+			"text": " File menu theke new file bechenin."
+		},
+		{
+			"timestamps": {
+				"from": "00:07:53,280",
+				"to": "00:07:56,640"
+			},
+			"offsets": {
+				"from": 473280,
+				"to": 476640
+			},
+			"text": " File naam din jekono naam.jn."
+		},
+		{
+			"timestamps": {
+				"from": "00:07:56,640",
+				"to": "00:07:59,360"
+			},
+			"offsets": {
+				"from": 476640,
+				"to": 479360
+			},
+			"text": " Dekhoon, file er pashhe jochnar chadher"
+		},
+		{
+			"timestamps": {
+				"from": "00:07:59,360",
+				"to": "00:08:00,600"
+			},
+			"offsets": {
+				"from": 479360,
+				"to": 480600
+			},
+			"text": " icon chole aache."
+		},
+		{
+			"timestamps": {
+				"from": "00:08:00,600",
+				"to": "00:08:02,040"
+			},
+			"offsets": {
+				"from": 480600,
+				"to": 482040
+			},
+			"text": " Banglai code likhoon."
+		},
+		{
+			"timestamps": {
+				"from": "00:08:02,040",
+				"to": "00:08:03,930"
+			},
+			"offsets": {
+				"from": 482040,
+				"to": 483930
+			},
+			"text": " Thik jochna editorer moto ekha ne o"
+		},
+		{
+			"timestamps": {
+				"from": "00:08:03,930",
+				"to": "00:08:05,320"
+			},
+			"offsets": {
+				"from": 483930,
+				"to": 485320
+			},
+			"text": " suggestion aache be."
+		},
+		{
+			"timestamps": {
+				"from": "00:08:05,320",
+				"to": "00:08:07,200"
+			},
+			"offsets": {
+				"from": 485320,
+				"to": 487200
+			},
+			"text": " Bhul hole laal dag porbe."
+		},
+		{
+			"timestamps": {
+				"from": "00:08:07,200",
+				"to": "00:08:09,560"
+			},
+			"offsets": {
+				"from": 487200,
+				"to": 489560
+			},
+			"text": " Chala naar jono f5 cha pun."
+		},
+		{
+			"timestamps": {
+				"from": "00:08:09,560",
+				"to": "00:08:12,230"
+			},
+			"offsets": {
+				"from": 489560,
+				"to": 492230
+			},
+			"text": " Niche er jochna output panele falafal"
+		},
+		{
+			"timestamps": {
+				"from": "00:08:12,230",
+				"to": "00:08:13,120"
+			},
+			"offsets": {
+				"from": 492230,
+				"to": 493120
+			},
+			"text": " dakha jabhe."
+		},
+		{
+			"timestamps": {
+				"from": "00:08:13,120",
+				"to": "00:08:15,460"
+			},
+			"offsets": {
+				"from": 493120,
+				"to": 495460
+			},
+			"text": " Table ar chaato shekhane ishundar kore"
+		},
+		{
+			"timestamps": {
+				"from": "00:08:15,460",
+				"to": "00:08:16,200"
+			},
+			"offsets": {
+				"from": 495460,
+				"to": 496200
+			},
+			"text": " dakhae."
+		},
+		{
+			"timestamps": {
+				"from": "00:08:16,200",
+				"to": "00:08:19,200"
+			},
+			"offsets": {
+				"from": 496200,
+				"to": 499200
+			},
+			"text": " Ar jade windows computer nei ba akhonikichu"
+		},
+		{
+			"timestamps": {
+				"from": "00:08:19,200",
+				"to": "00:08:20,640"
+			},
+			"offsets": {
+				"from": 499200,
+				"to": 500640
+			},
+			"text": " install korte chaanna."
+		},
+		{
+			"timestamps": {
+				"from": "00:08:20,640",
+				"to": "00:08:22,600"
+			},
+			"offsets": {
+				"from": 500640,
+				"to": 502600
+			},
+			"text": " Tadher jono aache shaho jupai."
+		},
+		{
+			"timestamps": {
+				"from": "00:08:22,600",
+				"to": "00:08:25,320"
+			},
+			"offsets": {
+				"from": 502600,
+				"to": 505320
+			},
+			"text": " Jochnar websiteer akhoni chestakorun akshe"
+		},
+		{
+			"timestamps": {
+				"from": "00:08:25,320",
+				"to": "00:08:27,600"
+			},
+			"offsets": {
+				"from": 505320,
+				"to": 507600
+			},
+			"text": " gelei shekhane code lekha aache."
+		},
+		{
+			"timestamps": {
+				"from": "00:08:27,600",
+				"to": "00:08:28,960"
+			},
+			"offsets": {
+				"from": 507600,
+				"to": 508960
+			},
+			"text": " Chalao chaplei chale."
+		},
+		{
+			"timestamps": {
+				"from": "00:08:28,960",
+				"to": "00:08:30,040"
+			},
+			"offsets": {
+				"from": 508960,
+				"to": 510040
+			},
+			"text": " Mobile theke wo."
+		},
+		{
+			"timestamps": {
+				"from": "00:08:30,040",
+				"to": "00:08:33,240"
+			},
+			"offsets": {
+				"from": 510040,
+				"to": 513240
+			},
+			"text": " Prothom diner onusilaner jono etukui jatheshto."
+		},
+		{
+			"timestamps": {
+				"from": "00:08:33,240",
+				"to": "00:08:36,340"
+			},
+			"offsets": {
+				"from": 513240,
+				"to": 516340
+			},
+			"text": " Thale aaj amra dekhlaam websitetheke jochna"
+		},
+		{
+			"timestamps": {
+				"from": "00:08:36,340",
+				"to": "00:08:37,920"
+			},
+			"offsets": {
+				"from": 516340,
+				"to": 517920
+			},
+			"text": " download, install,"
+		},
+		{
+			"timestamps": {
+				"from": "00:08:37,920",
+				"to": "00:08:40,840"
+			},
+			"offsets": {
+				"from": 517920,
+				"to": 520840
+			},
+			"text": " jochna editorer prothom code, boi porte"
+		},
+		{
+			"timestamps": {
+				"from": "00:08:40,840",
+				"to": "00:08:41,920"
+			},
+			"offsets": {
+				"from": 520840,
+				"to": 521920
+			},
+			"text": " porte onusilan"
+		},
+		{
+			"timestamps": {
+				"from": "00:08:41,920",
+				"to": "00:08:44,320"
+			},
+			"offsets": {
+				"from": 521920,
+				"to": 524320
+			},
+			"text": " ar visual studio kode jochna."
+		},
+		{
+			"timestamps": {
+				"from": "00:08:44,320",
+				"to": "00:08:47,040"
+			},
+			"offsets": {
+				"from": 524320,
+				"to": 527040
+			},
+			"text": " Prothi din alpo alpo kore onusilan korun."
+		},
+		{
+			"timestamps": {
+				"from": "00:08:47,040",
+				"to": "00:08:48,760"
+			},
+			"offsets": {
+				"from": 527040,
+				"to": 528760
+			},
+			"text": " Bhul hole bhai paben na."
+		},
+		{
+			"timestamps": {
+				"from": "00:08:48,760",
+				"to": "00:08:51,360"
+			},
+			"offsets": {
+				"from": 528760,
+				"to": 531360
+			},
+			"text": " Prothi tabhuli aata notun shekhha."
+		},
+		{
+			"timestamps": {
+				"from": "00:08:51,360",
+				"to": "00:08:54,320"
+			},
+			"offsets": {
+				"from": 531360,
+				"to": 534320
+			},
+			"text": " Jochna download korte ar arojante jaan"
+		},
+		{
+			"timestamps": {
+				"from": "00:08:54,320",
+				"to": "00:08:56,520"
+			},
+			"offsets": {
+				"from": 534320,
+				"to": 536520
+			},
+			"text": " jochna.pages.dev."
+		},
+		{
+			"timestamps": {
+				"from": "00:08:56,520",
+				"to": "00:08:58,890"
+			},
+			"offsets": {
+				"from": 536520,
+				"to": 538890
+			},
+			"text": " Kono proshna ba matamat thakle e-mail"
+		},
+		{
+			"timestamps": {
+				"from": "00:08:58,890",
+				"to": "00:09:01,000"
+			},
+			"offsets": {
+				"from": 538890,
+				"to": 541000
+			},
+			"text": " korun video niche dewa thika nae."
+		},
+		{
+			"timestamps": {
+				"from": "00:09:01,000",
+				"to": "00:09:03,920"
+			},
+			"offsets": {
+				"from": 541000,
+				"to": 543920
+			},
+			"text": " Nijer bhasha e-programming shuru hok aajthekei."
+		},
+		{
+			"timestamps": {
+				"from": "00:09:03,920",
+				"to": "00:09:04,920"
+			},
+			"offsets": {
+				"from": 543920,
+				"to": 544920
+			},
+			"text": " Allah hafiz."
+		}
+	]
+}
