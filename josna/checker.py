@@ -115,6 +115,123 @@ def _has_star_import(tree) -> bool:
     )
 
 
+# ─────────── ধরনের ইঙ্গিত (type hints) পরীক্ষা ───────────
+# `কাজ যোগ(ক: পূর্ণসংখ্যা, খ: পূর্ণসংখ্যা) -> পূর্ণসংখ্যা:` লিখলে, ভুল ধরনের মান দেওয়া হলে সতর্ক করা।
+# রক্ষণশীল: শুধু সরাসরি লেখা মান (৫, "আম", [১, ২] …) দেখা হয়, সন্দেহ থাকলে কিছু বলে না।
+_TYPE_ALIASES = {
+    "int": "int", "পূর্ণসংখ্যা": "int", "float": "float", "দশমিক": "float",
+    "str": "str", "লেখা": "str", "bool": "bool", "বুলিয়ান": "bool",
+    "list": "list", "তালিকা": "list", "dict": "dict", "অভিধান": "dict",
+    "set": "set", "সেট": "set", "tuple": "tuple", "টাপল": "tuple",
+}
+_TYPE_BN = {"int": "পূর্ণসংখ্যা", "float": "দশমিক", "str": "লেখা", "bool": "বুলিয়ান",
+            "list": "তালিকা", "dict": "অভিধান", "set": "সেট", "tuple": "টাপল", "None": "কিছুনা"}
+
+
+def _ann_type(node):
+    """টীকা (annotation) থেকে ধরনের নাম, অথবা None (না বুঝলে)।"""
+    if isinstance(node, ast.Name):
+        return _TYPE_ALIASES.get(node.id)
+    if isinstance(node, ast.Subscript) and isinstance(node.value, ast.Name):
+        return _TYPE_ALIASES.get(node.value.id)  # তালিকা[পূর্ণসংখ্যা] → তালিকা
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return _TYPE_ALIASES.get(node.value)
+    return None
+
+
+def _literal_type(node):
+    if isinstance(node, ast.Constant):
+        v = node.value
+        if v is None:
+            return "None"
+        return {bool: "bool", int: "int", float: "float", str: "str"}.get(type(v))
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.USub, ast.UAdd)):
+        t = _literal_type(node.operand)
+        return t if t in ("int", "float") else None
+    if isinstance(node, ast.JoinedStr):
+        return "str"
+    return {ast.List: "list", ast.ListComp: "list", ast.Dict: "dict", ast.DictComp: "dict",
+            ast.Set: "set", ast.SetComp: "set", ast.Tuple: "tuple"}.get(type(node))
+
+
+def _fits(want: str, got: str) -> bool:
+    if want == got:
+        return True
+    if want == "float" and got in ("int", "bool"):
+        return True
+    return want == "int" and got == "bool"
+
+
+def _type_problems(tree, smap, path) -> list:
+    problems = []
+
+    def add(node, msg):
+        col = smap.byte_col_to_char(node.lineno, node.col_offset)
+        line, scol = smap.to_source(node.lineno, col)
+        end = getattr(node, "end_col_offset", None)
+        if end is not None and getattr(node, "end_lineno", node.lineno) == node.lineno:
+            _, ecol = smap.to_source(node.lineno, smap.byte_col_to_char(node.lineno, end) - 1)
+            ecol += 1
+        else:
+            ecol = _word_end(smap.source_line(line), scol)
+        problems.append(Problem(path, line, "warning", msg, scol, line, max(ecol, scol + 1), "type"))
+
+    def mismatch(want, value, what, node=None):
+        got = _literal_type(value)
+        if want and got and not _fits(want, got):
+            add(node or value, f"{what} {_TYPE_BN[want]} হওয়ার কথা, কিন্তু এখানে {_TYPE_BN[got]} দেওয়া হয়েছে")
+
+    funcs, var_types = {}, {}
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            funcs[node.name] = node
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            t = _ann_type(node.annotation)
+            if t:
+                var_types[node.target.id] = t
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.AnnAssign) and node.value is not None and isinstance(node.target, ast.Name):
+            mismatch(_ann_type(node.annotation), node.value, f"'{node.target.id}' এর মান")
+        elif isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+            name = node.targets[0].id
+            if name in var_types:
+                mismatch(var_types[name], node.value, f"'{name}' এর মান")
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.returns is not None:
+            want = _ann_type(node.returns)
+            if want:
+                for sub in ast.walk(node):
+                    if isinstance(sub, ast.Return) and sub.value is not None and \
+                            _innermost_func(node, sub) is node:
+                        mismatch(want, sub.value, f"'{node.name}' কাজের ফেরত মান")
+        elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in funcs:
+            fn = funcs[node.func.id]
+            params = fn.args.posonlyargs + fn.args.args
+            if params and params[0].arg in ("নিজ", "self"):
+                continue
+            for arg, value in zip(params, node.args):
+                if isinstance(value, ast.Starred):
+                    break
+                if arg.annotation is not None:
+                    mismatch(_ann_type(arg.annotation), value, f"'{fn.name}' কাজের '{arg.arg}'")
+            by_name = {a.arg: a for a in params + fn.args.kwonlyargs}
+            for kw in node.keywords:
+                a = by_name.get(kw.arg)
+                if a is not None and a.annotation is not None:
+                    mismatch(_ann_type(a.annotation), kw.value, f"'{fn.name}' কাজের '{a.arg}'")
+    return problems
+
+
+def _innermost_func(outer, target):
+    """target (ফেরত) কোন কাজের ভিতরে — ভিতরের কাজের ফেরত বাইরের কাজের নয়।"""
+    best = outer
+    for node in ast.walk(outer):
+        if node is not outer and isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
+            if any(sub is target for sub in ast.walk(node)):
+                best = node
+    return best
+
+
 def check_source(source: str, path: str) -> list:
     """একটি ফাইলের সমস্যার তালিকা।"""
     python, smap = translate_with_map(source)
@@ -133,8 +250,12 @@ def check_source(source: str, path: str) -> list:
                 e.end_offset = smap.byte_col_to_char(e.lineno, end - 1) + 1
         return [_syntax_problem(e, path, smap)]
 
+    try:
+        typed = _type_problems(tree, smap, path)
+    except Exception:  # noqa: BLE001 — ধরনের পরীক্ষা না পারলেও বাকি পরীক্ষা চলবে
+        typed = []
     if _has_star_import(tree):
-        return []
+        return typed
     own = _bound_names(tree)
     known = own | set(dir(builtins)) | set(BN_BUILTINS) | _MODULE_NAMES
     own_candidates = sorted(own)
@@ -155,6 +276,7 @@ def check_source(source: str, path: str) -> list:
             line, scol = smap.to_source(node.lineno, col)
             ecol = _word_end(smap.source_line(line), scol)
             problems.append(Problem(path, line, "warning", msg, scol, line, ecol, "undefined-name"))
+    problems += typed
     problems.sort(key=lambda p: (p.line, p.col))
     return problems
 

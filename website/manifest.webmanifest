@@ -1,0 +1,17 @@
+{
+  "name": "জোছনা — বাংলায় প্রোগ্রামিং",
+  "short_name": "জোছনা",
+  "description": "বাংলায় কোড লিখুন আর চালান — ইন্টারনেট ছাড়াও, ফোনেও।",
+  "lang": "bn",
+  "start_url": "./?source=app#try",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f1b38",
+  "theme_color": "#0f1b38",
+  "categories": ["education", "developer"],
+  "icons": [
+    { "src": "assets/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "assets/logo.png", "sizes": "256x256", "type": "image/png", "purpose": "any" }
+  ]
+}

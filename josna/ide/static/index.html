@@ -38,6 +38,16 @@
     <symbol id="i-zoomout" viewBox="0 0 16 16"><path stroke="currentColor" stroke-width="1.4" d="M3 8h10"/></symbol>
     <symbol id="i-left" viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1.5" d="M10 3.5L5.5 8l4.5 4.5"/></symbol>
     <symbol id="i-right" viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1.5" d="M6 3.5L10.5 8 6 12.5"/></symbol>
+    <symbol id="i-bug" viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1.3" d="M5.5 5.5h5a2 2 0 0 1 2 2V10a4.5 4.5 0 0 1-9 0V7.5a2 2 0 0 1 2-2zM6 5.5a2 2 0 0 1 4 0M8 7.5v6.5M3.5 9H1.5M14.5 9h-2M3.8 6.2L2.2 4.8M12.2 6.2l1.6-1.4M3.8 12.2l-1.6 1.4M12.2 12.2l1.6 1.4"/></symbol>
+    <symbol id="i-viz" viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1.3" d="M1.5 3h4v4h-4zM10.5 9h4v4h-4zM5.5 5h3a2 2 0 0 1 2 2v2M8.5 11h-3a2 2 0 0 1-2-2V7"/></symbol>
+    <symbol id="i-practice" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M9 5h11M9 12h11M9 19h11M3.5 5l1.3 1.3L7 4M3.5 12l1.3 1.3L7 11M3.5 19l1.3 1.3L7 18"/></symbol>
+    <symbol id="i-continue" viewBox="0 0 16 16"><path fill="currentColor" d="M3 2.5h2v11H3zM7 2.5v11l7-5.5z"/></symbol>
+    <symbol id="i-stepover" viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1.4" d="M2 9a6 6 0 0 1 11-2.5M13.5 3.5v3.3h-3.3"/><circle cx="8" cy="13" r="1.6" fill="currentColor"/></symbol>
+    <symbol id="i-stepin" viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1.4" d="M8 1.5v7.5M4.8 6l3.2 3.2L11.2 6"/><circle cx="8" cy="13" r="1.6" fill="currentColor"/></symbol>
+    <symbol id="i-stepout" viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1.4" d="M8 10V2.5M4.8 5.7L8 2.5l3.2 3.2"/><circle cx="8" cy="13" r="1.6" fill="currentColor"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 16 16"><path fill="currentColor" d="M4 3h2.5v10H4zM9.5 3H12v10H9.5z"/></symbol>
+    <symbol id="i-first" viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1.5" d="M3.5 3v10M12 3.5L7.5 8l4.5 4.5"/></symbol>
+    <symbol id="i-last" viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1.5" d="M12.5 3v10M4 3.5L8.5 8 4 12.5"/></symbol>
     <symbol id="i-code" viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1.4" d="M5.5 4.5L2 8l3.5 3.5M10.5 4.5L14 8l-3.5 3.5"/></symbol>
   </svg>
 
@@ -55,6 +65,17 @@
       </nav>
       <div id="title-text">জোছনা এডিটর</div>
       <div class="title-actions">
+        <div id="dbg-bar" class="dbg-bar" hidden role="toolbar" aria-label="ডিবাগার">
+          <button class="ibtn" type="button" data-dbg="continue" title="চালিয়ে যাও — পরের ব্রেকপয়েন্ট পর্যন্ত (F8 / F5)"><svg class="ico"><use href="#i-continue"/></svg></button>
+          <button class="ibtn" type="button" data-dbg="next" title="পরের লাইন (F10)"><svg class="ico"><use href="#i-stepover"/></svg></button>
+          <button class="ibtn" type="button" data-dbg="step" title="কাজের ভিতরে ঢোকো (F11)"><svg class="ico"><use href="#i-stepin"/></svg></button>
+          <button class="ibtn" type="button" data-dbg="out" title="কাজ থেকে বেরোও (Shift+F11)"><svg class="ico"><use href="#i-stepout"/></svg></button>
+          <button class="ibtn" type="button" data-dbg="pause" title="এখনই থামাও"><svg class="ico"><use href="#i-pause"/></svg></button>
+          <button class="ibtn stop" type="button" data-dbg="stop" title="ডিবাগ বন্ধ (Shift+F5)"><svg class="ico"><use href="#i-stop"/></svg></button>
+          <span id="dbg-status"></span>
+        </div>
+        <button class="tbtn" id="t-viz" type="button" title="কোড চলার ছবি — ধাপে ধাপে দেখো (Ctrl+Shift+V)"><svg class="ico"><use href="#i-viz"/></svg><span class="lbl">ছবি</span></button>
+        <button class="tbtn" id="t-debug" type="button" title="ধাপে ধাপে চালাও — ডিবাগ (F6)"><svg class="ico"><use href="#i-bug"/></svg><span class="lbl">ডিবাগ</span></button>
         <button class="tbtn" id="t-book" type="button" title="বই পাশে খুলুন (Ctrl+Shift+B)"><svg class="ico"><use href="#i-book"/></svg><span class="lbl">বই</span></button>
         <button class="tbtn run" id="t-run" type="button" title="চালাও (F5)"><svg class="ico"><use href="#i-play"/></svg><span class="lbl">চালাও</span></button>
         <button class="tbtn stop" id="t-stop" type="button" title="থামাও (Shift+F5)" hidden><svg class="ico"><use href="#i-stop"/></svg><span class="lbl">থামাও</span></button>
@@ -66,6 +87,7 @@
         <button type="button" data-view="explorer" aria-pressed="true" title="এক্সপ্লোরার — ফাইল (Ctrl+Shift+E)"><svg class="ico"><use href="#i-files"/></svg></button>
         <button type="button" data-view="search" title="ফাইল খুঁজুন (Ctrl+P)"><svg class="ico"><use href="#i-search"/></svg></button>
         <button type="button" data-view="lessons" title="পাঠশালা — ১৫টি পাঠ"><svg class="ico"><use href="#i-learn"/></svg></button>
+        <button type="button" data-view="practice" title="অনুশীলন — ২০টি সমস্যা, নিজে থেকে যাচাই"><svg class="ico"><use href="#i-practice"/></svg></button>
         <button type="button" data-view="book" title="বই: এআই এর যুগে জোছনা প্রোগ্রামিং"><svg class="ico"><use href="#i-book"/></svg></button>
         <span class="spacer"></span>
         <button type="button" data-view="settings" title="সেটিংস"><svg class="ico"><use href="#i-gear"/></svg></button>
@@ -87,6 +109,10 @@
         <section data-pane="lessons" class="pane-v" hidden style="flex-direction:column;min-height:0;flex:1">
           <div class="view-head"><b>পাঠশালা</b></div>
           <div class="view" id="lessons"><p class="empty-note">পাঠগুলো আসছে…</p></div>
+        </section>
+        <section data-pane="practice" class="pane-v" hidden style="flex-direction:column;min-height:0;flex:1">
+          <div class="view-head"><b>অনুশীলন</b></div>
+          <div class="view" id="practice"><p class="empty-note">অনুশীলনগুলো আসছে…</p></div>
         </section>
         <section data-pane="settings" class="pane-v" hidden style="flex-direction:column;min-height:0;flex:1">
           <div class="view-head"><b>সেটিংস</b></div>
@@ -122,12 +148,34 @@
             <div class="book-tip"><span id="b-tip">বই পড়তে পড়তে বাঁ পাশে কোড লিখে চালান।</span><span style="flex:1"></span>
               <button class="btn" id="b-practice" type="button"><svg class="ico"><use href="#i-code"/></svg>এই অধ্যায়ের অনুশীলন ফাইল</button></div>
           </div>
+          <div class="sash v" id="sash-viz" hidden></div>
+          <div id="viz-group" hidden tabindex="-1" aria-label="কোড চলার ছবি">
+            <div class="book-bar">
+              <svg class="ico"><use href="#i-viz"/></svg>
+              <span class="bt">কোড চলার ছবি</span>
+              <span id="viz-stale" class="viz-stale" hidden>ফাইল বদলেছে</span>
+              <button class="ibtn" id="viz-again" type="button" title="আবার বানাও"><svg class="ico"><use href="#i-refresh"/></svg></button>
+              <button class="ibtn" id="viz-close" type="button" title="বন্ধ করুন"><svg class="ico"><use href="#i-x"/></svg></button>
+            </div>
+            <div id="viz-controls" class="viz-controls" hidden>
+              <button class="ibtn" id="viz-first" type="button" title="শুরুতে (Home)"><svg class="ico"><use href="#i-first"/></svg></button>
+              <button class="ibtn" id="viz-prev" type="button" title="আগের ধাপ (←)"><svg class="ico"><use href="#i-left"/></svg></button>
+              <input id="viz-range" type="range" min="0" max="0" value="0" aria-label="ধাপ">
+              <button class="ibtn" id="viz-next" type="button" title="পরের ধাপ (→)"><svg class="ico"><use href="#i-right"/></svg></button>
+              <button class="ibtn" id="viz-last" type="button" title="শেষে (End)"><svg class="ico"><use href="#i-last"/></svg></button>
+              <span id="viz-count"></span>
+              <label class="viz-opt" title="কাজ আর শ্রেণীর নামও চলকের তালিকায় দেখাও"><input id="viz-funcs" type="checkbox"> কাজ</label>
+            </div>
+            <div id="viz-body"></div>
+          </div>
         </div>
         <div class="sash h" id="sash-panel"></div>
         <div id="panel">
           <div class="ptabs" role="tablist">
             <button class="ptab" type="button" role="tab" data-ptab="term" aria-selected="true">টার্মিনাল</button>
             <button class="ptab" type="button" role="tab" data-ptab="problems" aria-selected="false">সমস্যা <span class="count" id="p-count" hidden>০</span></button>
+            <button class="ptab" type="button" role="tab" data-ptab="vars" aria-selected="false">চলক</button>
+            <button class="ptab" type="button" role="tab" data-ptab="ai" aria-selected="false">🤖 সহকারী</button>
             <span class="grow"></span>
             <button class="ibtn" id="p-stop" type="button" title="থামাও (Shift+F5)" disabled><svg class="ico"><use href="#i-stop"/></svg></button>
             <button class="ibtn" id="p-clear" type="button" title="মুছে ফেলো"><svg class="ico"><use href="#i-trash"/></svg></button>
@@ -137,6 +185,15 @@
 </span></div></div>
           <div class="term-input" id="term-input"><label for="stdin">ইনপুট ›</label><input id="stdin" disabled placeholder="প্রোগ্রাম চলার সময় এখানে উত্তর লিখে Enter চাপুন" autocomplete="off" spellcheck="false"></div>
           <div class="pbody" id="pane-problems" role="tabpanel" hidden><ul id="problems-list"></ul></div>
+          <div class="pbody" id="pane-vars" role="tabpanel" hidden><div id="vars-box"><p class="empty-note">ডিবাগ করলে (F6) এখানে চলকের মান দেখাবে। লাইন নম্বরের বাঁয়ে ক্লিক করে ব্রেকপয়েন্ট দিন।</p></div></div>
+          <div class="pbody" id="pane-ai" role="tabpanel" hidden><div id="ai-log"><div class="ai-msg bot"><p>আসসালামু আলাইকুম! আমি জোছনার সহকারী। কোড নিয়ে প্রশ্ন করুন, অথবা নিচের বোতাম চাপুন। আমি পুরো সমাধান লিখে দিই না — ইঙ্গিত দিই, যাতে আপনি নিজে পারেন। 🙂</p></div></div></div>
+          <div class="ai-input" id="ai-input" hidden>
+            <button class="btn secondary" id="ai-hint" type="button">ইঙ্গিত দাও</button>
+            <button class="btn secondary" id="ai-explain" type="button">কোডটা বুঝিয়ে বলো</button>
+            <textarea id="ai-q" rows="1" placeholder="প্রশ্ন লিখে Enter চাপুন… যেমন: আমার লুপ কেন থামছে না?" spellcheck="false"></textarea>
+            <button class="btn" id="ai-send" type="button">জিজ্ঞেস করো</button>
+            <button class="ibtn" id="ai-clear" type="button" title="কথোপকথন মুছে ফেলো"><svg class="ico"><use href="#i-trash"/></svg></button>
+          </div>
         </div>
       </section>
     </div>
@@ -162,6 +219,7 @@
   <script>var require = { paths: { vs: "vs" } };</script>
   <script src="vs/loader.js"></script>
   <script src="josna-words.js"></script>
+  <script src="tools.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

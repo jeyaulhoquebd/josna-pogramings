@@ -11,6 +11,8 @@
   <meta name="theme-color" content="#0f1b38">
   <link rel="icon" href="assets/favicon.ico" sizes="any">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Tiro+Bangla&display=swap">
@@ -436,5 +438,11 @@
   <script src="assets/video.js" defer></script>
   <script src="assets/josna-words.js" defer></script>
   <script src="assets/editor.js" defer></script>
+  <script>
+    // অ্যাপ হিসেবে ইনস্টল আর অফলাইনে চালানো (sw.js)
+    if ("serviceWorker" in navigator && location.protocol === "https:") {
+      addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+    }
+  </script>
 </body>
 </html>

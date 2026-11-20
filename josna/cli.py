@@ -25,6 +25,13 @@ USAGE = """জোছনা প্রোগ্রামিং ভাষা {versi
   josna jupyter                  Jupyter এ "জোছনা" কার্নেল ইনস্টল করো
   josna শেখো [নম্বর]             বাংলায় প্রোগ্রামিং ও এআই শেখার পাঠ (josna learn)
         --কপি                      পাঠের ফাইল এই ফোল্ডারে কপি করো
+  josna অনুশীলন [নম্বর]          ২০টি সমস্যা, নিজে থেকে নম্বর দেয় (josna practice)
+        --ইঙ্গিত / --সমাধান           সাহায্য বা একটি সমাধান
+  josna যাচাই [নম্বর|ফাইল]        অনুশীলনের সমাধান যাচাই করো (josna grade)
+  josna install নাম|ফোল্ডার|zip     জোছনার প্যাকেজ বসাও (josna বসাও); শুধু install = josna.json এর সব
+  josna uninstall নাম             প্যাকেজ সরাও      josna packages   বসানো প্যাকেজের তালিকা
+  josna package [ফোল্ডার]         নিজের প্যাকেজ শেয়ার করার zip বানাও
+  josna ব্যাখ্যা [ত্রুটি]          ত্রুটির সহজ ব্যাখ্যা আর উদাহরণ (josna explain)
   josna doctor                   কম্পিউটারে সব ঠিক আছে কিনা পরীক্ষা করো
   josna fmt [পথ...]              কোড সুন্দর করে সাজাও (josna সাজাও)
         --check                    শুধু দেখাও কোনগুলো সাজানো দরকার
@@ -252,6 +259,28 @@ def _cmd_ide(args):
     return ide_main(args)
 
 
+def _cmd_practice(args):
+    from .practice import run_practice
+    return run_practice(args)
+
+
+def _cmd_grade(args):
+    from .practice import run_grade
+    return run_grade(args)
+
+
+def _cmd_pkg(name):
+    def run(args):
+        from . import packages
+        return getattr(packages, name)(args)
+    return run
+
+
+def _cmd_explain(args):
+    from .explain import run_explain
+    return run_explain(args)
+
+
 def _cmd_doctor(args):
     from .doctor import run_doctor
     return run_doctor()
@@ -265,6 +294,20 @@ COMMANDS = {
     "jupyter": _cmd_jupyter,
     "learn": _cmd_learn,
     "শেখো": _cmd_learn,
+    "practice": _cmd_practice,
+    "অনুশীলন": _cmd_practice,
+    "grade": _cmd_grade,
+    "যাচাই": _cmd_grade,
+    "install": _cmd_pkg("cmd_install"),
+    "বসাও": _cmd_pkg("cmd_install"),
+    "uninstall": _cmd_pkg("cmd_uninstall"),
+    "সরাও": _cmd_pkg("cmd_uninstall"),
+    "packages": _cmd_pkg("cmd_list"),
+    "প্যাকেজগুলো": _cmd_pkg("cmd_list"),
+    "package": _cmd_pkg("cmd_package"),
+    "প্যাকেজ_বানাও": _cmd_pkg("cmd_package"),
+    "explain": _cmd_explain,
+    "ব্যাখ্যা": _cmd_explain,
     "doctor": _cmd_doctor,
     "ডাক্তার": _cmd_doctor,
     "fmt": _cmd_fmt,

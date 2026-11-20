@@ -1,0 +1,631 @@
+// জোছনা এডিটরের শেখার সরঞ্জাম:
+//   * ডিবাগার — ব্রেকপয়েন্ট (F9), ধাপে ধাপে চালানো (F10/F11), চলকের মান
+//   * কোড চলার ছবি — পুরো প্রোগ্রাম চালিয়ে প্রতিটি ধাপ সামনে-পিছনে দেখা
+//   * এআই সহকারী — ভুল বুঝিয়ে বলা, ইঙ্গিত দেওয়া (পুরো সমাধান নয়)
+//   * অনুশীলন — ২০টি সমস্যা, এক ক্লিকে যাচাই
+// app.js শুরু হওয়ার পর JosnaTools.init(ctx) ডাকে; ctx এ এডিটরের দরকারি কাজগুলো থাকে।
+window.JosnaTools = (function () {
+  "use strict";
+  let C = null;
+  const T = {};
+  const $ = (id) => document.getElementById(id);
+  const BN = (n) => String(n).replace(/[0-9]/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+  T.init = function (ctx) {
+    C = ctx;
+    setupBreakpoints();
+    setupDebugBar();
+    setupViz();
+    setupAssistant();
+  };
+
+  // ───────────────────── সাহায্যকারী ─────────────────────
+  function relPath(abs) {
+    const root = C.info().root;
+    if (!abs || !root) return null;
+    const norm = (p) => p.replace(/\\/g, "/");
+    const a = norm(abs), r = norm(root).replace(/\/$/, "");
+    if (a.toLowerCase().startsWith(r.toLowerCase() + "/")) return a.slice(r.length + 1);
+    return null;
+  }
+  function activeJn(what) {
+    const tab = C.active();
+    if (!tab || !tab.path || !/\.jn$/i.test(tab.path)) { C.toast(`${what} — আগে একটা জোছনা (.jn) ফাইল খুলে সংরক্ষণ করুন`, true); return null; }
+    return tab;
+  }
+  async function saved(tab) {
+    if (C.isDirty(tab)) return await C.save(tab);
+    return true;
+  }
+
+  // ───────────────────── মান আঁকা (ডিবাগার আর ছবি দুটোতেই) ─────────────────────
+  const KIND = { "পূর্ণসংখ্যা": "num", "দশমিক": "num", "জটিল সংখ্যা": "num", "লেখা": "str", "বুলিয়ান": "bool", "কিছুনা": "none" };
+  function renderValue(v, aliases) {
+    if (!v) return el("span", "v-prim", "?");
+    if (v.items) {
+      const box = el("div", "v-list");
+      const head = el("div", "v-head", `${v.t} · ${BN(v.n)}টি`);
+      if (aliases && v.id && aliases.get(v.id) && aliases.get(v.id).length > 1) head.appendChild(el("span", "v-alias", "একই: " + aliases.get(v.id).join(", ")));
+      box.appendChild(head);
+      const row = el("div", "v-cells");
+      v.items.forEach((it, i) => {
+        const cell = el("div", "v-cell");
+        cell.appendChild(renderValue(it, aliases));
+        if (v.t === "তালিকা" || v.t === "টাপল") cell.appendChild(el("span", "v-idx", BN(i)));
+        row.appendChild(cell);
+      });
+      if (!v.items.length) row.appendChild(el("span", "v-empty", "খালি"));
+      if (v.n > v.items.length) row.appendChild(el("span", "v-more", `… আরও ${BN(v.n - v.items.length)}টি`));
+      box.appendChild(row);
+      return box;
+    }
+    if (v.pairs) {
+      const box = el("div", "v-dict");
+      const head = el("div", "v-head", `অভিধান · ${BN(v.n)}টি`);
+      if (aliases && v.id && aliases.get(v.id) && aliases.get(v.id).length > 1) head.appendChild(el("span", "v-alias", "একই: " + aliases.get(v.id).join(", ")));
+      box.appendChild(head);
+      const t = el("table");
+      v.pairs.forEach(([k, x]) => {
+        const tr = el("tr");
+        const a = el("td", "k"); a.appendChild(renderValue(k, aliases));
+        const b = el("td"); b.appendChild(renderValue(x, aliases));
+        tr.append(a, b); t.appendChild(tr);
+      });
+      if (!v.pairs.length) { const tr = el("tr"); tr.appendChild(el("td", "v-empty", "খালি")); t.appendChild(tr); }
+      box.appendChild(t);
+      return box;
+    }
+    if (v.attrs) {
+      const box = el("div", "v-obj");
+      box.appendChild(el("div", "v-head", `${v.cls} (বস্তু)`));
+      const t = el("table");
+      v.attrs.forEach(([k, x]) => {
+        const tr = el("tr");
+        tr.append(el("td", "k", k));
+        const b = el("td"); b.appendChild(renderValue(x, aliases)); tr.appendChild(b);
+        t.appendChild(tr);
+      });
+      box.appendChild(t);
+      return box;
+    }
+    const s = el("span", "v-prim " + (KIND[v.t] || "other"), v.v);
+    s.title = v.t;
+    return s;
+  }
+  // একই তালিকা/অভিধান কোন কোন চলকে আছে (দুটো নাম, একটাই জিনিস — নতুনদের খুব কাজে লাগে)
+  function aliasMap(frames) {
+    const m = new Map();
+    for (const f of frames) for (const [name, v] of f.vars) {
+      if (v && v.id) { if (!m.has(v.id)) m.set(v.id, []); m.get(v.id).push(name); }
+    }
+    return m;
+  }
+  function renderFrames(box, frames, prev) {
+    box.innerHTML = "";
+    const aliases = aliasMap(frames);
+    const prevVars = new Map();
+    (prev || []).forEach((f, i) => f.vars.forEach(([n, v]) => prevVars.set(i + "|" + f.name + "|" + n, JSON.stringify(v))));
+    frames.slice().reverse().forEach((f, ri) => {
+      const i = frames.length - 1 - ri;
+      const card = el("div", "frame" + (ri === 0 ? " top" : ""));
+      card.appendChild(el("div", "frame-name", (f.name === "মূল অংশ" ? "মূল অংশ" : `কাজ ${f.name}()`) + ` · লাইন ${BN(f.line)}`));
+      if (!f.vars.length) card.appendChild(el("div", "v-empty", "এখনও কোনো চলক নেই"));
+      const t = el("table", "vars");
+      for (const [name, v] of f.vars) {
+        if (v && (v.t === "কাজ" || v.t === "শ্রেণী") && f.name === "মূল অংশ" && !T.showFuncs) continue;
+        const tr = el("tr");
+        const key = i + "|" + f.name + "|" + name;
+        if (prev && prevVars.get(key) !== JSON.stringify(v)) tr.className = prevVars.has(key) ? "changed" : "new";
+        tr.appendChild(el("td", "name", name));
+        const td = el("td"); td.appendChild(renderValue(v, aliases)); tr.appendChild(td);
+        t.appendChild(tr);
+      }
+      card.appendChild(t);
+      box.appendChild(card);
+    });
+  }
+
+  // ───────────────────── ব্রেকপয়েন্ট ─────────────────────
+  const bpDeco = new Map(); // path -> decoration ids
+  const bpKey = () => "josna-ide-bps:" + C.info().root;
+  function bpLines(path) {
+    const m = C.monaco().editor.getModel(C.uriFor(path));
+    const ids = bpDeco.get(path) || [];
+    if (!m) return (C.load(bpKey(), {})[path] || []);
+    const lines = new Set();
+    for (const id of ids) { const r = m.getDecorationRange(id); if (r) lines.add(r.startLineNumber); }
+    return [...lines].sort((a, b) => a - b);
+  }
+  function setBp(path, lines) {
+    const monaco = C.monaco();
+    const m = monaco.editor.getModel(C.uriFor(path));
+    if (!m) return;
+    const decos = lines.filter((n) => n <= m.getLineCount()).map((n) => ({
+      range: new monaco.Range(n, 1, n, 1),
+      options: { glyphMarginClassName: "bp-glyph", glyphMarginHoverMessage: { value: "ব্রেকপয়েন্ট — ডিবাগে এখানে থামবে (F9 দিয়ে সরান)" }, stickiness: 1 },
+    }));
+    bpDeco.set(path, m.deltaDecorations(bpDeco.get(path) || [], decos));
+    persistBps();
+  }
+  function persistBps() {
+    const all = C.load(bpKey(), {});
+    for (const p of bpDeco.keys()) { const l = bpLines(p); if (l.length) all[p] = l; else delete all[p]; }
+    C.store(bpKey(), all);
+  }
+  function allBreakpoints() {
+    const all = C.load(bpKey(), {});
+    for (const p of bpDeco.keys()) all[p] = bpLines(p);
+    return all;
+  }
+  T.toggleBreakpoint = function (line) {
+    const tab = C.active();
+    if (!tab || !tab.path || !/\.jn$/i.test(tab.path)) { C.toast("ব্রেকপয়েন্ট শুধু সংরক্ষিত .jn ফাইলে দেওয়া যায়"); return; }
+    line = line || C.editor().getPosition().lineNumber;
+    const lines = new Set(bpLines(tab.path));
+    if (lines.has(line)) lines.delete(line); else lines.add(line);
+    setBp(tab.path, [...lines]);
+    if (dbg.run) C.api("debug/cmd", { id: dbg.run.id, cmd: "breakpoints", breakpoints: allBreakpoints() }).catch(() => {});
+  };
+  function setupBreakpoints() {
+    const editor = C.editor(), monaco = C.monaco();
+    editor.updateOptions({ glyphMargin: true });
+    editor.onMouseDown((e) => {
+      const t = e.target.type;
+      if (t === monaco.editor.MouseTargetType.GUTTER_GLYPH_MARGIN) T.toggleBreakpoint(e.target.position.lineNumber);
+    });
+    editor.onDidChangeModel(() => {
+      const tab = C.active();
+      if (!tab || !tab.path || bpDeco.has(tab.path)) return;
+      const saved = C.load(bpKey(), {})[tab.path];
+      if (saved && saved.length) setBp(tab.path, saved);
+      applyExecDeco();
+      applyVizDeco();
+    });
+    let t = 0;
+    editor.onDidChangeModelContent(() => { clearTimeout(t); t = setTimeout(persistBps, 600); markVizStale(); });
+  }
+
+  // ───────────────────── ডিবাগার ─────────────────────
+  const dbg = { run: null, paused: null, exec: { path: null, ids: [] } };
+  T.debugging = () => !!dbg.run;
+  T.startDebug = async function (stopAtStart) {
+    const tab = activeJn("ডিবাগ করতে");
+    if (!tab || !(await saved(tab))) return;
+    const bps = allBreakpoints();
+    const any = Object.values(bps).some((l) => l.length);
+    C.startRun({ path: tab.path, breakpoints: bps, stopAtStart: stopAtStart || !any },
+      `${tab.name} ডিবাগ হচ্ছে`, C.dirName(tab.path), { route: "debug/start", debug: true });
+    if (!any && !stopAtStart) C.toast("কোনো ব্রেকপয়েন্ট নেই, তাই প্রথম লাইনেই থামছে। লাইন নম্বরের বাঁয়ে ক্লিক করে ব্রেকপয়েন্ট দিন।");
+  };
+  T.onRunStart = function (run) {
+    if (!run.debug) return;
+    dbg.run = run;
+    dbg.paused = null;
+    showDebugBar(true, false);
+    $("vars-box").innerHTML = '<p class="empty-note">প্রোগ্রাম চলছে… ব্রেকপয়েন্টে বা পরের ধাপে থামলে এখানে চলকের মান দেখাবে।</p>';
+  };
+  T.onDebug = async function (ev, run) {
+    if (run !== dbg.run) return;
+    if (ev.ev === "paused") {
+      dbg.paused = ev;
+      showDebugBar(true, true);
+      const rel = relPath(ev.file);
+      if (rel) await C.openFile(rel, { line: ev.line });
+      setExec(rel, ev.line, ev.reason === "exception");
+      const reason = { breakpoint: "ব্রেকপয়েন্টে থেমেছে", step: "এক ধাপ এগোল", pause: "থামানো হয়েছে", exception: "ভুলের জায়গায় থেমেছে" }[ev.reason] || "থেমেছে";
+      $("dbg-status").textContent = `⏸ ${reason} · লাইন ${BN(ev.line)}`;
+      C.status(`⏸ থেমে আছে: লাইন ${BN(ev.line)}`);
+      const box = $("vars-box");
+      renderFrames(box, ev.frames, dbg.lastFrames);
+      if (ev.error) box.prepend(el("div", "dbg-error", ev.error));
+      box.prepend(el("p", "vars-tip", ev.reason === "exception"
+        ? "হলুদ নয়, লাল লাইনে ভুল হয়েছে। চলকের মানগুলো দেখে বুঝুন কেন। ▶ চাপলে প্রোগ্রাম শেষ হবে।"
+        : "হলুদ লাইনটা এখনও চলেনি — এরপর চলবে। F10: পরের লাইন, F11: কাজের ভিতরে, F8: পরের ব্রেকপয়েন্ট পর্যন্ত।"));
+      dbg.lastFrames = ev.frames;
+      C.showPanel("vars");
+    } else if (ev.ev === "end") {
+      endDebug();
+    }
+  };
+  T.onRunEnd = function (run) {
+    if (run && run === dbg.run) endDebug();
+    if (run && run.failed) offerExplain(run);
+  };
+  function endDebug() {
+    dbg.run = null; dbg.paused = null; dbg.lastFrames = null;
+    setExec(null);
+    showDebugBar(false);
+    C.status("");
+  }
+  T.debugCmd = async function (cmd) {
+    if (!dbg.run) {
+      if (cmd === "next" || cmd === "step") return T.startDebug(true);
+      return;
+    }
+    if (cmd !== "pause" && !dbg.paused) return;
+    dbg.paused = null;
+    setExec(null);
+    showDebugBar(true, false);
+    $("dbg-status").textContent = "▶ চলছে…";
+    try { await C.api("debug/cmd", { id: dbg.run.id, cmd }); } catch (e) { C.toast(e.message, true); }
+  };
+  function setExec(path, line, isError) {
+    const monaco = C.monaco();
+    dbg.exec.want = path ? { path, line, isError } : null;
+    applyExecDeco();
+  }
+  function applyExecDeco() {
+    const monaco = C.monaco();
+    for (const m of monaco.editor.getModels()) {
+      const old = m.__josnaExec || [];
+      let decos = [];
+      const w = dbg.exec.want;
+      if (w && C.uriFor(w.path).toString() === m.uri.toString()) {
+        decos = [{ range: new monaco.Range(w.line, 1, w.line, 1), options: { isWholeLine: true, className: w.isError ? "exec-error" : "exec-line", glyphMarginClassName: w.isError ? "exec-glyph err" : "exec-glyph" } }];
+      }
+      m.__josnaExec = m.deltaDecorations(old, decos);
+    }
+  }
+  function setupDebugBar() {
+    const bar = $("dbg-bar");
+    bar.querySelectorAll("[data-dbg]").forEach((b) => b.addEventListener("click", () => {
+      const c = b.dataset.dbg;
+      if (c === "stop") C.stopRun(); else T.debugCmd(c);
+    }));
+  }
+  function showDebugBar(on, paused) {
+    $("dbg-bar").hidden = !on;
+    if (!on) return;
+    $("dbg-bar").querySelectorAll("[data-dbg]").forEach((b) => {
+      const c = b.dataset.dbg;
+      b.disabled = c === "pause" ? !!paused : c === "stop" ? false : !paused;
+    });
+  }
+
+  // ───────────────────── কোড চলার ছবি ─────────────────────
+  const viz = { data: null, i: 0, path: null, stale: false, ids: [] };
+  function setupViz() {
+    $("viz-close").addEventListener("click", T.closeViz);
+    $("viz-first").addEventListener("click", () => vizGo(0));
+    $("viz-prev").addEventListener("click", () => vizGo(viz.i - 1));
+    $("viz-next").addEventListener("click", () => vizGo(viz.i + 1));
+    $("viz-last").addEventListener("click", () => viz.data && vizGo(viz.data.steps.length - 1));
+    $("viz-range").addEventListener("input", (e) => vizGo(+e.target.value));
+    $("viz-again").addEventListener("click", () => T.openViz());
+    $("viz-funcs").addEventListener("change", (e) => { T.showFuncs = e.target.checked; vizGo(viz.i); });
+    $("viz-group").addEventListener("keydown", (e) => {
+      if (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT" && e.target.type !== "range") return;
+      if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); vizGo(viz.i + 1); }
+      else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); vizGo(viz.i - 1); }
+      else if (e.key === "Home") { e.preventDefault(); vizGo(0); }
+      else if (e.key === "End" && viz.data) { e.preventDefault(); vizGo(viz.data.steps.length - 1); }
+    });
+  }
+  T.vizOpen = () => !$("viz-group").hidden;
+  T.closeViz = function () {
+    $("viz-group").hidden = true;
+    $("sash-viz").hidden = true;
+    viz.data = null;
+    applyVizDeco();
+  };
+  T.openViz = async function () {
+    const tab = activeJn("কোড চলার ছবি দেখতে");
+    if (!tab || !(await saved(tab))) return;
+    C.closeBook();
+    $("viz-group").hidden = false;
+    $("sash-viz").hidden = false;
+    viz.path = tab.path;
+    const src = tab.model.getValue();
+    const needs = (src.match(/ইনপুট\s*\(/g) || []).length;
+    const body = $("viz-body");
+    if (needs) {
+      body.innerHTML = "";
+      const form = el("div", "viz-input");
+      form.appendChild(el("b", null, "এই প্রোগ্রাম ইনপুট চায়"));
+      form.appendChild(el("p", null, "ছবি বানানোর সময় প্রোগ্রাম যা জিজ্ঞেস করবে, তার উত্তরগুলো আগেই লিখে দিন — প্রতিটি উত্তর আলাদা লাইনে।"));
+      const ta = el("textarea");
+      ta.rows = Math.min(8, Math.max(3, needs + 1));
+      ta.value = C.load("josna-viz-inputs:" + tab.path, "");
+      ta.placeholder = "যেমন:\nরহিম\n২৫";
+      const go = el("button", "btn", "ছবি বানাও");
+      go.type = "button";
+      go.addEventListener("click", () => {
+        C.store("josna-viz-inputs:" + tab.path, ta.value);
+        buildViz(tab, ta.value.split("\n").filter((x, i, a) => x !== "" || i < a.length - 1));
+      });
+      ta.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.ctrlKey) go.click(); });
+      form.append(ta, go);
+      body.appendChild(form);
+      setTimeout(() => ta.focus(), 50);
+      $("viz-controls").hidden = true;
+      return;
+    }
+    buildViz(tab, []);
+  };
+  async function buildViz(tab, inputs) {
+    const body = $("viz-body");
+    body.innerHTML = '<p class="empty-note">প্রোগ্রামটা ধাপে ধাপে চালিয়ে ছবি বানানো হচ্ছে…</p>';
+    $("viz-controls").hidden = true;
+    let data;
+    try { data = await C.api("viz/trace", { path: tab.path, inputs }); }
+    catch (e) { body.innerHTML = ""; body.appendChild(el("div", "dbg-error", e.message)); return; }
+    viz.data = data; viz.stale = false;
+    $("viz-stale").hidden = true;
+    if (!data.steps.length) { body.innerHTML = ""; body.appendChild(el("p", "empty-note", "কোনো ধাপ পাওয়া যায়নি — ফাইলে কি কোনো কোড আছে?")); return; }
+    $("viz-controls").hidden = false;
+    $("viz-range").max = data.steps.length - 1;
+    vizGo(0);
+    $("viz-group").focus();
+  }
+  function vizGo(i) {
+    const d = viz.data;
+    if (!d) return;
+    i = Math.max(0, Math.min(d.steps.length - 1, i));
+    viz.i = i;
+    const s = d.steps[i], prev = i > 0 ? d.steps[i - 1] : null;
+    $("viz-range").value = i;
+    $("viz-count").textContent = `ধাপ ${BN(i + 1)} / ${BN(d.steps.length)}`;
+    const body = $("viz-body");
+    body.innerHTML = "";
+    const what = el("div", "viz-what" + (s.event === "exception" ? " err" : ""));
+    if (s.event === "exception") what.textContent = `✗ লাইন ${BN(s.line)} এ ভুল: ${s.error || ""}`;
+    else if (s.event === "return") {
+      what.textContent = `↩ কাজ ${s.frames[s.frames.length - 1].name}() শেষ — ফেরত দিল `;
+      what.appendChild(renderValue(s.ret));
+    } else what.textContent = `➜ এবার লাইন ${BN(s.line)} চলবে` + (prev && prev.event === "line" ? ` (এইমাত্র চলেছে লাইন ${BN(prev.line)})` : "");
+    body.appendChild(what);
+    const frames = el("div", "viz-frames");
+    renderFrames(frames, s.frames, prev ? prev.frames : null);
+    body.appendChild(frames);
+    const out = d.output.slice(0, s.out);
+    const ob = el("div", "viz-out");
+    ob.appendChild(el("div", "v-head", "আউটপুট (এই পর্যন্ত)"));
+    ob.appendChild(el("pre", null, out || "— এখনও কিছু দেখানো হয়নি —"));
+    body.appendChild(ob);
+    if (i === d.steps.length - 1) {
+      if (d.truncated) body.appendChild(el("div", "viz-note", `${BN(d.max_steps)} ধাপের পরে ছবি থামানো হয়েছে (অসীম লুপ আছে কি?)।`));
+      else if (!d.error) body.appendChild(el("div", "viz-note ok", "✓ প্রোগ্রাম শেষ।"));
+    }
+    applyVizDeco();
+    const tab = C.active();
+    if (tab && tab.path === viz.path) {
+      const rel = relPath(s.file) || viz.path;
+      if (rel === viz.path) C.editor().revealLineInCenterIfOutsideViewport(s.line);
+    }
+  }
+  function applyVizDeco() {
+    const monaco = C.monaco();
+    for (const m of monaco.editor.getModels()) {
+      const old = m.__josnaViz || [];
+      let decos = [];
+      const d = viz.data;
+      if (d && !$("viz-group").hidden && viz.path && C.uriFor(viz.path).toString() === m.uri.toString()) {
+        const s = d.steps[viz.i], p = viz.i > 0 ? d.steps[viz.i - 1] : null;
+        if (p && p.event === "line" && p.line !== s.line && relPath(p.file) === viz.path)
+          decos.push({ range: new monaco.Range(p.line, 1, p.line, 1), options: { isWholeLine: true, className: "viz-prev" } });
+        if (relPath(s.file) === viz.path)
+          decos.push({ range: new monaco.Range(s.line, 1, s.line, 1), options: { isWholeLine: true, className: s.event === "exception" ? "exec-error" : "viz-next", glyphMarginClassName: s.event === "exception" ? "exec-glyph err" : "viz-glyph" } });
+      }
+      m.__josnaViz = m.deltaDecorations(old, decos);
+    }
+  }
+  function markVizStale() {
+    if (!viz.data || viz.stale) return;
+    const tab = C.active();
+    if (tab && tab.path === viz.path) { viz.stale = true; $("viz-stale").hidden = false; }
+  }
+
+  // ───────────────────── এআই সহকারী ─────────────────────
+  function setupAssistant() {
+    $("ai-send").addEventListener("click", () => T.askAI("ask"));
+    $("ai-q").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); T.askAI("ask"); } });
+    $("ai-hint").addEventListener("click", () => T.askAI("hint"));
+    $("ai-explain").addEventListener("click", () => T.askAI("explain"));
+    $("ai-clear").addEventListener("click", () => { $("ai-log").innerHTML = ""; });
+  }
+  function bubble(cls, text) {
+    const b = el("div", "ai-msg " + cls);
+    renderAnswer(b, text);
+    $("ai-log").appendChild(b);
+    $("ai-log").scrollTop = $("ai-log").scrollHeight;
+    return b;
+  }
+  // উত্তরের ```কোড``` অংশ আলাদা বাক্সে; বাকিটা সাধারণ লেখা (HTML হিসেবে নয়, তাই নিরাপদ)
+  function renderAnswer(box, text) {
+    box.innerHTML = "";
+    const parts = String(text).split(/```[a-zA-Z]*\n?/);
+    parts.forEach((p, i) => {
+      if (!p) return;
+      if (i % 2) {
+        const pre = el("pre", "ai-code", p.replace(/\n$/, ""));
+        const copy = el("button", "ibtn ai-copy", "কপি");
+        copy.type = "button";
+        copy.addEventListener("click", () => { C.copyText(p.replace(/\n$/, "")); C.toast("কপি হলো"); });
+        const wrap = el("div", "ai-codewrap"); wrap.append(pre, copy);
+        box.appendChild(wrap);
+      } else {
+        p.replace(/\*\*/g, "").split(/\n{2,}/).forEach((para) => { if (para.trim()) box.appendChild(el("p", null, para.trim())); });
+      }
+    });
+  }
+  T.askAI = async function (mode, extra) {
+    extra = extra || {};
+    const tab = C.active();
+    const code = extra.code != null ? extra.code : (tab ? tab.model.getValue() : "");
+    let question = extra.question || "";
+    if (mode === "ask") {
+      question = $("ai-q").value.trim();
+      if (!question) { $("ai-q").focus(); return; }
+      $("ai-q").value = "";
+    }
+    C.showPanel("ai");
+    const label = { hint: "একটা ইঙ্গিত দাও", explain: "কোডটা বুঝিয়ে বলো", error: "ভুলটা বুঝিয়ে বলো" }[mode] || question;
+    bubble("me", extra.label || label);
+    const wait = bubble("bot wait", "ভাবছে…");
+    try {
+      const r = await C.api("ai/ask", { mode, code, error: extra.error || "", question, name: extra.name || "" });
+      renderAnswer(wait, r.text);
+      wait.className = "ai-msg bot" + (r.ai ? "" : " local");
+      if (!r.ai) wait.prepend(el("div", "ai-badge", "জোছনার নিজের ব্যাখ্যা (এআই ছাড়া)"));
+      if (r.note) wait.appendChild(el("div", "ai-note", r.note));
+    } catch (e) {
+      renderAnswer(wait, e.message);
+      wait.className = "ai-msg bot err";
+    }
+  };
+  function offerExplain(run) {
+    const err = (run.errText || "").trim();
+    if (!err) return;
+    const m = /\(([A-Za-z]+(?:Error|Exception))\)/.exec(err);
+    const row = el("div", "term-actions");
+    const b = el("button", "btn", "🤖 ভুলটা বুঝিয়ে বলো");
+    b.type = "button";
+    b.addEventListener("click", () => T.askAI("error", { error: err, name: m ? m[1] : "", code: run.code }));
+    row.appendChild(b);
+    C.termNode().appendChild(row);
+  }
+  T.renderSettingsExtra = async function (box) {
+    const sec = el("div", "ai-settings");
+    sec.appendChild(el("b", null, "এআই সহকারী"));
+    const st = el("div", "muted", "অবস্থা দেখা হচ্ছে…");
+    sec.appendChild(st);
+    const input = el("input");
+    input.type = "password"; input.placeholder = "Anthropic API চাবি (sk-ant-…)"; input.autocomplete = "off"; input.spellcheck = false;
+    const save = el("button", "btn", "চাবি রাখো");
+    save.type = "button";
+    const del = el("button", "btn secondary", "মুছে ফেলো");
+    del.type = "button";
+    const row = el("div", "row"); row.append(save, del);
+    sec.append(input, row, el("div", "muted", "চাবিটি শুধু এই কম্পিউটারে থাকে (~/.josna/config.json), প্রশ্নের সাথে শুধু Anthropic এর কাছে যায়। সহকারী পুরো সমাধান লিখে দেয় না — ইঙ্গিত দেয়, যাতে আপনি নিজে শেখেন।"));
+    box.appendChild(sec);
+    const show = (s) => {
+      st.textContent = !s.sdk ? "চালু নেই: একবার চালান  pip install anthropic" :
+        s.key === "env" ? "✓ চালু (ANTHROPIC_API_KEY পরিবেশ চলক থেকে)" :
+        s.key === "saved" ? "✓ চালু (রাখা চাবি দিয়ে)" : "চাবি দেওয়া নেই — নিচে দিন, অথবা ant auth login";
+    };
+    try { show(await C.api("ai/status")); } catch (e) { st.textContent = e.message; }
+    save.addEventListener("click", async () => {
+      if (!input.value.trim()) { input.focus(); return; }
+      try { show(await C.api("ai/config", { key: input.value })); input.value = ""; C.toast("চাবি রাখা হলো"); } catch (e) { C.toast(e.message, true); }
+    });
+    del.addEventListener("click", async () => {
+      try { show(await C.api("ai/config", { key: "" })); C.toast("চাবি মুছে ফেলা হলো"); } catch (e) { C.toast(e.message, true); }
+    });
+  };
+
+  // ───────────────────── অনুশীলন ─────────────────────
+  T.renderPractice = async function () {
+    const box = $("practice");
+    let r;
+    try { r = await C.api("practice/list"); } catch (e) { box.innerHTML = ""; box.appendChild(el("p", "empty-note", e.message)); return; }
+    box.innerHTML = "";
+    const done = r.items.filter((x) => x.solved).length;
+    const head = el("div", "pr-head");
+    head.appendChild(el("div", null, `${BN(r.items.length)}টির মধ্যে ${BN(done)}টি সমাধান করেছেন`));
+    const bar = el("div", "pr-bar"); const fill = el("span"); fill.style.width = (100 * done / Math.max(1, r.items.length)) + "%"; bar.appendChild(fill);
+    head.appendChild(bar);
+    const g = el("button", "btn", "✓ এই ফাইলটি যাচাই করো");
+    g.type = "button";
+    g.title = "খোলা অনুশীলন ফাইলের সমাধান পরীক্ষা করো (Ctrl+Shift+Enter)";
+    g.addEventListener("click", T.gradeCurrent);
+    head.appendChild(g);
+    box.appendChild(head);
+    for (const it of r.items) {
+      const b = el("button", "lesson pr-item" + (it.solved ? " solved" : ""));
+      b.type = "button";
+      const t = el("b", null, `${it.solved ? "✓ " : ""}অনুশীলন ${BN(it.id)}`);
+      b.append(t, el("span", null, it.title));
+      b.title = it.prompt;
+      b.addEventListener("click", async () => {
+        try {
+          const o = await C.api("practice/open", { id: it.id });
+          C.expand("অনুশীলন");
+          await C.refreshTree();
+          await C.openFile(o.path);
+        } catch (e) { C.toast(e.message, true); }
+      });
+      b.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        C.showMenu([
+          { label: "ইঙ্গিত দেখাও", action: () => C.dialog({ title: `অনুশীলন ${BN(it.id)}: ইঙ্গিত`, text: it.hint || "ইঙ্গিত নেই", buttons: [{ id: "ok", label: "ঠিক আছে", primary: true }] }) },
+          { label: "এআই এর কাছে ইঙ্গিত চাও", action: () => T.askAI("hint", { question: "অনুশীলনটি হলো: " + it.prompt, label: `অনুশীলন ${BN(it.id)} এর ইঙ্গিত` }) },
+        ], e.clientX, e.clientY);
+      });
+      box.appendChild(b);
+    }
+    box.appendChild(el("p", "empty-note", "ডান-ক্লিক করলে ইঙ্গিত পাবেন। টার্মিনালেও চলে:  josna অনুশীলন"));
+  };
+  T.isPracticeFile = (tab) => !!tab && /^#\s*অনুশীলন\s*[০-৯0-9]+/.test(tab.model.getLineContent(1));
+  T.gradeCurrent = async function () {
+    const tab = C.active();
+    if (!T.isPracticeFile(tab)) { C.toast("আগে একটা অনুশীলন ফাইল খুলুন (পাশের তালিকার অনুশীলন থেকে)", true); return; }
+    if (!(await saved(tab))) return;
+    C.showPanel("term");
+    C.termAppend(`\n✓? ${tab.name} যাচাই হচ্ছে…\n`, "sys");
+    let r;
+    try { r = await C.api("practice/grade", { path: tab.path }); } catch (e) { C.termAppend(e.message + "\n", "err"); return; }
+    r.results.forEach((x, i) => {
+      C.termAppend(`  ${x.ok ? "✓" : "✗"} পরীক্ষা ${BN(i + 1)}: ${x.label}\n`, x.ok ? "sys ok" : "err");
+      if (!x.ok) {
+        if (x.why) C.termAppend(x.why.split("\n").map((l) => "      " + l).join("\n") + "\n", "err");
+        if (x.want != null) C.termAppend(`      চাওয়া হয়েছিল: ${x.want}\n`);
+        if (x.got != null) C.termAppend(`      পাওয়া গেছে:   ${x.got}\n`);
+      }
+    });
+    if (r.passed === r.total) {
+      C.termAppend(`\n🎉 অভিনন্দন! ${BN(r.total)}টি পরীক্ষার সবগুলোতেই পাস।\n`, "sys ok");
+      C.toast(`অনুশীলন ${BN(r.id)} সমাধান হলো! 🎉`);
+    } else {
+      C.termAppend(`\n${BN(r.total)}টির মধ্যে ${BN(r.passed)}টি পাস। আবার চেষ্টা করুন!\n`, "err");
+      const row = el("div", "term-actions");
+      const b = el("button", "btn secondary", "🤖 একটা ইঙ্গিত দাও");
+      b.type = "button";
+      const failed = r.results.filter((x) => !x.ok).map((x) => `${x.label}: ${x.why || ""} ${x.want != null ? "চাওয়া " + x.want + ", পাওয়া " + x.got : ""}`).join("\n");
+      b.addEventListener("click", () => T.askAI("hint", { error: failed, question: "অনুশীলন " + r.title + " এর কিছু পরীক্ষা ব্যর্থ হয়েছে।", label: "ব্যর্থ পরীক্ষার ইঙ্গিত" }));
+      row.appendChild(b);
+      C.termNode().appendChild(row);
+    }
+    if (C.currentView() === "practice") T.renderPractice();
+  };
+
+  // ───────────────────── মেনু আর শর্টকাট ─────────────────────
+  T.runMenu = () => [
+    { label: "ধাপে ধাপে চালাও (ডিবাগ)", key: "F6", action: () => T.startDebug(false) },
+    { label: "ব্রেকপয়েন্ট দাও/সরাও", key: "F9", action: () => T.toggleBreakpoint() },
+    { label: "ডিবাগ: পরের লাইন", key: "F10", disabled: !(dbg.paused || !dbg.run), action: () => T.debugCmd("next") },
+    { label: "ডিবাগ: কাজের ভিতরে ঢোকো", key: "F11", disabled: !dbg.paused, action: () => T.debugCmd("step") },
+    { label: "ডিবাগ: কাজ থেকে বেরোও", key: "Shift+F11", disabled: !dbg.paused, action: () => T.debugCmd("out") },
+    { label: "ডিবাগ: চালিয়ে যাও", key: "F8", disabled: !dbg.paused, action: () => T.debugCmd("continue") },
+    "-",
+    { label: "কোড চলার ছবি দেখাও", key: "Ctrl+Shift+V", action: () => T.openViz() },
+    { label: "অনুশীলন যাচাই করো", key: "Ctrl+Shift+Enter", action: () => T.gradeCurrent() },
+  ];
+  T.helpMenu = () => [
+    { label: "এআই: একটা ইঙ্গিত দাও", action: () => T.askAI("hint") },
+    { label: "এআই: কোডটা বুঝিয়ে বলো", action: () => T.askAI("explain") },
+    { label: "এআই সহকারীকে প্রশ্ন করো…", action: () => { C.showPanel("ai"); setTimeout(() => $("ai-q").focus(), 30); } },
+  ];
+  T.key = function (e) {
+    const k = e.key;
+    if (k === "F6") { T.startDebug(false); return true; }
+    if (k === "F9") { T.toggleBreakpoint(); return true; }
+    if (k === "F10") { T.debugCmd("next"); return true; }
+    if (k === "F11" && e.shiftKey) { T.debugCmd("out"); return true; }
+    if (k === "F11") { T.debugCmd("step"); return true; }
+    if (k === "F8") { T.debugCmd("continue"); return true; }
+    const ctrl = e.ctrlKey || e.metaKey;
+    if (ctrl && e.shiftKey && k.toLowerCase() === "v") { T.openViz(); return true; }
+    if (ctrl && e.shiftKey && k === "Enter") { T.gradeCurrent(); return true; }
+    return false;
+  };
+  T.actions = () => [
+    ["josna.debug", "ডিবাগ: ধাপে ধাপে চালাও (F6)", () => T.startDebug(false)],
+    ["josna.bp", "ডিবাগ: ব্রেকপয়েন্ট দাও/সরাও (F9)", () => T.toggleBreakpoint()],
+    ["josna.viz", "জোছনা: কোড চলার ছবি দেখাও (Ctrl+Shift+V)", () => T.openViz()],
+    ["josna.grade", "অনুশীলন: এই ফাইলটি যাচাই করো (Ctrl+Shift+Enter)", () => T.gradeCurrent()],
+    ["josna.aihint", "এআই: একটা ইঙ্গিত দাও", () => T.askAI("hint")],
+    ["josna.aiexplain", "এআই: কোডটা বুঝিয়ে বলো", () => T.askAI("explain")],
+  ];
+  return T;
+})();

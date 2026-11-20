@@ -47,6 +47,7 @@ _TYPE_NAMES = {
     "NotImplementedError": "এখনও-বানানো-হয়নি",
     "StopIteration": "পুনরাবৃত্তি-শেষ",
     "UnicodeDecodeError": "ইউনিকোড-ত্রুটি",
+    "EOFError": "ইনপুট-শেষ-ত্রুটি",
     "Exception": "ত্রুটি",
 }
 
@@ -71,6 +72,7 @@ _MESSAGES = [
     (r"'(.+?)' object is not callable", "'{0}' ধরনের মানকে কাজ (ফাংশন) হিসেবে ডাকা যায় না"),
     (r"'(.+?)' object is not subscriptable", "'{0}' ধরনের মানে [] দিয়ে সূচক ব্যবহার করা যায় না"),
     (r"'(.+?)' object is not iterable", "'{0}' ধরনের মানের উপর লুপ চালানো যায় না"),
+    (r"EOF when reading a line", "ইনপুট() আরেকটি উত্তর চাইছে, কিন্তু আর কোনো ইনপুট নেই"),
     (r"maximum recursion depth exceeded", "পুনরাবৃত্তির (recursion) সর্বোচ্চ গভীরতা পেরিয়ে গেছে"),
     (r"(.+?)\(\) missing (\d+) required positional arguments?: (.+)",
      "{0}() কাজে {1}টি প্রয়োজনীয় আর্গুমেন্ট দেওয়া হয়নি: {2}"),
@@ -211,13 +213,83 @@ def _last_frame(tb):
     return frame
 
 
+def _user_frame(tb):
+    """সবশেষের জোছনা ফাইলের frame (লাইব্রেরির ভিতরের নয়)।"""
+    found = None
+    while tb is not None:
+        if _is_user_file(tb.tb_frame.f_code.co_filename):
+            found = tb
+        tb = tb.tb_next
+    return found
+
+
+def _assigned_later(name: str, tb):
+    """নামটিতে কি ত্রুটির লাইনের পরে কোথাও মান দেওয়া হয়েছে? হলে সেই লাইন নম্বর।"""
+    hit = _user_frame(tb)
+    if hit is None:
+        return None
+    filename, line = hit.tb_frame.f_code.co_filename, hit.tb_lineno
+    pattern = re.compile(r"^\s*(?:" + re.escape(name) + r"\s*(?::[^=]*)?=(?!=)|(?:কাজ|ফাংশন|শ্রেণী|শ্রেণি)\s+"
+                         + re.escape(name) + r"\b)")
+    for no, text in enumerate(linecache.getlines(filename), 1):
+        if no > line and pattern.match(text):
+            return no
+    return None
+
+
+def _attr_hint(exc):
+    """বৈশিষ্ট্য-ত্রুটিতে কাছাকাছি নামের মেথড খোঁজা (বাংলা নামসহ)।"""
+    obj, name = getattr(exc, "obj", None), getattr(exc, "name", None)
+    if not name:
+        m = re.search(r"has no attribute '(.+?)'", str(exc))
+        name = m.group(1) if m else None
+    if str(exc).startswith("'NoneType' object"):
+        return "মানটি আসলে কিছুনা (None)। যে কাজ থেকে মানটা এসেছে, সেটা কিছু ফেরত দিচ্ছে কিনা দেখুন।"
+    if obj is None or not name:
+        return None
+    try:
+        attrs = {a for a in dir(obj) if not a.startswith("_")}
+    except Exception:  # noqa: BLE001
+        return None
+    bn = {k for k, v in ALIASES.items() if v in attrs}
+    close = difflib.get_close_matches(name, sorted(attrs | bn), n=2, cutoff=0.55)
+    if close:
+        return "আপনি কি " + " বা ".join(f"'.{c}'" for c in close) + " লিখতে চেয়েছেন?"
+    return None
+
+
+def _key_hint(exc, tb):
+    hit = _user_frame(tb)
+    if hit is None or not exc.args:
+        return None
+    key = exc.args[0]
+    dicts = [v for k, v in hit.tb_frame.f_locals.items()
+             if isinstance(v, dict) and not k.startswith("__") and key not in v and 0 < len(v) <= 50]
+    if len(dicts) == 1:
+        keys = [repr(k) for k in list(dicts[0])[:8]]
+        keys = ", ".join(keys) + (", …" if len(dicts[0]) > 8 else "")
+        close = difflib.get_close_matches(str(key), [str(k) for k in dicts[0]], n=1, cutoff=0.6)
+        if close:
+            return f"আপনি কি '{close[0]}' চেয়েছেন? অভিধানে আছে: {keys}"
+        return f"অভিধানে যে চাবিগুলো আছে: {keys}। না থাকলেও চলবে এমন হলে .পাও(চাবি) ব্যবহার করুন।"
+    return "চাবি না থাকলেও যেন না থামে, তার জন্য অভিধান.পাও(চাবি) অথবা 'যদি চাবি মধ্যে অভিধান:' ব্যবহার করুন।"
+
+
 def _hint(exc, tb):
+    if isinstance(exc, UnboundLocalError):
+        m = re.search(r"'(.+?)'", str(exc))
+        name = m.group(1) if m else "চলক"
+        return (f"কাজের ভিতরে বাইরের চলক '{name}' বদলাতে চাইলে কাজের শুরুতে লিখুন:  বৈশ্বিক {name}")
     if isinstance(exc, NameError):
         name = getattr(exc, "name", None)
         if not name:
             m = re.match(r"name '(.+?)' is not defined", str(exc))
             name = m.group(1) if m else None
         if name:
+            later = _assigned_later(name, tb)
+            if later:
+                return (f"'{name}' এ মান দেওয়া হয়েছে পরে, লাইন {bn_num(later)} এ। "
+                        f"ব্যবহার করার আগে মান দিন, অর্থাৎ ওই লাইনটা উপরে আনুন।")
             candidates = set(KEYWORDS) | set(ALIASES) | set(BN_BUILTINS)
             frame = _last_frame(tb)
             if frame is not None:
@@ -226,6 +298,28 @@ def _hint(exc, tb):
             close = difflib.get_close_matches(name, candidates, n=1, cutoff=0.6)
             if close:
                 return f"আপনি কি '{close[0]}' লিখতে চেয়েছেন?"
+            return (f"'{name}' যদি লেখা হয়, তবে উদ্ধৃতিচিহ্ন দিন: \"{name}\"। "
+                    f"আর যদি চলক হয়, তবে আগে মান দিন:  {name} = …")
+    if isinstance(exc, AttributeError):
+        hint = _attr_hint(exc)
+        if hint:
+            return hint
+    if isinstance(exc, KeyError):
+        return _key_hint(exc, tb)
+    if isinstance(exc, ZeroDivisionError):
+        return "ভাগ করার আগে দেখে নিন ভাজক ০ নয়:  যদি ভাজক != ০: …"
+    if isinstance(exc, IndexError):
+        return "সূচক শুরু হয় ০ থেকে: ৩টি উপাদান থাকলে শেষ সূচক ২। দৈর্ঘ্য(তালিকা) দিয়ে মাপ দেখে নিন।"
+    if isinstance(exc, TypeError):
+        text = str(exc)
+        if "concatenate str" in text or ("unsupported operand" in text and "'str'" in text):
+            return 'সংখ্যাকে লেখা(…) দিয়ে লেখায় বদলান, অথবা f-লেখা ব্যবহার করুন: f"মোট: {মোট}"'
+        if "not callable" in text:
+            return "চলকের নাম আর কাজের নাম একই হয়ে গেছে কিনা দেখুন (যেমন দেখাও = ৫ লেখার পরে দেখাও(…))।"
+        if "missing" in text and "required positional" in text:
+            return "কাজটি ডাকার সময় () এর ভিতরে সবগুলো মান দিন।"
+    if isinstance(exc, ValueError) and "invalid literal for int()" in str(exc):
+        return "ইনপুট() সবসময় লেখা দেয়। শুধু অঙ্ক (যেমন ৪২) লেখা হয়েছে কিনা দেখুন; দশমিক হলে দশমিক() ব্যবহার করুন।"
     if isinstance(exc, ModuleNotFoundError) and getattr(exc, "name", None):
         top = exc.name.split(".")[0]
         if top.isascii():
@@ -262,6 +356,10 @@ def format_error(exc, tb=None, debug: bool = False) -> str:
         lines.append(f"{_type_label(exc)}: {bn or raw}")
         if bn:
             lines.append(f"  (মূল বার্তা: {raw})")
+        hint = _syntax_hint(raw)
+        if hint:
+            lines.append(f"পরামর্শ: {hint}")
+        lines += _example_lines(exc)
         return "\n".join(lines) + "\n"
 
     frames = [f for f in traceback.extract_tb(tb) if _is_user_file(f.filename)]
@@ -284,7 +382,35 @@ def format_error(exc, tb=None, debug: bool = False) -> str:
     hint = _hint(exc, tb)
     if hint:
         lines.append(f"পরামর্শ: {hint}")
+    lines += _example_lines(exc)
     return "\n".join(lines) + "\n"
+
+
+def _syntax_hint(raw: str):
+    if raw.startswith("expected ':'"):
+        return "যদি, নাহলে, প্রতিটি, যতক্ষণ, কাজ, শ্রেণী — এদের লাইনের শেষে কোলন (:) দিতে হয়।"
+    if "indent" in raw:
+        return "একই ব্লকের সব লাইনের সামনে সমান ফাঁকা দিন (৪টি স্পেস)। ট্যাব আর স্পেস মেশাবেন না।"
+    if "never closed" in raw or "unterminated" in raw:
+        return "যে বন্ধনী বা উদ্ধৃতিচিহ্ন খুলেছেন, সেটা একই লাইনে বন্ধ করেছেন কিনা দেখুন।"
+    return None
+
+
+def _example_lines(exc) -> list:
+    """ত্রুটির নিচে ছোট উদাহরণ আর পূর্ণ ব্যাখ্যার কমান্ড।"""
+    if os.environ.get("JOSNA_NO_EXAMPLES"):
+        return []
+    from .explain import EXPLAIN, short_example
+    name = type(exc).__name__
+    if name not in EXPLAIN or (name == "AttributeError" and str(exc).startswith("module ")):
+        return []
+    out = []
+    example = short_example(name)
+    if example:
+        out.append("উদাহরণ:")
+        out.append(example)
+    out.append(f"বিস্তারিত:  josna ব্যাখ্যা {EXPLAIN[name]['bn']}")
+    return out
 
 
 def _summary(exc, tb) -> str:

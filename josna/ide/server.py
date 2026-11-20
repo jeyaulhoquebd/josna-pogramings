@@ -45,6 +45,17 @@ def console_python() -> str:
             return alt
     return exe
 
+PKG_PARENT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+
+def child_env(**extra) -> dict:
+    """চালানো প্রোগ্রামের পরিবেশ: জোছনা ইনস্টল না থাকলেও (শুধু ফোল্ডার থেকে চালালেও) যেন খুঁজে পায়।"""
+    env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUNBUFFERED="1", JOSNA_NO_BROWSER="1", JOSNA_COLOR="0")
+    env["PYTHONPATH"] = PKG_PARENT + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+    env.update(extra)
+    return env
+
+
 mimetypes.add_type("application/javascript", ".js")
 mimetypes.add_type("text/css", ".css")
 mimetypes.add_type("font/ttf", ".ttf")
@@ -110,8 +121,7 @@ class Run:
     """একটি চলমান প্রোগ্রাম: আউটপুট টুকরো টুকরো জমা হয়, ব্রাউজার নিয়ে যায়।"""
 
     def __init__(self, args: list[str], cwd: str):
-        env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUNBUFFERED="1", JOSNA_PANEL="1",
-                   JOSNA_NO_BROWSER="1", JOSNA_COLOR="0")
+        env = child_env(JOSNA_PANEL="1")
         flags = (subprocess.CREATE_NEW_PROCESS_GROUP | NO_WINDOW) if os.name == "nt" else 0
         self.proc = subprocess.Popen(args, cwd=cwd, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                      stderr=subprocess.PIPE, creationflags=flags)
@@ -178,6 +188,70 @@ class Run:
                     self.proc.kill()
             except OSError:
                 pass
+
+
+class DebugRun(Run):
+    """ডিবাগারসহ চালানো: আলাদা লোকাল সংযোগে থামা/চলার খবর আসে, chunk হিসেবে {"stream": "dbg"}।"""
+
+    def __init__(self, path: str, cwd: str, breakpoints: dict, first: str):
+        import socket
+        self.listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        self.listener.bind(("127.0.0.1", 0))
+        self.listener.listen(1)
+        self.listener.settimeout(20)
+        self.secret = secrets.token_urlsafe(16)
+        self.conn = None
+        self.wlock = threading.Lock()
+        self.pending = [{"cmd": "breakpoints", "bps": breakpoints}, {"cmd": first}]
+        port = self.listener.getsockname()[1]
+        super().__init__([console_python(), "-u", "-m", "josna.debugger", str(port), self.secret, path], cwd)
+        threading.Thread(target=self._accept, daemon=True).start()
+
+    def _accept(self) -> None:
+        try:
+            conn, _ = self.listener.accept()
+            conn.settimeout(None)
+            reader = conn.makefile("r", encoding="utf-8")
+            hello = json.loads(reader.readline() or "{}")
+            if not secrets.compare_digest(str(hello.get("hello", "")), self.secret):
+                conn.close()
+                return
+        except (OSError, ValueError):
+            return
+        finally:
+            self.listener.close()
+        self.conn = conn
+        for raw in reader:
+            try:
+                event = json.loads(raw)
+            except ValueError:
+                continue
+            if event.get("ev") == "ready":
+                for cmd in self.pending:
+                    self.command(cmd)
+                self.pending = []
+                continue
+            with self.cond:
+                self.chunks.append({"stream": "dbg", "event": event})
+                self.cond.notify_all()
+
+    def command(self, cmd: dict) -> None:
+        if self.conn is None:
+            self.pending.append(cmd)
+            return
+        with self.wlock:
+            try:
+                self.conn.sendall((json.dumps(cmd, ensure_ascii=False) + "\n").encode("utf-8"))
+            except OSError:
+                raise ApiError("ডিবাগারের সাথে যোগাযোগ নেই") from None
+
+    def stop(self) -> None:
+        if self.conn is not None:
+            try:
+                self.conn.close()
+            except OSError:
+                pass
+        super().stop()
 
 
 # ─────────────────────────── ফাইলের কাজ ───────────────────────────
@@ -454,6 +528,122 @@ def run_stop(state: State, req: dict) -> dict:
     return {"ok": True}
 
 
+def _abs_breakpoints(state: State, bps) -> dict:
+    out = {}
+    for path, lines in (bps or {}).items():
+        try:
+            out[state.inside(path, allow_root=False)] = [int(n) for n in lines][:500]
+        except (ApiError, ValueError, TypeError):
+            continue
+    return out
+
+
+def debug_start(state: State, req: dict) -> dict:
+    full = state.inside(req.get("path"), allow_root=False)
+    if not os.path.isfile(full) or not full.endswith(".jn"):
+        raise ApiError("ডিবাগ করা যায় শুধু সংরক্ষিত জোছনা (.jn) ফাইল")
+    first = "step" if req.get("stopAtStart") else "continue"
+    run = DebugRun(full, os.path.dirname(full), _abs_breakpoints(state, req.get("breakpoints")), first)
+    rid = secrets.token_hex(6)
+    state.runs[rid] = run
+    return {"id": rid}
+
+
+def debug_cmd(state: State, req: dict) -> dict:
+    run = _run(state, req)
+    if not isinstance(run, DebugRun):
+        raise ApiError("এই প্রোগ্রামটি ডিবাগার ছাড়া চলছে")
+    cmd = req.get("cmd")
+    if cmd == "breakpoints":
+        run.command({"cmd": "breakpoints", "bps": _abs_breakpoints(state, req.get("breakpoints"))})
+    elif cmd in ("continue", "step", "next", "out", "pause"):
+        run.command({"cmd": cmd})
+    else:
+        raise ApiError("অজানা ডিবাগ আদেশ")
+    return {"ok": True}
+
+
+def viz_trace(state: State, req: dict) -> dict:
+    """কোড চলার ছবি: পুরো প্রোগ্রাম চালিয়ে প্রতিটি ধাপের অবস্থা।"""
+    full = state.inside(req.get("path"), allow_root=False)
+    if not os.path.isfile(full) or not full.endswith(".jn"):
+        raise ApiError("শুধু সংরক্ষিত জোছনা (.jn) ফাইলের ছবি দেখা যায়")
+    inputs = [str(x) for x in (req.get("inputs") or [])][:200]
+    try:
+        p = subprocess.run([console_python(), "-m", "josna.tracer", full, "--inputs", json.dumps(inputs, ensure_ascii=False)],
+                           cwd=os.path.dirname(full), env=child_env(), capture_output=True, timeout=30,
+                           creationflags=NO_WINDOW)
+    except subprocess.TimeoutExpired:
+        raise ApiError("৩০ সেকেন্ডেও শেষ হয়নি — প্রোগ্রামটা ছোট করে আবার চেষ্টা করুন") from None
+    try:
+        data = json.loads(p.stdout.decode("utf-8"))
+    except ValueError:
+        err = p.stderr.decode("utf-8", "replace").strip()[-2000:]
+        raise ApiError("ছবি বানানো যায়নি: " + (err or "অজানা কারণ")) from None
+    data["file"] = os.path.relpath(full, state.root).replace("\\", "/")
+    return data
+
+
+def practice_list(state: State, req: dict) -> dict:
+    from ..practice import _key, load, load_progress
+    solved = set(load_progress().get("solved", []))
+    items = [{"id": ex["id"], "title": ex["title"], "prompt": ex["prompt"], "hint": ex.get("hint", ""),
+              "starter": ex.get("starter", ""), "solved": _key(ex, None) in solved, "lesson": ex.get("lesson")}
+             for ex in load()]
+    return {"items": items}
+
+
+def practice_open(state: State, req: dict) -> dict:
+    from ..practice import file_for, find, load, starter_text
+    ex = find(load(), int(req.get("id", 0)))
+    if not ex:
+        raise ApiError("অনুশীলনটি পাওয়া যায়নি")
+    rel = file_for(ex).replace("\\", "/")
+    full = state.inside(rel, allow_root=False)
+    if not os.path.exists(full):
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        with open(full, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(starter_text(ex))
+    return {"path": rel}
+
+
+def practice_grade(state: State, req: dict) -> dict:
+    from ..practice import _key, find, grade, load, mark_solved, number_in_file
+    full = state.inside(req.get("path"), allow_root=False)
+    number = req.get("id") or number_in_file(full)
+    ex = find(load(), int(number)) if number else None
+    if not ex:
+        raise ApiError("ফাইলের প্রথম লাইনে '# অনুশীলন <নম্বর>' নেই, তাই কোন অনুশীলন বোঝা যাচ্ছে না")
+    results = grade(full, ex)
+    passed = sum(1 for r in results if r["ok"])
+    if passed == len(results):
+        mark_solved(_key(ex, None))
+    return {"id": ex["id"], "title": ex["title"], "passed": passed, "total": len(results), "results": results}
+
+
+def explain_error(state: State, req: dict) -> dict:
+    from ..explain import find, render
+    hit = find(str(req.get("name", "")))
+    return {"text": render(*hit) if hit else ""}
+
+
+def ai_status(state: State, req: dict) -> dict:
+    from .. import assistant
+    return assistant.status()
+
+
+def ai_config(state: State, req: dict) -> dict:
+    from .. import assistant
+    return assistant.save_key(str(req.get("key", "")))
+
+
+def ai_ask(state: State, req: dict) -> dict:
+    from .. import assistant
+    return assistant.ask(str(req.get("mode", "hint")), str(req.get("code", ""))[:60000],
+                         str(req.get("error", ""))[:8000], str(req.get("question", ""))[:4000],
+                         str(req.get("name", "")))
+
+
 def translate(state: State, req: dict) -> dict:
     from ..translator import translate as tr
     try:
@@ -468,6 +658,9 @@ ROUTES = {
     "fs/rename": fs_rename, "fs/delete": fs_delete, "fs/pick": fs_pick,
     "lang": lang, "translate": translate,
     "run/start": run_start, "run/poll": run_poll, "run/input": run_input, "run/stop": run_stop,
+    "debug/start": debug_start, "debug/cmd": debug_cmd, "viz/trace": viz_trace,
+    "practice/list": practice_list, "practice/open": practice_open, "practice/grade": practice_grade,
+    "explain": explain_error, "ai/status": ai_status, "ai/config": ai_config, "ai/ask": ai_ask,
 }
 
 

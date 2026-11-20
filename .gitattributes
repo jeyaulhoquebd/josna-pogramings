@@ -1,0 +1,2 @@
+# শেল স্ক্রিপ্ট সবসময় LF (CRLF হলে Linux/macOS এ চলে না)
+*.sh text eol=lf

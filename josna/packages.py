@@ -1,0 +1,325 @@
+"""জোছনার নিজের প্যাকেজ: অন্যদের লেখা বাংলা লাইব্রেরি নামানো আর নিজেরটা শেয়ার করা।
+
+    josna install নাম                জোছনার প্যাকেজ-তালিকা থেকে নামাও
+    josna install ফোল্ডার/ বা x.zip   নিজের কম্পিউটারের ফোল্ডার বা zip থেকে
+    josna install https://…/x.zip    ইন্টারনেটের zip থেকে (--sha256 দিয়ে যাচাই করা যায়)
+    josna install                    প্রোজেক্টের josna.json এ লেখা সব প্যাকেজ
+    josna uninstall নাম              সরাও
+    josna packages                   কোনগুলো বসানো আছে
+    josna package [ফোল্ডার]          নিজের প্যাকেজ zip বানাও, শেয়ার করার জন্য
+
+একটি প্যাকেজ হলো একটি ফোল্ডার, যার ভিতরে josna.json:
+    {"নাম": "বাংলা_ক্যালেন্ডার", "সংস্করণ": "০.১.০", "বিবরণ": "…", "লেখক": "…"}
+আর .jn ফাইলগুলো (মূলটা <নাম>.jn)। বসানো হয় ~/.josna/packages/<নাম>/ এ, আর
+`আমদানি বাংলা_ক্যালেন্ডার` লিখলেই চলে।
+
+পাইথনের লাইব্রেরির (numpy, pandas …) জন্য আগের মতোই:  pip install নাম
+"""
+
+from __future__ import annotations
+
+import hashlib
+import io
+import json
+import os
+import shutil
+import sys
+import tempfile
+import unicodedata
+import urllib.request
+import zipfile
+
+from .errors import bn_num
+
+DEFAULT_INDEX = "https://josna.pages.dev/packages/index.json"
+MANIFEST = "josna.json"
+MAX_DOWNLOAD = 50 * 1024 * 1024
+
+
+class PackageError(Exception):
+    """বাংলা বার্তাসহ প্যাকেজের ভুল।"""
+
+
+def home() -> str:
+    return os.environ.get("JOSNA_HOME") or os.path.join(os.path.expanduser("~"), ".josna")
+
+
+def packages_dir() -> str:
+    return os.path.join(home(), "packages")
+
+
+def add_to_path() -> None:
+    """বসানো প্রতিটি প্যাকেজের ফোল্ডার sys.path এ যোগ করা (runtime.setup থেকে ডাকা হয়)।
+
+    তাই প্যাকেজের <নাম>.jn (আর তার পাশের অন্য .jn ফাইলও) সরাসরি আমদানি করা যায়।
+    """
+    base = packages_dir()
+    if not os.path.isdir(base):
+        return
+    for name in sorted(os.listdir(base)):
+        folder = os.path.join(base, name)
+        if os.path.isdir(folder) and not name.endswith(".নতুন") and folder not in sys.path:
+            sys.path.append(folder)
+
+
+def _field(meta: dict, *names, default=""):
+    for n in names:
+        if meta.get(n):
+            return meta[n]
+    return default
+
+
+def read_manifest(folder: str) -> dict:
+    path = os.path.join(folder, MANIFEST)
+    if not os.path.isfile(path):
+        raise PackageError(f"'{folder}' এ {MANIFEST} নেই — এটা জোছনার প্যাকেজ নয়।")
+    try:
+        with open(path, encoding="utf-8-sig") as fh:
+            meta = json.load(fh)
+    except ValueError as e:
+        raise PackageError(f"{MANIFEST} পড়া যায়নি: {e}") from None
+    name = _field(meta, "নাম", "name")
+    if not name or not _safe_name(name):
+        raise PackageError(f"{MANIFEST} এ প্যাকেজের ঠিকঠাক 'নাম' নেই (শুধু অক্ষর, অঙ্ক আর _ চলে)।")
+    meta["নাম"] = unicodedata.normalize("NFKC", name)
+    meta["সংস্করণ"] = _field(meta, "সংস্করণ", "version", default="০.০.০")
+    meta["বিবরণ"] = _field(meta, "বিবরণ", "description")
+    meta["নির্ভরতা"] = _field(meta, "নির্ভরতা", "dependencies", default=[])
+    return meta
+
+
+def _safe_name(name: str) -> bool:
+    return bool(name) and all(c == "_" or c.isalnum() or unicodedata.category(c) in ("Mn", "Mc") for c in name) \
+        and not name[0].isdigit()
+
+
+def _safe_extract(zf: zipfile.ZipFile, dest: str) -> None:
+    """zip খোলা, কিন্তু কোনো ফাইল যেন dest এর বাইরে না যায় (../ কৌশল আটকানো)।"""
+    dest = os.path.abspath(dest)
+    total = 0
+    for info in zf.infolist():
+        target = os.path.abspath(os.path.join(dest, info.filename))
+        if os.path.commonpath([target, dest]) != dest:
+            raise PackageError(f"zip এ সন্দেহজনক পথ আছে: {info.filename}")
+        total += info.file_size
+        if total > 200 * 1024 * 1024:
+            raise PackageError("zip এর ভিতরের ফাইল অনেক বড়।")
+    zf.extractall(dest)
+
+
+def _package_root(folder: str) -> str:
+    """zip খোলার পর josna.json কোথায় (zip এর ভিতরে একটা ফোল্ডার থাকতে পারে)।"""
+    if os.path.isfile(os.path.join(folder, MANIFEST)):
+        return folder
+    subs = [os.path.join(folder, d) for d in os.listdir(folder) if os.path.isdir(os.path.join(folder, d))]
+    for sub in subs:
+        if os.path.isfile(os.path.join(sub, MANIFEST)):
+            return sub
+    raise PackageError(f"প্যাকেজের ভিতরে {MANIFEST} পাওয়া যায়নি।")
+
+
+def _download(url: str) -> bytes:
+    if not url.startswith(("https://", "http://localhost", "http://127.0.0.1")):
+        raise PackageError("শুধু https:// ঠিকানা থেকে নামানো যায়।")
+    req = urllib.request.Request(url, headers={"User-Agent": "josna-package-installer"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            data = r.read(MAX_DOWNLOAD + 1)
+    except OSError as e:
+        raise PackageError(f"নামানো যায়নি ({url}): {e}") from None
+    if len(data) > MAX_DOWNLOAD:
+        raise PackageError("ফাইলটি অনেক বড় (৫০ MB এর বেশি)।")
+    return data
+
+
+def fetch_index(url: str | None = None) -> dict:
+    url = url or os.environ.get("JOSNA_INDEX") or DEFAULT_INDEX
+    if os.path.isfile(url):
+        with open(url, encoding="utf-8-sig") as fh:
+            data = json.load(fh)
+    else:
+        try:
+            data = json.loads(_download(url).decode("utf-8-sig"))
+        except ValueError:
+            raise PackageError("প্যাকেজ-তালিকা পড়া যায়নি।") from None
+    items = data.get("packages", data) if isinstance(data, dict) else {}
+    if isinstance(items, list):
+        items = {p.get("নাম") or p.get("name"): p for p in items}
+    return items
+
+
+def install_folder(src: str, quiet: bool = False) -> dict:
+    meta = read_manifest(src)
+    dest = os.path.join(packages_dir(), meta["নাম"])
+    os.makedirs(packages_dir(), exist_ok=True)
+    tmp = dest + ".নতুন"
+    if os.path.exists(tmp):
+        shutil.rmtree(tmp)
+    shutil.copytree(src, tmp, ignore=shutil.ignore_patterns("__pycache__", ".git", "*.pyc"))
+    if not os.path.isfile(os.path.join(tmp, "__init__.jn")) and not os.path.isfile(os.path.join(tmp, "__init__.py")):
+        # প্যাকেজের মূল ফাইল: <নাম>.jn থাকলে সেটাই "আমদানি নাম" এ আসে
+        main = os.path.join(tmp, meta["নাম"] + ".jn")
+        with open(os.path.join(tmp, "__init__.jn"), "w", encoding="utf-8", newline="\n") as fh:
+            if os.path.isfile(main):
+                fh.write(f"থেকে .{meta['নাম']} আমদানি *\n")
+            else:
+                fh.write(f"# {meta['নাম']} প্যাকেজ\n")
+    if os.path.exists(dest):
+        shutil.rmtree(dest)
+    os.replace(tmp, dest)
+    if not quiet:
+        print(f"বসানো হলো: {meta['নাম']} {meta['সংস্করণ']}" + (f" — {meta['বিবরণ']}" if meta["বিবরণ"] else ""))
+    deps = meta["নির্ভরতা"]
+    if deps:
+        print("এই প্যাকেজের দরকার: " + ", ".join(deps) + "  (জোছনার না হলে:  pip install …)")
+    return meta
+
+
+def install_zip_bytes(data: bytes, sha256: str | None = None) -> dict:
+    if sha256:
+        got = hashlib.sha256(data).hexdigest()
+        if got.lower() != sha256.lower():
+            raise PackageError("ফাইলের SHA-256 মিলছে না — ফাইলটি নষ্ট বা বদলানো হতে পারে, তাই বসানো হলো না।")
+    try:
+        zf = zipfile.ZipFile(io.BytesIO(data))
+    except zipfile.BadZipFile:
+        raise PackageError("এটা zip ফাইল নয়।") from None
+    with tempfile.TemporaryDirectory() as tmp:
+        _safe_extract(zf, tmp)
+        return install_folder(_package_root(tmp))
+
+
+def install(spec: str, sha256: str | None = None, index: str | None = None) -> dict:
+    if os.path.isdir(spec):
+        return install_folder(spec)
+    if os.path.isfile(spec):
+        with open(spec, "rb") as fh:
+            return install_zip_bytes(fh.read(), sha256)
+    if spec.startswith(("https://", "http://")):
+        return install_zip_bytes(_download(spec), sha256)
+    items = fetch_index(index)
+    entry = items.get(spec) or items.get(unicodedata.normalize("NFKC", spec))
+    if not entry:
+        raise PackageError(f"'{spec}' নামে কোনো জোছনা প্যাকেজ তালিকায় নেই। পাইথনের লাইব্রেরি হলে:  pip install {spec}")
+    url = entry.get("url") or entry.get("ঠিকানা")
+    if not url:
+        raise PackageError(f"'{spec}' এর নামানোর ঠিকানা তালিকায় নেই।")
+    return install_zip_bytes(_download(url), entry.get("sha256"))
+
+
+def installed() -> list:
+    base = packages_dir()
+    out = []
+    if os.path.isdir(base):
+        for name in sorted(os.listdir(base)):
+            folder = os.path.join(base, name)
+            if os.path.isdir(folder) and not name.endswith(".নতুন"):
+                try:
+                    out.append(read_manifest(folder))
+                except PackageError:
+                    pass
+    return out
+
+
+def uninstall(name: str) -> bool:
+    folder = os.path.join(packages_dir(), unicodedata.normalize("NFKC", name))
+    if not os.path.isdir(folder):
+        return False
+    shutil.rmtree(folder)
+    return True
+
+
+def build_zip(folder: str = ".", out_dir: str = "dist") -> str:
+    meta = read_manifest(folder)
+    os.makedirs(out_dir, exist_ok=True)
+    target = os.path.join(out_dir, f"{meta['নাম']}-{meta['সংস্করণ']}.zip")
+    skip_dirs = {"__pycache__", ".git", "dist", "build", ".venv", "venv", "node_modules"}
+    out_abs = os.path.abspath(out_dir)
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as zf:
+        for base, dirs, files in os.walk(folder):
+            dirs[:] = [d for d in dirs if d not in skip_dirs and not d.startswith(".")
+                       and os.path.abspath(os.path.join(base, d)) != out_abs]
+            for f in files:
+                if f.endswith(".pyc"):
+                    continue
+                full = os.path.join(base, f)
+                zf.write(full, os.path.join(meta["নাম"], os.path.relpath(full, folder)))
+    with open(target, "rb") as fh:
+        digest = hashlib.sha256(fh.read()).hexdigest()
+    print(f"প্যাকেজ তৈরি: {target}")
+    print(f"SHA-256: {digest}")
+    print("শেয়ার করুন, অন্যরা বসাবে:  josna install " + os.path.basename(target))
+    return target
+
+
+# ─────────── কমান্ড ───────────
+def _opt(args, *names):
+    for n in names:
+        if n in args:
+            i = args.index(n)
+            if i + 1 < len(args):
+                v = args[i + 1]
+                del args[i:i + 2]
+                return v
+    return None
+
+
+def cmd_install(args) -> int:
+    args = list(args)
+    sha = _opt(args, "--sha256")
+    index = _opt(args, "--index", "--তালিকা")
+    try:
+        if not args:
+            if not os.path.isfile(MANIFEST):
+                sys.stderr.write("কোন প্যাকেজ বসাবেন? যেমন:  josna install বাংলা_ক্যালেন্ডার\n"
+                                 "(অথবা প্রোজেক্টের josna.json এ \"নির্ভরতা\" লিখে শুধু josna install)\n")
+                return 2
+            with open(MANIFEST, encoding="utf-8-sig") as fh:
+                deps = _field(json.load(fh), "নির্ভরতা", "dependencies", default=[])
+            if not deps:
+                print("josna.json এ কোনো নির্ভরতা লেখা নেই।")
+            for dep in deps:
+                install(dep, index=index)
+            return 0
+        for spec in args:
+            install(spec, sha, index)
+    except PackageError as e:
+        sys.stderr.write(f"ভুল: {e}\n")
+        return 1
+    return 0
+
+
+def cmd_uninstall(args) -> int:
+    if not args:
+        sys.stderr.write("কোনটা সরাবেন? যেমন:  josna uninstall বাংলা_ক্যালেন্ডার\n")
+        return 2
+    code = 0
+    for name in args:
+        if uninstall(name):
+            print(f"সরানো হলো: {name}")
+        else:
+            sys.stderr.write(f"'{name}' বসানো নেই।\n")
+            code = 1
+    return code
+
+
+def cmd_list(args) -> int:
+    items = installed()
+    if not items:
+        print("কোনো জোছনা প্যাকেজ বসানো নেই।  বসাতে:  josna install নাম")
+        return 0
+    print(f"বসানো জোছনা প্যাকেজ ({bn_num(len(items))}টি), ফোল্ডার: {packages_dir()}\n")
+    for m in items:
+        print(f"  {m['নাম']:<24} {m['সংস্করণ']:<10} {m['বিবরণ']}")
+    return 0
+
+
+def cmd_package(args) -> int:
+    args = list(args)
+    out = _opt(args, "-o", "--out") or "dist"
+    try:
+        build_zip(args[0] if args else ".", out)
+    except PackageError as e:
+        sys.stderr.write(f"ভুল: {e}\n")
+        return 1
+    return 0

@@ -212,6 +212,7 @@
         setupEditor();
         setupUI();
         startWorkspace(true);
+        initTools();
         $("boot").remove();
       } catch (e) {
         $("boot-msg").textContent = "এডিটর চালু করা যায়নি: " + e.message;
@@ -444,6 +445,21 @@
       ["josna.sidebar", "দেখুন: পাশের তালিকা (Ctrl+B)", toggleSidebar],
     ];
     for (const [id, label, run] of acts) editor.addAction({ id, label, run: () => run() });
+  }
+
+  // ───────────── শেখার সরঞ্জাম (tools.js): ডিবাগার, কোড চলার ছবি, এআই, অনুশীলন ─────────────
+  const Tools = window.JosnaTools || { onRunStart() {}, onRunEnd() {}, onDebug() {}, renderPractice() {}, renderSettingsExtra() {},
+    vizOpen: () => false, closeViz() {}, runMenu: () => [], helpMenu: () => [], key: () => false, debugging: () => false, debugCmd() {} };
+  function initTools() {
+    if (!window.JosnaTools) return;
+    Tools.init({
+      api, toast, dialog, load, store, copyText, showMenu, info: () => info, monaco: () => monaco, editor: () => editor,
+      active: () => active, isDirty, save, openFile, uriFor, dirName, showPanel, termAppend, termNode: () => term,
+      startRun, stopRun: () => stopRun(), refreshTree, expand: (p) => expanded.add(p), currentView: () => currentView,
+      closeBook: () => { if (!$("book-group").hidden) closeBook(); },
+      status: (t) => { if (!run || !t) $("s-run").textContent = t ? t : (run ? `▶ ${run.label}…` : ""); else $("s-run").textContent = t; },
+    });
+    for (const [id, label, fn] of Tools.actions()) editor.addAction({ id, label, run: () => fn() });
   }
 
   // ───────────── ফাইলের পথ ↔ মডেল ─────────────
@@ -936,6 +952,10 @@
         <h2>কিছু কাজের শর্টকাট</h2>
         <div class="keys">
           <kbd>F5</kbd><span>ফাইলটি চালাও</span>
+          <kbd>F6</kbd><span>ধাপে ধাপে চালাও (ডিবাগ)</span>
+          <kbd>F9</kbd><span>ব্রেকপয়েন্ট দাও/সরাও</span>
+          <kbd>F10 / F11</kbd><span>ডিবাগে পরের লাইন / কাজের ভিতরে</span>
+          <kbd>Ctrl+Shift+V</kbd><span>কোড চলার ছবি</span>
           <kbd>Ctrl+S</kbd><span>সংরক্ষণ (অটো সেভও চালু আছে)</span>
           <kbd>Ctrl+Space</kbd><span>সাজেশন দেখাও</span>
           <kbd>F1</kbd><span>সব কমান্ড</span>
@@ -1081,6 +1101,7 @@
   function setRunning(on, label) {
     $("t-run").hidden = on;
     $("t-stop").hidden = !on;
+    $("t-debug").hidden = on;
     $("p-stop").disabled = !on;
     const input = $("stdin");
     input.disabled = !on;
@@ -1088,16 +1109,19 @@
     $("s-run").textContent = on ? `▶ ${label || "চলছে"}…` : "";
     if (on) setTimeout(() => input.focus(), 50);
   }
-  async function startRun(body, label, dir) {
+  async function startRun(body, label, dir, opts) {
+    opts = opts || {};
     if (run) await stopRun(true);
     showPanel("term");
-    termAppend(`\n▶ ${label}\n`, "sys");
+    termAppend(`\n${opts.debug ? "🐞" : "▶"} ${label}\n`, "sys");
     let r;
-    try { r = await api("run/start", body); } catch (e) { termAppend(e.message + "\n", "err"); return; }
-    run = { id: r.id, since: 0, pending: "", dir: dir || "", label };
+    try { r = await api(opts.route || "run/start", body); } catch (e) { termAppend(e.message + "\n", "err"); return; }
+    run = { id: r.id, since: 0, pending: "", dir: dir || "", label, debug: !!opts.debug, errText: "",
+      code: active ? active.model.getValue() : "" };
     lastRunDir = run.dir;
     setRunning(true, label);
     const me = run;
+    Tools.onRunStart(me);
     while (run === me) {
       let d;
       try { d = await api("run/poll", { id: me.id, since: me.since, wait: 20 }); } catch (e) { termAppend("\n" + e.message + "\n", "err"); break; }
@@ -1108,13 +1132,15 @@
           const secs = BN(String(c.seconds));
           if (me.stopped) termAppend(`\n■ থামানো হলো\n`, "sys");
           else if (c.code === 0) termAppend(`\n✓ শেষ হলো (${secs} সেকেন্ড)\n`, "sys ok");
-          else termAppend(`\n✗ ভুলের কারণে থেমে গেছে (কোড ${BN(c.code)}, ${secs} সেকেন্ড)\n`, "err");
-        } else if (c.stream === "err") termAppend(c.text.replace(/\r\n/g, "\n"), "err");
+          else { termAppend(`\n✗ ভুলের কারণে থেমে গেছে (কোড ${BN(c.code)}, ${secs} সেকেন্ড)\n`, "err"); me.failed = true; }
+        } else if (c.stream === "dbg") Tools.onDebug(c.event, me);
+        else if (c.stream === "err") { me.errText += c.text; termAppend(c.text.replace(/\r\n/g, "\n"), "err"); }
         else writeOut(me, c.text.replace(/\r\n/g, "\n"));
       }
       if (d.done) break;
     }
     if (run === me) { run = null; setRunning(false); }
+    Tools.onRunEnd(me);
   }
   async function runCurrent() {
     const tab = active;
@@ -1194,6 +1220,7 @@
       <label><input id="st-wrap" type="checkbox" ${prefs.wordWrap ? "checked" : ""}> লম্বা লাইন ভেঙে দেখাও</label>
       <label><input id="st-mini" type="checkbox" ${prefs.minimap ? "checked" : ""}> পাশে ছোট মানচিত্র (minimap)</label>
       <div><b>খোলা ফোল্ডার</b><br><span style="color:var(--muted);word-break:break-all">${esc(info.root)}</span><br><button class="btn" id="st-folder" type="button" style="margin-top:8px">অন্য ফোল্ডার খুলুন…</button></div>
+      <div id="st-extra"></div>
       <div style="color:var(--muted);line-height:1.6">জোছনা ${BN(info.version)} · পাইথন ${BN(info.python)}<br>এডিটর: Monaco (VS Code এর এডিটর)<br>ওয়েবসাইট: josna.pages.dev</div>
     </div>`;
     $("st-theme").value = prefs.theme;
@@ -1203,6 +1230,7 @@
     $("st-wrap").addEventListener("change", (e) => { prefs.wordWrap = e.target.checked; savePrefs(); editor.updateOptions({ wordWrap: prefs.wordWrap ? "on" : "off" }); });
     $("st-mini").addEventListener("change", (e) => { prefs.minimap = e.target.checked; savePrefs(); editor.updateOptions({ minimap: { enabled: prefs.minimap } }); });
     $("st-folder").addEventListener("click", pickFolder);
+    Tools.renderSettingsExtra($("st-extra"));
   }
   function setTheme(t) {
     prefs.theme = t;
@@ -1230,6 +1258,7 @@
     document.querySelectorAll("#activity button[data-view]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === v)));
     document.querySelectorAll("#sidebar .pane-v").forEach((p) => { p.hidden = p.dataset.pane !== v; p.style.display = p.hidden ? "none" : "flex"; });
     if (v === "lessons") loadLessons();
+    if (v === "practice") Tools.renderPractice();
     if (v === "settings") renderSettings();
   }
   function toggleSidebar(force) {
@@ -1242,9 +1271,9 @@
   function showPanel(which) {
     if (!prefs.panelOpen) togglePanel(true);
     document.querySelectorAll(".ptab").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.ptab === which)));
-    $("pane-term").hidden = which !== "term";
-    $("term-input").hidden = which !== "term";
-    $("pane-problems").hidden = which !== "problems";
+    document.querySelectorAll("#panel .pbody").forEach((p) => { p.hidden = p.id !== "pane-" + which; });
+    $("term-input").hidden = which !== "term" && which !== "vars";  // ডিবাগে থেমে থাকার সময়ও ইনপুট দেওয়া যায়
+    $("ai-input").hidden = which !== "ai";
   }
   function togglePanel(force) {
     prefs.panelOpen = force !== undefined ? force : !prefs.panelOpen;
@@ -1283,6 +1312,7 @@
     $("t-book").classList.remove("on");
   }
   function openBook() {
+    if (Tools.vizOpen()) Tools.closeViz();
     prefs.bookOpen = true; savePrefs();
     $("book-group").hidden = false;
     $("sash-book").hidden = false;
@@ -1491,6 +1521,9 @@
         "-",
         { label: "এক্সপ্লোরার", key: "Ctrl+Shift+E", action: () => showView("explorer") },
         { label: "পাঠশালা", action: () => showView("lessons") },
+        { label: "অনুশীলন", action: () => showView("practice") },
+        { label: "কোড চলার ছবি", key: "Ctrl+Shift+V", check: Tools.vizOpen(), action: () => (Tools.vizOpen() ? Tools.closeViz() : Tools.openViz()) },
+        { label: "এআই সহকারী", action: () => showPanel("ai") },
         { label: "বই", key: "Ctrl+Shift+B", check: !$("book-group").hidden, action: toggleBook },
         { label: "পাশের তালিকা", key: "Ctrl+B", check: prefs.sideOpen, action: () => toggleSidebar() },
         { label: "টার্মিনাল", key: "Ctrl+J", check: prefs.panelOpen, action: () => togglePanel() },
@@ -1512,11 +1545,16 @@
         { label: "কম্পিউটার পরীক্ষা (josna doctor)", action: () => runCommand(["doctor"], "ডাক্তার") },
         "-",
         { label: "পাইথন কোডটি দেখাও", disabled: !active || active.lang !== "josna", action: showPython },
+        "-",
+        ...Tools.runMenu(),
       ],
       help: () => [
         { label: "স্বাগতম পাতা", action: () => { if (active) { active.view = editor.saveViewState(); } active = null; $("welcome").hidden = false; renderWelcome(); renderTabs(); } },
         { label: "পাঠশালা: ১৫টি পাঠ", action: () => showView("lessons") },
         { label: "বই: এআই এর যুগে জোছনা প্রোগ্রামিং", action: openBook },
+        { label: "অনুশীলন: ২০টি সমস্যা", action: () => showView("practice") },
+        "-",
+        ...Tools.helpMenu(),
         "-",
         { label: "জোছনার ওয়েবসাইট", action: () => window.open("https://josna.pages.dev/", "_blank", "noopener") },
         { label: "জোছনা এডিটর সম্পর্কে", action: () => dialog({ title: "জোছনা এডিটর", text: `জোছনা ${BN(info.version)} · পাইথন ${BN(info.python)}\nএডিটর: Monaco (VS Code এর এডিটর)\nখোলা ফোল্ডার: ${info.root}\n\nডেভেলপার: জিয়াউল হক · jeyaulhoque7654@gmail.com`, buttons: [{ id: "ok", label: "ঠিক আছে", primary: true }] }) },
@@ -1529,6 +1567,8 @@
     });
 
     $("t-run").addEventListener("click", runCurrent);
+    $("t-debug").addEventListener("click", () => Tools.startDebug(false));
+    $("t-viz").addEventListener("click", () => (Tools.vizOpen() ? Tools.closeViz() : Tools.openViz()));
     $("t-stop").addEventListener("click", () => stopRun());
     $("p-stop").addEventListener("click", () => stopRun());
     $("t-book").addEventListener("click", toggleBook);
@@ -1569,6 +1609,12 @@
     $("panel").style.height = prefs.panel + "px";
     sash($("sash-side"), (e) => { prefs.side = Math.max(170, Math.min(innerWidth * 0.6, e.clientX - 48)); $("sidebar").style.width = prefs.side + "px"; });
     sash($("sash-panel"), (e) => { prefs.panel = Math.max(90, Math.min(innerHeight - 160, innerHeight - 22 - e.clientY)); $("panel").style.height = prefs.panel + "px"; });
+    $("viz-group").style.width = (prefs.viz || 44) + "%";
+    sash($("sash-viz"), (e) => {
+      const r = $("groups").getBoundingClientRect();
+      prefs.viz = Math.max(25, Math.min(70, ((r.right - e.clientX) / r.width) * 100));
+      $("viz-group").style.width = prefs.viz + "%";
+    });
     sash($("sash-book"), (e) => {
       const r = $("groups").getBoundingClientRect();
       prefs.book = Math.max(25, Math.min(75, ((r.right - e.clientX) / r.width) * 100));
@@ -1586,7 +1632,12 @@
       const ctrl = e.ctrlKey || e.metaKey;
       const hit = (fn) => { e.preventDefault(); e.stopPropagation(); fn(); };
       if (!$("modal-back").hidden) return;
+      if (Tools.debugging() && e.key === "F5" && !e.shiftKey) return hit(() => Tools.debugCmd("continue"));
       if (e.key === "F5" && !e.shiftKey) return hit(runCurrent);
+      if (["F6", "F8", "F9", "F10", "F11"].includes(e.key) || ((ctrl && e.shiftKey) && (k === "v" || e.key === "Enter"))) {
+        e.preventDefault(); e.stopPropagation();
+        if (Tools.key(e)) return;
+      }
       if (e.key === "F5" && e.shiftKey) return hit(() => stopRun());
       if (ctrl && !e.shiftKey && !e.altKey && k === "s") return hit(() => save(active));
       if (ctrl && e.shiftKey && k === "s") return hit(() => save(active, { as: true }));

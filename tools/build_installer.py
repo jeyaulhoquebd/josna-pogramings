@@ -219,11 +219,54 @@ def build() -> str:
     os.makedirs(DIST, exist_ok=True)
     final = os.path.join(DIST, os.path.basename(target))
     shutil.copy(target, final)
+    sign(final)
     size = os.path.getsize(final) / 1024 / 1024
     print(f"তৈরি হয়েছে: {final} ({size:.1f} MB)")
     print(f"ভিতরে: {', '.join(files)}")
     print(f"(জোছনা {ver}, প্যাকেজ {os.path.basename(wheel)})")
     return final
+
+
+def sign(path: str) -> bool:
+    """ডিজিটাল স্বাক্ষর — থাকলে "Windows protected your PC" সতর্কবার্তা আর আসে না।
+
+    স্বাক্ষরের সার্টিফিকেট থাকলে পরিবেশ চলকে বলে দিন (না থাকলে ধাপটা বাদ যায়):
+      JOSNA_SIGN_PFX       .pfx ফাইলের পথ              JOSNA_SIGN_PASSWORD  তার পাসওয়ার্ড
+      অথবা JOSNA_SIGN_THUMBPRINT  (Windows এর সার্টিফিকেট-ভাণ্ডারে বসানো সার্টিফিকেটের thumbprint)
+      অথবা JOSNA_SIGN_COMMAND     নিজের পুরো কমান্ড, {file} এর জায়গায় ফাইলের পথ বসে
+                                  (যেমন Azure Trusted Signing বা SignPath এর কমান্ড)
+    signtool.exe আসে Windows SDK এর সাথে। বিস্তারিত: RELEASING.md
+    """
+    custom = os.environ.get("JOSNA_SIGN_COMMAND")
+    pfx = os.environ.get("JOSNA_SIGN_PFX")
+    thumb = os.environ.get("JOSNA_SIGN_THUMBPRINT")
+    if not (custom or pfx or thumb):
+        print("৬. ডিজিটাল স্বাক্ষর বাদ (সার্টিফিকেট দেওয়া নেই — RELEASING.md দেখুন)")
+        return False
+    if custom:
+        cmd = custom.replace("{file}", f'"{path}"')
+        subprocess.run(cmd, shell=True, check=True)
+    else:
+        signtool = shutil.which("signtool") or _find_signtool()
+        if not signtool:
+            raise SystemExit("signtool.exe পাওয়া যায়নি। Windows SDK ইনস্টল করুন, অথবা JOSNA_SIGN_COMMAND দিন।")
+        cmd = [signtool, "sign", "/fd", "SHA256", "/tr", "http://timestamp.digicert.com", "/td", "SHA256",
+               "/d", "জোছনা প্রোগ্রামিং ভাষা"]
+        if pfx:
+            cmd += ["/f", pfx]
+            if os.environ.get("JOSNA_SIGN_PASSWORD"):
+                cmd += ["/p", os.environ["JOSNA_SIGN_PASSWORD"]]
+        else:
+            cmd += ["/sha1", thumb]
+        subprocess.run(cmd + [path], check=True)
+    print("৬. ডিজিটাল স্বাক্ষর দেওয়া হলো")
+    return True
+
+
+def _find_signtool():
+    base = os.path.join(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)"), "Windows Kits", "10", "bin")
+    found = sorted(glob.glob(os.path.join(base, "*", "x64", "signtool.exe")))
+    return found[-1] if found else None
 
 
 if __name__ == "__main__":

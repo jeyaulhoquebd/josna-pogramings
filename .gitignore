@@ -8,3 +8,14 @@ dist/
 
 # জোছনা এডিটরের জন্য নামানো Monaco (tools/build_ide.py আবার নামায়)
 tools/ide_vendor/node_modules/
+
+# Node এর লাইব্রেরি আর ক্যাশ: package.json থেকে `npm install` দিয়ে আবার আসে
+node_modules/
+book/.cache/
+
+# ভিডিও আর অডিও: অনেক বড়, git এ রাখা হয় না (ইউটিউবে / আলাদা ব্যাকআপে রাখুন)
+video/**/*.mp4
+video/**/*.wav
+video/**/*.mp3
+video/**/*.webm
+video/**/*.mov

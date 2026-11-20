@@ -23,6 +23,8 @@ def setup():
     importer.install()
     if STDLIB_DIR not in sys.path:
         sys.path.append(STDLIB_DIR)
+    from .packages import add_to_path
+    add_to_path()  # josna install দিয়ে বসানো প্যাকেজ
     _ready = True
 
 

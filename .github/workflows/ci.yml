@@ -29,6 +29,10 @@ jobs:
         run: python -m josna check --strict examples josna/stdlib josna/lessons tests
       - name: জোছনায় লেখা পরীক্ষা
         run: python -m josna test tests
+      - name: অনুশীলনের তালিকা আর ত্রুটির ব্যাখ্যা
+        run: |
+          python -m josna অনুশীলন
+          python -m josna ব্যাখ্যা সূচক-ত্রুটি
       - name: কোড সাজানো আছে কিনা
         run: python -m josna fmt --check josna/stdlib
       - name: ওয়েবসাইট তৈরি
@@ -45,3 +49,28 @@ jobs:
           josna --version
           josna -c "আমদানি গণিত; দেখাও(গণিত.ফ্যাক্টরিয়াল(৫))"
         shell: bash
+
+  unix-installer:
+    name: Linux/macOS ইনস্টলার (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    env:
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: install.sh চালানো
+        run: JOSNA_YES=1 bash installer/install.sh
+      - name: বসানো josna চলে কিনা
+        run: |
+          "$HOME/.local/bin/josna" --version
+          "$HOME/.local/bin/josna" -c 'দেখাও(২ + ২)'
+      - name: uninstall.sh
+        run: |
+          bash installer/uninstall.sh
+          test ! -e "$HOME/.local/bin/josna"

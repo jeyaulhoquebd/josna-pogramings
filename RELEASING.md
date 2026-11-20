@@ -96,3 +96,43 @@ git commit -m "জোছনা প্রথম প্রকাশ"
 GitHub Pages চালু করলে এটা সবার জন্য খোলা থাকবে।
 চালু করতে: **Settings → Pages → Branch: main, ফোল্ডার: /docs**।
 ওয়েবসাইট নতুন করে বানাতে চালান `python tools/build_site.py`।
+
+## স্বয়ংক্রিয় প্রকাশ: GitHub থেকে PyPI (Trusted Publishing)
+
+`.github/workflows/release.yml` তৈরি আছে। একবার সেটআপ করলে আর কোনো টোকেন লাগে না:
+
+১. pypi.org এ লগইন করে **Your projects → Publishing → Add a new pending publisher** এ দিন:
+   রিপোজিটরির মালিক ও নাম, workflow `release.yml`, environment `pypi`।
+২. GitHub রিপোজিটরির **Settings → Environments** এ `pypi` নামে একটা environment বানান।
+৩. তারপর প্রতিবার: `josna/_version.py` এ সংস্করণ বাড়িয়ে commit করুন, আর
+
+```bash
+git tag v0.9.0
+git push --tags
+```
+
+workflow নিজেই প্যাকেজ বানায়, ট্যাগ আর সংস্করণ মেলে কিনা দেখে, তারপর PyPI তে তোলে।
+
+## Windows ইনস্টলারে ডিজিটাল স্বাক্ষর
+
+স্বাক্ষর না থাকলে নতুন কম্পিউটারে "Windows protected your PC" দেখায়। স্বাক্ষরের জন্য
+একটি কোড-সাইনিং সার্টিফিকেট লাগে (এটা আপনাকেই নিতে হবে; কিছু উপায়):
+
+- **SignPath Foundation:** ওপেন সোর্স প্রকল্পের জন্য বিনামূল্যে।
+- **Azure Trusted Signing:** মাসে অল্প খরচে, যাচাই করা পরিচয় লাগে।
+- যেকোনো সার্টিফিকেট বিক্রেতার OV/EV কোড-সাইনিং সার্টিফিকেট।
+
+সার্টিফিকেট পেলে `python tools/build_installer.py` চালানোর আগে পরিবেশ চলকে বলে দিন — বাকিটা নিজে হয়:
+
+```powershell
+$env:JOSNA_SIGN_PFX = "C:\certs\josna.pfx"; $env:JOSNA_SIGN_PASSWORD = "…"   # .pfx ফাইল হলে
+$env:JOSNA_SIGN_THUMBPRINT = "…"                                                 # Windows এর সার্টিফিকেট-ভাণ্ডারে থাকলে
+$env:JOSNA_SIGN_COMMAND = "নিজের কমান্ড {file}"                                  # Azure/SignPath এর নিজের টুল হলে
+```
+
+`signtool.exe` আসে Windows SDK এর সাথে। পাসওয়ার্ড কখনও ফাইলে বা git এ রাখবেন না।
+
+## জোছনার প্যাকেজ-তালিকা
+
+`josna install <নাম>` পড়ে `https://josna.pages.dev/packages/index.json`। নতুন প্যাকেজ যোগ করতে
+[website/packages/README.md](website/packages/README.md) দেখুন, তারপর ওয়েবসাইট আবার তুলুন।
