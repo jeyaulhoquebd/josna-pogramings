@@ -26,7 +26,8 @@ def transform_lines(lines):
     """IPython এর input transformer: একটি সেলের লাইনগুলো পাইথনে রূপান্তর।"""
     if not lines:
         return lines
-    return translate("".join(lines)).splitlines(keepends=True)
+    from .translator import to_python_source
+    return to_python_source("".join(lines)).splitlines(keepends=True)
 
 
 def _pretty(obj, printer, cycle):

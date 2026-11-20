@@ -445,6 +445,7 @@
         placeFloating(pop, found.start, false);
       }
       function accept(item) {
+        code.focus();   // মোবাইলে তালিকায় চাপ দিলে লেখার বাক্স ফোকাস হারাতে পারে
         const end = code.selectionStart;
         let insert = item.insert;
         let back = 0;
@@ -456,10 +457,18 @@
         afterEdit();
         if (item.after === " ") updatePopup();   // যেমন "আমদানি " এর পরে লাইব্রেরির তালিকা
       }
-      popList.addEventListener("mousedown", (e) => {
+      // কম্পিউটারে মাউস চাপলেই বসে; মোবাইলে আঙুল তুললে (click) — যাতে তালিকা স্ক্রল করা যায়।
+      // pointerdown আটকালে লেখার বাক্স ফোকাস হারায় না, তাই মোবাইলের কিবোর্ডও বন্ধ হয় না।
+      popList.addEventListener("pointerdown", (e) => {
+        if (!e.target.closest("li") || !popState) return;
+        e.preventDefault();
+        if (e.pointerType === "mouse") { popList.dataset.took = "1"; accept(popState.items[+e.target.closest("li").dataset.i]); }
+      });
+      popList.addEventListener("mousedown", (e) => e.preventDefault());
+      popList.addEventListener("click", (e) => {
+        if (popList.dataset.took) { delete popList.dataset.took; return; }
         const li = e.target.closest("li");
         if (!li || !popState) return;
-        e.preventDefault();
         accept(popState.items[+li.dataset.i]);
       });
 
@@ -528,20 +537,27 @@
         updateSignature();
         scheduleCheck();
       }
+      // মোবাইলের কিবোর্ড (Gboard, Samsung, SwiftKey) পুরো শব্দটা "composition" হিসেবে লেখে —
+      // তখনও সাজেশন দেখাতে হবে, নাহলে মোবাইলে সাজেশন কখনো আসে না
+      let composing = false;
+      code.addEventListener("compositionstart", () => { composing = true; });
       code.addEventListener("input", (e) => {
         afterEdit();
-        if (e.isComposing) return;
         const typed = e.data || "";
         const deleting = (e.inputType || "").startsWith("delete");
         if (/[\p{L}\p{M}_.]/u.test(typed.slice(-1)) || (typed === " " ) || (deleting && popState)) updatePopup();
         else hidePopup();
       });
-      code.addEventListener("compositionend", () => updatePopup());
+      code.addEventListener("compositionend", () => { composing = false; updatePopup(); });
       code.addEventListener("scroll", () => { syncScroll(); hidePopup(); hideSig(); });
       code.addEventListener("blur", () => setTimeout(() => { hidePopup(); hideSig(); }, 150));
       code.addEventListener("click", () => { hidePopup(); updateSignature(); });
       code.addEventListener("keyup", (e) => { if (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "Home" || e.key === "End") updateSignature(); });
+      const touchScreen = matchMedia("(pointer: coarse)").matches;
       code.addEventListener("keydown", (e) => {
+        // কিবোর্ড শব্দ গড়ছে (IME): তার Enter/তীর তারই, আমাদের নয়। মোবাইলে Enter মানে নতুন লাইন — সাজেশন বসে আঙুলের চাপে।
+        if (e.isComposing || composing || e.keyCode === 229) return;
+        if (popState && touchScreen && e.key === "Enter") hidePopup();
         if (popState) {
           const n = popState.items.length;
           if (e.key === "ArrowDown") { e.preventDefault(); popState.index = (popState.index + 1) % n; renderPopup(); return; }
@@ -692,6 +708,12 @@
         "        return _json.dumps([_asdict(p) for p in _check_source(code, '<জোছনা খেলার মাঠ>')], ensure_ascii=False)",
         "    except Exception:",
         "        return '[]'",
+        "from josna.convert import convert_pasted as _convert_pasted",
+        "def _josna_convert(text):",
+        "    try:",
+        "        return _json.dumps(list(_convert_pasted(text, True)), ensure_ascii=False)",
+        "    except Exception:",
+        "        return _json.dumps([False, text], ensure_ascii=False)",
         "def _josna_run(code, stdin_text):",
         "    global _josna_last_error",
         "    _josna_last_error = None",
@@ -746,6 +768,10 @@
         "    let r = '[]';",
         "    try { r = py.globals.get('_josna_check')(m.code); } catch (err) { r = '[]'; }",
         "    postMessage({ type: 'checked', id: m.id, result: r });",
+        "  } else if (m.type === 'convert') {",
+        "    let r = null;",
+        "    try { r = py.globals.get('_josna_convert')(m.code); } catch (err) { r = null; }",
+        "    postMessage({ type: 'converted', id: m.id, result: r });",
         "  } else if (m.type === 'run') {",
         "    try { py.globals.get('_josna_run')(m.code, m.stdin); } catch (err) { postMessage({ type: 'err', line: String(err) }); }",
         "    let loc = null;",
@@ -773,6 +799,7 @@
             else if (m.type === "err") addLine(m.line, "err");
             else if (m.type === "ready") resolve({
               check: (src) => ask({ type: "check", code: src }).then((r) => r.result),
+              convert: (src) => ask({ type: "convert", code: src }).then((r) => r.result),
               run: (src, stdin) => ask({ type: "run", code: src, stdin }).then((r) => r.lastError),
             });
             else if (m.type === "fail") reject(new Error(m.message));
@@ -801,6 +828,7 @@
               p.runPython(SETUP);
               resolve({
                 check: async (src) => p.globals.get("_josna_check")(src),
+                convert: async (src) => p.globals.get("_josna_convert")(src),
                 run: async (src, stdin) => { p.globals.get("_josna_run")(src, stdin); return p.globals.get("_josna_last_error") || null; },
               });
             } catch (err) { reject(err); }
@@ -856,6 +884,59 @@
         });
       }
       code.addEventListener("focus", startChecker, { once: true });
+
+      // ── পেস্ট: পাইথন কোড → জোছনা; টাইপের সময় বাঁকা উদ্ধৃতিচিহ্ন সোজা ──
+      const CURLY = {};   // বাঁকা উদ্ধৃতিচিহ্ন (বিজয়, অভ্র, মোবাইল) → সোজা; josna/typing_fix.py এর সাথে একই তালিকা
+      for (const c of "“”„‟〝〞＂") CURLY[c] = '"';
+      for (const c of "‘’‚‛＇") CURLY[c] = "'";
+      // লাইনের এই অংশ পর্যন্ত কোথায় আছি: "code", "#" (মন্তব্য), অথবা খোলা লেখার (স্ট্রিং) উদ্ধৃতিচিহ্ন
+      function quoteState(text) {
+        let q = null;
+        for (let i = 0; i < text.length; i++) {
+          const c = text[i];
+          if (q) { if (c === "\\") { i++; continue; } if (c === q) q = null; }
+          else if (c === '"' || c === "'") q = c;
+          else if (c === "#") return "#";
+        }
+        return q || "code";
+      }
+      // সোজা করা উচিত? কোডে হলে হ্যাঁ (লেখা খোলে); লেখার ভিতরে একই ধরনের হলে হ্যাঁ (লেখা বন্ধ করে —
+      // বিজয় খোলা আর বন্ধ দুটোতেই ” দেয়)। অন্য ধরনেরটা লেখার ভিতরে থাকলে সেটা লেখারই অংশ, তাই থাকে।
+      function straighten(before, ch) { const s = quoteState(before); return s === "code" || s === CURLY[ch]; }
+      function replaceRange(start, end, text) {
+        code.focus();
+        code.setSelectionRange(start, end);
+        // execCommand রাখলে Ctrl+Z দিয়ে আগের অবস্থায় ফেরা যায়
+        if (!document.execCommand || !document.execCommand("insertText", false, text)) {
+          code.setRangeText(text, start, end, "end");
+        }
+        afterEdit();
+      }
+      code.addEventListener("beforeinput", (e) => {
+        if (e.inputType !== "insertText" || !e.data || !(e.data in CURLY)) return;
+        const before = code.value.slice(code.value.lastIndexOf("\n", code.selectionStart - 1) + 1, code.selectionStart);
+        if (!straighten(before, e.data)) return;
+        e.preventDefault();
+        replaceRange(code.selectionStart, code.selectionEnd, CURLY[e.data]);
+      });
+      const PY_HINT = /(^|\n)[ \t]*(def |class |import |from |print[(]|for [A-Za-z_]+ in |while |if .*:|return )/;
+      code.addEventListener("paste", (e) => {
+        const text = (e.clipboardData || window.clipboardData).getData("text") || "";
+        if (text.length < 6 || !PY_HINT.test(text)) return;
+        const start = code.selectionStart;
+        setTimeout(async () => {
+          const end = start + text.length;
+          if (code.value.slice(start, end) !== text) return;
+          try {
+            py = py || await loadPython();
+            if (!py.convert) return;
+            const [isPython, converted] = JSON.parse(await py.convert(text));
+            if (!isPython || converted === text || code.value.slice(start, end) !== text) return;
+            replaceRange(start, end, converted);
+            setStatus("পাইথন কোড জোছনায় রূপান্তর হলো — আগের মতো চাইলে Ctrl+Z", "ok");
+          } catch (err) { /* রূপান্তর না হলে যেমন পেস্ট হয়েছে তেমন থাকে */ }
+        }, 0);
+      });
 
 
     // ── জোছনার ফাইল (ব্রাউজারের পাইথনের জন্য) দরকারের সময় আনা ──

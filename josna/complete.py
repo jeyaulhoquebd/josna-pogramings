@@ -76,7 +76,8 @@ _all_modules: list | None = None
 
 
 def _n(s: str) -> str:
-    return unicodedata.normalize("NFKC", "".join(c for c in s if c not in _ZERO_WIDTH))
+    from .keywords import normalize_word
+    return normalize_word("".join(c for c in s if c not in _ZERO_WIDTH))
 
 
 _STATEMENT_KW = {_n(k) for k in _STATEMENT_KW}

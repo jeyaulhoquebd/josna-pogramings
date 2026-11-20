@@ -48,5 +48,10 @@ def run_file(path: str, argv=None) -> dict:
     script_dir = os.path.dirname(path)
     if script_dir not in sys.path:
         sys.path.insert(0, script_dir)  # একই ফোল্ডারের .jn মডিউল আমদানির জন্য
-    namespace = {"__name__": "__main__", "__file__": path, "__builtins__": builtins}
-    return run_source(source, path, namespace)
+    # আসল __main__ মডিউল হিসেবে চালানো, যাতে pickle আর সমান্তরাল প্রক্রিয়া কাজগুলো খুঁজে পায়
+    import types
+    module = types.ModuleType("__main__")
+    module.__file__ = path
+    module.__builtins__ = builtins
+    sys.modules["__main__"] = module
+    return run_source(source, path, module.__dict__)

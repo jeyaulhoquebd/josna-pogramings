@@ -2,19 +2,47 @@
   "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
   "name": "Josna",
   "scopeName": "source.josna",
-  "fileTypes": ["jn"],
+  "fileTypes": [
+    "jn"
+  ],
   "patterns": [
-    { "include": "#comment" },
-    { "include": "#string" },
-    { "include": "#decorator" },
-    { "include": "#function-def" },
-    { "include": "#class-def" },
-    { "include": "#storage" },
-    { "include": "#control" },
-    { "include": "#logical" },
-    { "include": "#constant" },
-    { "include": "#builtin" },
-    { "include": "#number" }
+    {
+      "name": "keyword.operator.pipeline.josna",
+      "match": "\\|>"
+    },
+    {
+      "include": "#comment"
+    },
+    {
+      "include": "#string"
+    },
+    {
+      "include": "#decorator"
+    },
+    {
+      "include": "#function-def"
+    },
+    {
+      "include": "#class-def"
+    },
+    {
+      "include": "#storage"
+    },
+    {
+      "include": "#control"
+    },
+    {
+      "include": "#logical"
+    },
+    {
+      "include": "#constant"
+    },
+    {
+      "include": "#builtin"
+    },
+    {
+      "include": "#number"
+    }
   ],
   "repository": {
     "comment": {
@@ -27,25 +55,41 @@
           "name": "string.quoted.triple.josna",
           "begin": "(?<![\\p{L}\\p{M}\\p{N}_])(?i:[rbfu]{0,2})\"\"\"",
           "end": "\"\"\"",
-          "patterns": [{ "include": "#escape" }]
+          "patterns": [
+            {
+              "include": "#escape"
+            }
+          ]
         },
         {
           "name": "string.quoted.triple.josna",
           "begin": "(?<![\\p{L}\\p{M}\\p{N}_])(?i:[rbfu]{0,2})'''",
           "end": "'''",
-          "patterns": [{ "include": "#escape" }]
+          "patterns": [
+            {
+              "include": "#escape"
+            }
+          ]
         },
         {
           "name": "string.quoted.double.josna",
           "begin": "(?<![\\p{L}\\p{M}\\p{N}_])(?i:[rbfu]{0,2})\"",
           "end": "\"|$",
-          "patterns": [{ "include": "#escape" }]
+          "patterns": [
+            {
+              "include": "#escape"
+            }
+          ]
         },
         {
           "name": "string.quoted.single.josna",
           "begin": "(?<![\\p{L}\\p{M}\\p{N}_])(?i:[rbfu]{0,2})'",
           "end": "'|$",
-          "patterns": [{ "include": "#escape" }]
+          "patterns": [
+            {
+              "include": "#escape"
+            }
+          ]
         }
       ]
     },
@@ -60,15 +104,23 @@
     "function-def": {
       "match": "(?<![\\p{L}\\p{M}\\p{N}_])(কাজ|ফাংশন|def)\\s+([\\p{L}_][\\p{L}\\p{M}\\p{N}_]*)",
       "captures": {
-        "1": { "name": "storage.type.function.josna" },
-        "2": { "name": "entity.name.function.josna" }
+        "1": {
+          "name": "storage.type.function.josna"
+        },
+        "2": {
+          "name": "entity.name.function.josna"
+        }
       }
     },
     "class-def": {
       "match": "(?<![\\p{L}\\p{M}\\p{N}_])(শ্রেণী|শ্রেণি|class)\\s+([\\p{L}_][\\p{L}\\p{M}\\p{N}_]*)",
       "captures": {
-        "1": { "name": "storage.type.class.josna" },
-        "2": { "name": "entity.name.type.class.josna" }
+        "1": {
+          "name": "storage.type.class.josna"
+        },
+        "2": {
+          "name": "entity.name.type.class.josna"
+        }
       }
     },
     "storage": {
@@ -77,7 +129,7 @@
     },
     "control": {
       "name": "keyword.control.josna",
-      "match": "(?<![\\p{L}\\p{M}\\p{N}_])(নাহলেযদি|নাহলে|অন্যথা(?:\\x{09DF}|\\x{09AF}\\x{09BC})|যদি|যতক্ষণ|প্রতিটি|মধ্যে|ফেরত|থামো|চালি(?:\\x{09DF}|\\x{09AF}\\x{09BC})েযাও|পাস|চেষ্টা|ধরো|অবশেষে|তোলো|সাথে|আমদানি|থেকে|হিসেবে|ফলন|অপেক্ষা|অসমল(?:\\x{09DF}|\\x{09AF}\\x{09BC})|মিলাও|ক্ষেত্রে|নিশ্চিত|মুছো|বৈশ্বিক|অস্থানী(?:\\x{09DF}|\\x{09AF}\\x{09BC})|if|elif|else|while|for|in|return|break|continue|pass|try|except|finally|raise|with|import|from|as|yield|await|async|match|case|assert|del|global|nonlocal)(?![\\p{L}\\p{M}\\p{N}_])"
+      "match": "(?<![\\p{L}\\p{M}\\p{N}_])(সমান্তরালে|নাহলেযদি|নাহলে|অন্যথা(?:\\x{09DF}|\\x{09AF}\\x{09BC})|যদি|যতক্ষণ|প্রতিটি|মধ্যে|ফেরত|থামো|চালি(?:\\x{09DF}|\\x{09AF}\\x{09BC})েযাও|পাস|চেষ্টা|ধরো|অবশেষে|তোলো|সাথে|আমদানি|থেকে|হিসেবে|ফলন|অপেক্ষা|অসমল(?:\\x{09DF}|\\x{09AF}\\x{09BC})|মিলাও|ক্ষেত্রে|নিশ্চিত|মুছো|বৈশ্বিক|অস্থানী(?:\\x{09DF}|\\x{09AF}\\x{09BC})|if|elif|else|while|for|in|return|break|continue|pass|try|except|finally|raise|with|import|from|as|yield|await|async|match|case|assert|del|global|nonlocal)(?![\\p{L}\\p{M}\\p{N}_])"
     },
     "logical": {
       "name": "keyword.operator.logical.josna",

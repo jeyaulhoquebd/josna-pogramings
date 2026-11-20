@@ -4,8 +4,28 @@
     {
       "name": "website",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8765", "--directory", "website"],
-      "port": 8765
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8767",
+        "--directory",
+        "website"
+      ],
+      "port": 8767
+    },
+    {
+      "name": "josna-ide",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "josna",
+        "ide",
+        "C:/Users/Lenovo/AppData/Local/Temp/claude/a316deae5e7acc79/ed6e8bfc-db52-4ef3-be34-257ef7c3142f/scratchpad/ws",
+        "--no-open",
+        "--port",
+        "8768"
+      ],
+      "port": 8768
     }
   ]
 }

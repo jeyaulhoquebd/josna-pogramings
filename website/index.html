@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>জোছনা — বাংলায় প্রোগ্রামিং</title>
-  <meta name="description" content="জোছনা: বাংলা কিওয়ার্ডে লেখা প্রোগ্রামিং ভাষা, পাইথনের উপর তৈরি। Windows এর জন্য বিনামূল্যে ডাউনলোড করুন।">
-  <meta property="og:title" content="জোছনা — বাংলায় প্রোগ্রামিং">
-  <meta property="og:description" content="বাংলায় কোড লিখুন, পাইথনের সব লাইব্রেরি ব্যবহার করুন। Windows এর জন্য এক ক্লিকে ইনস্টল।">
+  <title data-i18n="meta.home.title">জোছনা — বাংলায় প্রোগ্রামিং ভাষা</title>
+  <meta name="description" content="জোছনা: বাংলা কিওয়ার্ডে লেখা প্রোগ্রামিং ভাষা, পাইথনের উপর তৈরি। Josna is a programming language with Bengali keywords that runs on Python." data-i18n-attr="content:meta.home.desc">
+  <meta property="og:title" content="জোছনা — বাংলায় প্রোগ্রামিং ভাষা (Josna)">
+  <meta property="og:description" content="বাংলায় কোড লিখুন, পাইথনের সব লাইব্রেরি ব্যবহার করুন। Write code in Bengali, use every Python library.">
   <meta property="og:image" content="assets/logo.png">
   <meta name="theme-color" content="#0f1b38">
   <link rel="icon" href="assets/favicon.ico" sizes="any">
@@ -15,99 +15,186 @@
   <link rel="apple-touch-icon" href="assets/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Tiro+Bangla&display=swap">
-  <link rel="stylesheet" href="assets/styles.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600&family=Hind:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Tiro+Bangla&family=Tiro+Devanagari+Hindi&display=swap">
+  <link rel="stylesheet" href="assets/styles.css?v=6a68b072">
+  <script>
+    // থিম আর ভাষা পাতা দেখানোর আগেই ঠিক করা, যাতে ঝলকে না ওঠে।
+    // ভাষা: ?lang=… → আগে নিজে বেছে নেওয়া → স্বয়ংক্রিয়: কোন দেশে আছেন (যন্ত্রের সময়-অঞ্চল থেকে, ইন্টারনেট
+    // ছাড়াই) আর সেই দেশের ভাষা ব্রাউজারে আছে কিনা। বাংলা/ইংরেজি নিজের অনুবাদে; অন্য ভাষা যন্ত্র-অনুবাদে (i18n.js)।
+    (function () {
+      var d = document.documentElement, l = null, t = null;
+      try { t = localStorage.getItem("josna-theme"); l = localStorage.getItem("josna-lang"); } catch (e) {}
+      if (t) d.dataset.theme = t;
+      function arg(k) { var r = new RegExp("[?&]" + k + "=([\\w/+-]+)").exec(location.search); return r ? decodeURIComponent(r[1]) : null; }
+      // সময়-অঞ্চল → সেই দেশের ভাষা (যে দেশ নেই সেখানে ইংরেজি)
+      var ZONES = {
+        bn: "Asia/Dhaka Asia/Dacca", hi: "Asia/Kolkata Asia/Calcutta", ur: "Asia/Karachi", ne: "Asia/Kathmandu Asia/Katmandu",
+        si: "Asia/Colombo", my: "Asia/Yangon Asia/Rangoon", ja: "Asia/Tokyo", ko: "Asia/Seoul Asia/Pyongyang",
+        "zh-CN": "Asia/Shanghai Asia/Chongqing Asia/Chungking Asia/Harbin Asia/Urumqi Asia/Kashgar PRC",
+        "zh-TW": "Asia/Taipei Asia/Hong_Kong Asia/Macau", th: "Asia/Bangkok", vi: "Asia/Ho_Chi_Minh Asia/Saigon",
+        id: "Asia/Jakarta Asia/Pontianak Asia/Makassar Asia/Jayapura", ms: "Asia/Kuala_Lumpur Asia/Kuching Asia/Brunei",
+        tl: "Asia/Manila", km: "Asia/Phnom_Penh", lo: "Asia/Vientiane", mn: "Asia/Ulaanbaatar", fa: "Asia/Tehran Asia/Kabul",
+        ar: "Asia/Riyadh Asia/Dubai Asia/Qatar Asia/Kuwait Asia/Baghdad Asia/Bahrain Asia/Muscat Asia/Aden Asia/Amman Asia/Beirut Asia/Damascus Asia/Gaza Africa/Cairo Africa/Khartoum Africa/Tripoli Africa/Tunis Africa/Algiers Africa/Casablanca Africa/Nouakchott",
+        iw: "Asia/Jerusalem Asia/Tel_Aviv", tr: "Europe/Istanbul Asia/Istanbul",
+        ru: "Europe/Moscow Europe/Volgograd Europe/Samara Europe/Kaliningrad Europe/Minsk Asia/Yekaterinburg Asia/Omsk Asia/Novosibirsk Asia/Krasnoyarsk Asia/Irkutsk Asia/Yakutsk Asia/Vladivostok Asia/Magadan Asia/Almaty",
+        uk: "Europe/Kiev Europe/Kyiv", uz: "Asia/Tashkent Asia/Samarkand", az: "Asia/Baku", ka: "Asia/Tbilisi", hy: "Asia/Yerevan",
+        pl: "Europe/Warsaw", cs: "Europe/Prague", sk: "Europe/Bratislava", hu: "Europe/Budapest", ro: "Europe/Bucharest Europe/Chisinau",
+        bg: "Europe/Sofia", el: "Europe/Athens", sr: "Europe/Belgrade", hr: "Europe/Zagreb", sl: "Europe/Ljubljana",
+        lt: "Europe/Vilnius", lv: "Europe/Riga", et: "Europe/Tallinn", fi: "Europe/Helsinki", sv: "Europe/Stockholm",
+        no: "Europe/Oslo", da: "Europe/Copenhagen", is: "Atlantic/Reykjavik", nl: "Europe/Amsterdam Europe/Brussels",
+        de: "Europe/Berlin Europe/Vienna Europe/Zurich Europe/Busingen", fr: "Europe/Paris Europe/Brussels Europe/Luxembourg Europe/Monaco Africa/Dakar Africa/Abidjan",
+        it: "Europe/Rome", pt: "Europe/Lisbon America/Sao_Paulo America/Bahia America/Fortaleza America/Recife America/Manaus America/Belem Africa/Luanda Africa/Maputo",
+        es: "Europe/Madrid Atlantic/Canary America/Mexico_City America/Monterrey America/Tijuana America/Cancun America/Merida America/Bogota America/Lima America/Santiago America/Argentina/Buenos_Aires America/Buenos_Aires America/Caracas America/Guayaquil America/La_Paz America/Asuncion America/Montevideo America/Havana America/Santo_Domingo America/Guatemala America/Tegucigalpa America/El_Salvador America/Managua America/Costa_Rica America/Panama",
+        sw: "Africa/Nairobi Africa/Dar_es_Salaam", am: "Africa/Addis_Ababa"
+      };
+      function auto() {
+        var prefs = (navigator.languages || [navigator.language || "en"]).map(function (x) { return String(x).toLowerCase(); });
+        var base = prefs.map(function (x) { return x.split("-")[0]; });
+        if (base.indexOf("bn") >= 0) return "bn";                     // বাংলা জানেন: সবসময় বাংলা
+        var tz = arg("tz"); try { tz = tz || Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { tz = tz || ""; }
+        for (var L in ZONES) {
+          if ((" " + ZONES[L] + " ").indexOf(" " + tz + " ") < 0) continue;
+          if (L === "bn") return "bn";                                 // বাংলাদেশে: বাংলা
+          if (base.indexOf(L.split("-")[0]) >= 0 || (L === "iw" && base.indexOf("he") >= 0)) return L;   // সেই দেশের ভাষা জানেন
+        }
+        var first = base[0] || "en";                                   // অন্য দেশে থাকলেও নিজের ভাষার ব্রাউজার
+        if (first === "zh") return /tw|hk|mo|hant/.test(prefs[0]) ? "zh-TW" : "zh-CN";
+        if (first === "he") return "iw";
+        if (first === "fil") return "tl";
+        if (first === "nb" || first === "nn") return "no";
+        return /^[a-z]{2,3}$/.test(first) ? first : "en";
+      }
+      var detected = auto();
+      var want = arg("lang") || l || detected;
+      if (!/^[a-z]{2,3}(-[A-Z]{2})?$/.test(want)) want = "bn";
+      window.JOSNA_AUTO_LANG = detected;
+      window.JOSNA_LANG = want;
+      if (/^(bn|en|hi|es)$/.test(want)) { d.lang = want; return; }
+      // যন্ত্র-অনুবাদ: পাতা ইংরেজিতে সাজিয়ে Google অনুবাদ করে; শেষ না হওয়া পর্যন্ত (সর্বোচ্চ ১.৫ সেকেন্ড) পাতা লুকানো
+      d.lang = "en";
+      d.dataset.mt = want;
+      d.classList.add("mt-wait");
+      document.cookie = "googtrans=/en/" + want + "; path=/; SameSite=Lax";
+      setTimeout(function () { if (d.classList.contains("mt-wait")) d.classList.remove("mt-wait"); }, 1500);
+      // অনুবাদকটা এখনই নামানো শুরু — পাতার বাকিটা আসার অপেক্ষা না করে (সময় বাঁচে)
+      ["https://translate.googleapis.com", "https://translate-pa.googleapis.com", "https://www.gstatic.com"].forEach(function (h) {
+        var k = document.createElement("link"); k.rel = "preconnect"; k.href = h; k.crossOrigin = ""; document.head.appendChild(k);
+      });
+      window.josnaGoogleInit = function () { window.JOSNA_GT_READY = true; };
+      var sc = document.createElement("script");
+      sc.src = "https://translate.google.com/translate_a/element.js?cb=josnaGoogleInit";
+      sc.async = true;
+      sc.onerror = function () { window.JOSNA_GT_FAILED = true; if (d.classList.contains("mt-wait")) d.classList.remove("mt-wait"); };
+      document.head.appendChild(sc);
+    })();
+  </script>
   <link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoObject", "name": "জোছনা প্রোগ্রামিং: ইনস্টল থেকে প্রথম কোড", "description": "জোছনা ডাউনলোড, ইনস্টল, জোছনা এডিটরে প্রথম কোড, বই পড়ে অনুশীলন আর VS Code — একদম শুরু থেকে, বাংলায়।", "thumbnailUrl": "https://josna.pages.dev/assets/video-poster.jpg", "contentUrl": "https://res.cloudinary.com/dvdkddufg/video/upload/v1794205871/Svsprx_HCl5x0HxkqfKftw_bjytv1.mp4", "uploadDate": "2026-11-09", "duration": "PT9M7S", "inLanguage": "bn"}</script>
-  <script>
-    // থিম আগে থেকে বসানো, যাতে পাতা খোলার সময় রং ঝলকে না ওঠে
-    try { const t = localStorage.getItem("josna-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
-  </script>
 </head>
-<body>
-  <a href="#download" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2">সরাসরি ডাউনলোডে যান</a>
+<body data-page="home">
+  <a href="#main" class="skip-link" data-i18n="nav.skip">মূল অংশে যান</a>
 
-  <!-- মাথার পট্টি -->
-  <header class="sticky z-40 bg-night/95 text-night-ink backdrop-blur" style="top: env(safe-area-inset-top, 0px)">
-    <nav class="wrap flex items-center gap-4 py-3" aria-label="প্রধান">
-      <a href="#" class="flex items-center gap-3 no-underline" aria-label="জোছনা — প্রথম পাতা">
-        <img src="assets/logo.svg" alt="" width="40" height="40" class="rounded-xl">
-        <span class="font-display text-2xl leading-none">জোছনা</span>
+  <!-- মাথার পট্টি: সব পাতায় একই (build.py বসায়) -->
+  <header class="site-head sticky z-40" style="top: env(safe-area-inset-top, 0px)">
+    <nav class="wrap flex items-center gap-2 py-3" aria-label="প্রধান" data-i18n-attr="aria-label:nav.main">
+      <a href="index.html" class="brand" aria-label="জোছনা — প্রথম পাতা" data-i18n-attr="aria-label:nav.home_label">
+        <img src="assets/logo.svg" alt="" width="38" height="38">
+        <span class="brand-name">জোছনা<small>Josna</small></span>
       </a>
-      <div id="menu" class="ml-auto hidden items-center gap-1 text-night-muted md:flex">
-        <a class="rounded-lg px-3 py-2 hover:text-night-ink" href="#video">ভিডিও</a>
-        <a class="rounded-lg px-3 py-2 hover:text-night-ink" href="#try">চেষ্টা করুন</a>
-        <a class="rounded-lg px-3 py-2 hover:text-night-ink" href="#book">বই</a>
-        <a class="rounded-lg px-3 py-2 hover:text-night-ink" href="#features">বৈশিষ্ট্য</a>
-        <a class="rounded-lg px-3 py-2 hover:text-night-ink" href="#install">ইনস্টল</a>
-        <a class="rounded-lg px-3 py-2 hover:text-night-ink" href="#use">ব্যবহার</a>
-        <a class="rounded-lg px-3 py-2 hover:text-night-ink" href="#faq">প্রশ্ন</a>
-        <a class="rounded-lg px-3 py-2 hover:text-night-ink" href="#contact">যোগাযোগ</a>
+      <div class="ml-6 hidden items-center gap-1 lg:flex">
+        <a class="nav-link" data-nav="learn" href="learn.html" data-i18n="nav.learn">শিখুন</a>
+        <a class="nav-link" data-nav="playground" href="playground.html" data-i18n="nav.playground">খেলার মাঠ</a>
+        <a class="nav-link" data-nav="download" href="download.html" data-i18n="nav.download">ডাউনলোড</a>
+        <a class="nav-link" data-nav="book" href="book.html" data-i18n="nav.book">বই</a>
+        <a class="nav-link" data-nav="video" href="index.html#video" data-i18n="nav.video">ভিডিও</a>
       </div>
-      <button id="theme" type="button" class="ml-auto rounded-lg p-2 text-night-muted hover:text-night-ink md:ml-0" aria-label="লাইট/ডার্ক থিম বদলাও">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-      </button>
-      <button id="menu-btn" type="button" class="rounded-lg p-2 text-night-muted hover:text-night-ink md:hidden" aria-label="মেনু" aria-expanded="false" aria-controls="mobile-menu">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-      </button>
+      <div class="ml-auto flex items-center gap-1">
+        <label class="lang-pick" title="ভাষা / Language">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>
+          <span class="sr-only">ভাষা / Language</span>
+          <select id="lang" aria-label="ভাষা / Language">
+            <option value="bn" lang="bn">বাংলা</option>
+            <option value="en" lang="en">English</option>
+          </select>
+        </label>
+        <button id="theme" type="button" class="icon-btn" aria-label="লাইট/ডার্ক থিম বদলাও" data-i18n-attr="aria-label:nav.theme">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+        <a class="head-cta hidden sm:inline-flex" href="download.html" data-i18n="nav.get">ডাউনলোড করুন</a>
+        <button id="menu-btn" type="button" class="icon-btn lg:hidden" aria-label="মেনু" data-i18n-attr="aria-label:nav.menu" aria-expanded="false" aria-controls="mobile-menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
     </nav>
-    <div id="mobile-menu" class="wrap hidden pb-3 text-night-muted md:hidden">
+    <div id="mobile-menu" class="wrap hidden pb-4 lg:hidden">
       <div class="grid gap-1">
-        <a class="rounded-lg px-3 py-2 hover:bg-white/10" href="#video">ভিডিও</a>
-        <a class="rounded-lg px-3 py-2 hover:bg-white/10" href="#try">চেষ্টা করুন</a>
-        <a class="rounded-lg px-3 py-2 hover:bg-white/10" href="#book">বই</a>
-        <a class="rounded-lg px-3 py-2 hover:bg-white/10" href="#features">বৈশিষ্ট্য</a>
-        <a class="rounded-lg px-3 py-2 hover:bg-white/10" href="#install">ইনস্টল</a>
-        <a class="rounded-lg px-3 py-2 hover:bg-white/10" href="#use">ব্যবহার</a>
-        <a class="rounded-lg px-3 py-2 hover:bg-white/10" href="#faq">প্রশ্ন</a>
-        <a class="rounded-lg px-3 py-2 hover:bg-white/10" href="#contact">যোগাযোগ</a>
+        <a class="nav-link" data-nav="home" aria-current="page" href="index.html" data-i18n="nav.home">প্রথম পাতা</a>
+        <a class="nav-link" data-nav="learn" href="learn.html" data-i18n="nav.learn">শিখুন</a>
+        <a class="nav-link" data-nav="playground" href="playground.html" data-i18n="nav.playground">খেলার মাঠ</a>
+        <a class="nav-link" data-nav="download" href="download.html" data-i18n="nav.download">ডাউনলোড</a>
+        <a class="nav-link" data-nav="book" href="book.html" data-i18n="nav.book">বই</a>
+        <a class="nav-link" data-nav="video" href="index.html#video" data-i18n="nav.video">ভিডিও</a>
       </div>
     </div>
   </header>
 
-  <main>
-    <!-- শুরু: পরিচয় আর ডাউনলোড -->
-    <section id="download" class="bg-night text-night-ink">
-      <div class="wrap grid items-center gap-10 py-14 md:py-20 lg:grid-cols-[1.05fr_1fr]">
+  <main id="main">
+    <!-- নায়ক-অংশ -->
+    <section class="sky">
+      <span class="sky-moon" aria-hidden="true"></span>
+      <div class="wrap grid items-center gap-12 py-16 md:py-24 lg:grid-cols-[1.05fr_1fr]">
         <div class="min-w-0">
-          <p class="mb-3 inline-flex items-center gap-2 rounded-full border border-night-muted/30 px-3 py-1 text-sm text-night-muted">
-            <span class="h-2 w-2 rounded-full bg-moon"></span> সংস্করণ ০.৮.০ · বিনামূল্যে · ওপেন সোর্স
-          </p>
-          <h1 class="font-display text-4xl leading-tight sm:text-5xl lg:text-6xl">নিজের ভাষায়<br><span class="text-moon">প্রোগ্রামিং</span> শিখুন</h1>
-          <p class="mt-5 max-w-xl text-lg text-night-muted">
-            জোছনা একটি বাংলা প্রোগ্রামিং ভাষা। কোড লেখা হয় <code class="text-night-ink">যদি</code>,
-            <code class="text-night-ink">প্রতিটি</code>, <code class="text-night-ink">দেখাও</code> এর মতো বাংলা শব্দে, আর চলে পাইথনের উপর।
-            তাই NumPy, pandas, scikit-learn, PyTorch সহ পাইথনের সব লাইব্রেরি ব্যবহার করা যায়।
+          <p class="chip"><i></i><span><span data-i18n="home.badge.ver">সংস্করণ</span> ১.১.১ · <span data-i18n="home.badge.free">বিনামূল্যে · ওপেন সোর্স</span></span></p>
+          <h1 class="display mt-5 text-[2.6rem] sm:text-6xl lg:text-[4.2rem]" data-i18n-html="home.h1">নিজের ভাষায়<br><span class="glow">প্রোগ্রামিং</span></h1>
+          <p class="mt-6 max-w-xl text-lg text-night-muted" data-i18n-html="home.sub">
+            জোছনা একটি বাংলা প্রোগ্রামিং ভাষা। কোড লেখা হয় <code class="text-night-ink">যদি</code>, <code class="text-night-ink">প্রতিটি</code>,
+            <code class="text-night-ink">দেখাও</code> এর মতো বাংলা শব্দে — আর চলে পাইথনের উপর, তাই NumPy, pandas, PyTorch সহ পাইথনের সব লাইব্রেরি কাজ করে।
           </p>
           <div class="mt-8 flex flex-wrap items-center gap-3">
-            <a id="download-btn" class="btn-primary text-lg" href="downloads/JosnaSetup-0.8.0.exe" download>
+            <a id="download-btn" class="btn-primary text-lg" href="download.html">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>
-              Windows এর জন্য ডাউনলোড
+              <span data-i18n="home.cta.download">ডাউনলোড করুন</span>
             </a>
-            <a class="btn-ghost" href="#video">▶ ইনস্টলের ভিডিও দেখুন</a>
-            <a class="btn-ghost" href="#try">ব্রাউজারে চেষ্টা করুন</a>
+            <a class="btn-ghost" href="playground.html">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>
+              <span data-i18n="home.cta.try">ব্রাউজারে চালিয়ে দেখুন</span>
+            </a>
           </div>
-          <p class="mt-4 text-sm text-night-muted">
-            JosnaSetup-0.8.0.exe · ২.০ MB · Windows 10/11 (৬৪-বিট) · Administrator অনুমতি লাগে না
-          </p>
-          <p id="os-note" class="mt-2 hidden text-sm text-moon">
-            মনে হচ্ছে আপনি Windows ব্যবহার করছেন না। ইনস্টলারটি শুধু Windows এর জন্য, তবে নিচের <a class="underline" href="#try">"এখনই চেষ্টা করুন"</a> অংশে এখানেই জোছনায় কোড লিখে চালাতে পারবেন।
+          <p class="mt-5 flex flex-wrap gap-x-4 gap-y-1 text-sm text-night-muted">
+            <span data-i18n="home.platforms">চলে:</span>
+            <a class="link-moon" href="download.html#dl-windows">Windows</a>
+            <a class="link-moon" href="download.html#dl-unix">macOS</a>
+            <a class="link-moon" href="download.html#dl-unix">Linux</a>
+            <a class="link-moon" href="download.html#dl-mobile" data-i18n="home.p.mobile">মোবাইল</a>
+            <a class="link-moon" href="download.html#dl-vscode">VS Code</a>
+            <a class="link-moon" href="download.html#dl-board">Arduino · ESP32</a>
           </p>
         </div>
 
-        <!-- কোডের নমুনা -->
-        <div class="min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-[#0a1430] shadow-2xl shadow-black/40">
-          <div class="flex items-center gap-2 border-b border-white/10 px-4 py-3 text-sm text-night-muted">
-            <span class="h-3 w-3 rounded-full bg-[#ff5f57]"></span><span class="h-3 w-3 rounded-full bg-[#febc2e]"></span><span class="h-3 w-3 rounded-full bg-[#28c840]"></span>
-            <span class="ml-2 font-mono">প্রথম.jn</span>
+        <!-- কোডের নমুনা: জোছনা আর পাইথন পাশাপাশি -->
+        <div class="code-win" data-tabs>
+          <div class="code-bar">
+            <span class="dots" aria-hidden="true"><span style="background:#ff5f57"></span><span style="background:#febc2e"></span><span style="background:#28c840"></span></span>
+            <div class="code-tabs" role="tablist" aria-label="ভাষা" data-i18n-attr="aria-label:home.code.tabs">
+              <button type="button" role="tab" aria-selected="true" aria-controls="hero-jn" id="hero-jn-tab">প্রথম.jn</button>
+              <button type="button" role="tab" aria-selected="false" aria-controls="hero-py" id="hero-py-tab" tabindex="-1">first.py</button>
+            </div>
           </div>
-          <pre class="overflow-x-auto px-5 py-4 font-mono text-[15px] leading-7 text-night-ink"><span class="c"># নাম জিজ্ঞেস করে তিনবার শুভেচ্ছা</span>
+          <div role="tabpanel" id="hero-jn" aria-labelledby="hero-jn-tab">
+<pre><span class="c" data-i18n="home.code.c1"># নাম জিজ্ঞেস করে তিনবার শুভেচ্ছা</span>
 নাম = <span class="b">ইনপুট</span>(<span class="s">"তোমার নাম? "</span>)
 <span class="k">প্রতিটি</span> i <span class="k">মধ্যে</span> <span class="b">পরিসর</span>(<span class="n">১</span>, <span class="n">৪</span>):
     <span class="b">দেখাও</span>(<span class="s">f"{i}. স্বাগতম, {নাম}!"</span>)</pre>
-          <div class="border-t border-white/10 px-5 py-4 font-mono text-[15px] leading-7">
-            <p class="mb-1 text-xs uppercase tracking-wider text-night-muted">ফলাফল</p>
-            <pre class="text-night-ink">তোমার নাম? <span class="text-moon">জোছনা</span>
+          </div>
+          <div role="tabpanel" id="hero-py" aria-labelledby="hero-py-tab" class="py" hidden>
+<pre><span class="c" data-i18n="home.code.c2"># একই প্রোগ্রাম, পাইথনে</span>
+name = <span class="b">input</span>(<span class="s">"Your name? "</span>)
+<span class="k">for</span> i <span class="k">in</span> <span class="b">range</span>(<span class="n">1</span>, <span class="n">4</span>):
+    <span class="b">print</span>(<span class="s">f"{i}. Welcome, {name}!"</span>)</pre>
+          </div>
+          <div class="code-out">
+            <p data-i18n="home.code.out">ফলাফল</p>
+<pre>তোমার নাম? <span class="text-moon">জোছনা</span>
 ১. স্বাগতম, জোছনা!
 ২. স্বাগতম, জোছনা!
 ৩. স্বাগতম, জোছনা!</pre>
@@ -116,131 +203,174 @@
       </div>
     </section>
 
-    <!-- ভিডিও: ইনস্টল থেকে প্রথম কোড -->
-    <section id="video" class="scroll-mt-20 border-b border-line">
-      <div class="wrap py-16 md:py-20">
-        <p class="eyebrow">ভিডিও টিউটোরিয়াল · ৯ মিনিট</p>
-        <h2 class="section-title mt-1">ইনস্টল থেকে প্রথম কোড — দেখে দেখে শিখুন</h2>
-        <p class="mt-3 max-w-3xl text-muted">ডাউনলোড, ইনস্টল, জোছনা এডিটরে প্রথম কোড, বই পড়ে অনুশীলন আর VS Code — একদম শুরু থেকে, বাংলায়। অধ্যায়ের তালিকায় চাপলে সরাসরি সেই জায়গা থেকে শুরু হবে।</p>
-        <div class="vgrid mt-8">
-          <div class="vplayer" id="vplayer">
-            <video id="vvideo" controls playsinline preload="none" poster="assets/video-poster.jpg" hidden
-                   aria-label="জোছনা: ইনস্টল থেকে প্রথম কোড — ভিডিও"></video>
-            <button class="vfacade" id="vfacade" type="button" aria-label="ভিডিওটি চালান">
-              <img src="assets/video-poster.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
-              <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" width="38" height="38"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
-              <span class="vlen">৯:০৭</span>
-            </button>
-            <div class="vresume" id="vresume" hidden><span id="vresume-text"></span><button type="button" id="vresume-go">সেখান থেকে চালান</button></div>
+    <!-- এক নজরে -->
+    <section class="wrap -mt-px pt-10">
+      <div class="stats">
+        <div><b>৪০</b><span data-i18n="home.stat.kw">বাংলা কিওয়ার্ড</span></div>
+        <div><b>৩৭</b><span data-i18n="home.stat.lib">বাংলা লাইব্রেরি</span></div>
+        <div><b>১৫</b><span data-i18n="home.stat.lessons">বাংলা পাঠ</span></div>
+        <div><b>৩৫</b><span data-i18n="home.stat.ex">অনুশীলনী, নিজে যাচাই</span></div>
+        <div><b>১২৪</b><span data-i18n="home.stat.book">পৃষ্ঠার বই, বিনামূল্যে</span></div>
+      </div>
+    </section>
+
+    <!-- কেন জোছনা -->
+    <section class="wrap sec">
+      <p class="eyebrow" data-i18n="home.why.eyebrow">কেন জোছনা</p>
+      <h2 class="section-title mt-1" data-i18n="home.why.title">শিখতে সহজ, কাজে পাইথনের মতোই শক্তিশালী</h2>
+      <p class="lead mt-3" data-i18n="home.why.lead">ইংরেজি না জেনেও প্রোগ্রামিংয়ের ধারণা শেখা যায়। আর যেহেতু জোছনা পাইথনে রূপান্তর হয়ে চলে, শেখা জিনিস দিয়েই আসল কাজ — ডেটা, এআই, ওয়েব, ইলেকট্রনিক্স।</p>
+      <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <article class="feat"><span class="feat-ico" aria-hidden="true">অ</span><h3 data-i18n="home.f1.t">বাংলা কিওয়ার্ড</h3><p data-i18n="home.f1.d">যদি, প্রতিটি, কাজ, শ্রেণী — ৪০টি কিওয়ার্ড আর ৫০টির বেশি বাংলা কাজ। ইংরেজিতে লেখা পাইথনও একসাথে চলে।</p></article>
+        <article class="feat"><span class="feat-ico" aria-hidden="true">!</span><h3 data-i18n="home.f2.t">বাংলায় ত্রুটি-বার্তা</h3><p data-i18n="home.f2.d">কোন লাইনে কী ভুল, সহজ বাংলায়। বানান ভুল হলে পরামর্শ দেয়: "আপনি কি 'নাম' লিখতে চেয়েছেন?"</p></article>
+        <article class="feat"><span class="feat-ico" aria-hidden="true">🧠</span><h3 data-i18n="home.f3.t">এআই আর ডেটা</h3><p data-i18n="home.f3.d">মেশিন লার্নিং, গভীর শিক্ষা (PyTorch), ট্রান্সফর্মার, এআই এজেন্ট, ডেটা টেবিল আর চার্ট — সব বাংলা নামে।</p></article>
+        <article class="feat"><span class="feat-ico" aria-hidden="true">🔌</span><h3 data-i18n="home.f4.t">C/C++ এর বদলে বাংলায় IoT</h3><p data-i18n="home.f4.d">Arduino, ESP32, Raspberry Pi Pico — সেন্সর, মোটর, ওয়াইফাই। বোর্ড না থাকলে কম্পিউটারে নকল বোর্ডে পরীক্ষা।</p></article>
+        <article class="feat"><span class="feat-ico" aria-hidden="true">⚡</span><h3 data-i18n="home.f5.t">দ্রুত আর সমান্তরাল</h3><p data-i18n-html="home.f5.d"><code>@দ্রুত</code> লিখলেই কাজ মেশিন কোডে কম্পাইল — প্রায় C এর গতি। <code>সমান্তরালে</code> দিলে সব CPU কোর একসাথে।</p></article>
+        <article class="feat"><span class="feat-ico" aria-hidden="true">📋</span><h3 data-i18n="home.f6.t">পাইথন পেস্ট করলেই বাংলা</h3><p data-i18n-html="home.f6.d">যেকোনো পাইথন কোড পেস্ট করুন, নিজে থেকেই জোছনায় রূপান্তর হয়। বাংলা কিবোর্ডের বাঁকা উদ্ধৃতিচিহ্নও নিজে ঠিক হয়।</p></article>
+      </div>
+    </section>
+
+    <!-- যা যা বানানো যায় -->
+    <section class="sec sec-alt">
+      <div class="wrap tabset" data-tabs>
+        <p class="eyebrow" data-i18n="home.show.eyebrow">এক ভাষায় সব</p>
+        <h2 class="section-title mt-1" data-i18n="home.show.title">প্রথম লাইন থেকে এআই আর রোবট পর্যন্ত</h2>
+        <div class="mt-8" role="tablist" aria-label="উদাহরণ" data-i18n-attr="aria-label:home.show.tabs">
+          <button type="button" role="tab" aria-selected="true" aria-controls="sh-basic" id="sh-basic-tab" data-i18n="home.show.t1">শুরু</button>
+          <button type="button" role="tab" aria-selected="false" aria-controls="sh-dsa" id="sh-dsa-tab" tabindex="-1" data-i18n="home.show.t2">ডেটা স্ট্রাকচার</button>
+          <button type="button" role="tab" aria-selected="false" aria-controls="sh-ai" id="sh-ai-tab" tabindex="-1" data-i18n="home.show.t3">এআই</button>
+          <button type="button" role="tab" aria-selected="false" aria-controls="sh-iot" id="sh-iot-tab" tabindex="-1" data-i18n="home.show.t4">IoT</button>
+        </div>
+
+        <div class="show-grid" role="tabpanel" id="sh-basic" aria-labelledby="sh-basic-tab">
+          <div class="show-text self-center">
+            <h3 data-i18n="home.show.basic.t">কাজ, শর্ত আর লুপ — যেমন বলেন তেমন লিখুন</h3>
+            <p data-i18n="home.show.basic.d">প্রোগ্রামিংয়ের মূল ধারণাগুলো প্রথম দিন থেকেই নিজের ভাষায়। সংখ্যাও বাংলা অঙ্কে লেখা যায়।</p>
+            <ul><li data-i18n="home.show.basic.l1">বাংলা অঙ্ক: ১২৩ আর 123 দুটোই চলে</li><li data-i18n="home.show.basic.l2">শ্রেণী (class), ত্রুটি সামলানো, জেনারেটর — পাইথনের সবকিছু</li></ul>
           </div>
-          <div class="vside">
-            <p class="vside-h">অধ্যায়</p>
-            <ol class="vchapters" id="vchapters">
-              <li><button type="button" data-t="0.0"><span class="vt">০:০০</span><span>শুরু</span></button></li>
-              <li><button type="button" data-t="33.8"><span class="vt">০:৩৩</span><span>জোছনা কী?</span></button></li>
-              <li><button type="button" data-t="70.3"><span class="vt">১:১০</span><span>ওয়েবসাইট থেকে ডাউনলোড</span></button></li>
-              <li><button type="button" data-t="115.8"><span class="vt">১:৫৫</span><span>ইনস্টল করা</span></button></li>
-              <li><button type="button" data-t="188.6"><span class="vt">৩:০৮</span><span>জোছনা এডিটর চেনা</span></button></li>
-              <li><button type="button" data-t="231.5"><span class="vt">৩:৫১</span><span>প্রথম কোড লেখা আর চালানো</span></button></li>
-              <li><button type="button" data-t="308.5"><span class="vt">৫:০৮</span><span>ভুল হলে কী হয়</span></button></li>
-              <li><button type="button" data-t="338.5"><span class="vt">৫:৩৮</span><span>বই পড়া আর পাঠশালা</span></button></li>
-              <li><button type="button" data-t="400.9"><span class="vt">৬:৪০</span><span>ভিজ্যুয়াল স্টুডিও কোডে জোছনা</span></button></li>
-              <li><button type="button" data-t="496.1"><span class="vt">৮:১৬</span><span>ইনস্টল ছাড়াই ব্রাউজারে</span></button></li>
-              <li><button type="button" data-t="513.1"><span class="vt">৮:৩৩</span><span>সারাংশ</span></button></li>
-            </ol>
-            <p class="vnote">মোবাইলে ইন্টারনেট ধীর হলে ভিডিও নিজে থেকেই কম মানে চলে, তাই আটকায় না। কম্পিউটারে চলে পুরো HD (১০৮০p) মানে।</p>
+          <div class="code-win"><pre><span class="k">কাজ</span> <span class="f">গ্রেড</span>(নম্বর):
+    <span class="k">যদি</span> নম্বর >= <span class="n">৮০</span>:
+        <span class="k">ফেরত</span> <span class="s">"A+"</span>
+    <span class="k">নাহলে যদি</span> নম্বর >= <span class="n">৬০</span>:
+        <span class="k">ফেরত</span> <span class="s">"A"</span>
+    <span class="k">ফেরত</span> <span class="s">"আরও চেষ্টা"</span>
+
+<span class="k">প্রতিটি</span> ন <span class="k">মধ্যে</span> [<span class="n">৯২</span>, <span class="n">৬৫</span>, <span class="n">৪০</span>]:
+    <span class="b">দেখাও</span>(ন, <span class="f">গ্রেড</span>(ন))</pre></div>
+        </div>
+
+        <div class="show-grid" role="tabpanel" id="sh-dsa" aria-labelledby="sh-dsa-tab" hidden>
+          <div class="show-text self-center">
+            <h3 data-i18n="home.show.dsa.t">ডেটা স্ট্রাকচার আর অ্যালগরিদম, ভিতরের কোডসহ</h3>
+            <p data-i18n="home.show.dsa.d">লিংকড লিস্ট, AVL গাছ, হিপ, গ্রাফ, ট্রাই; সাজানো, খোঁজা, DP — সব জোছনায় লেখা, তাই ভিতরটাও পড়ে শেখা যায়।</p>
+            <ul><li data-i18n="home.show.dsa.l1">গাছ আর গ্রাফের ছবি আঁকে</li><li data-i18n-html="home.show.dsa.l2"><code>মাপকাঠি.বৃদ্ধি()</code> বলে দেয় অ্যালগরিদম O(ন²) কিনা</li></ul>
           </div>
+          <div class="code-win"><pre><span class="k">আমদানি</span> ডেটাকাঠামো <span class="k">হিসেবে</span> ড
+<span class="k">আমদানি</span> অ্যালগরিদম <span class="k">হিসেবে</span> অ
+
+শহর = ড.গ্রাফ()
+শহর.ধার_যোগ(<span class="s">"ঢাকা"</span>, <span class="s">"কুমিল্লা"</span>, <span class="n">১০০</span>)
+শহর.ধার_যোগ(<span class="s">"কুমিল্লা"</span>, <span class="s">"চট্টগ্রাম"</span>, <span class="n">১৫০</span>)
+<span class="b">দেখাও</span>(শহর.দূরত্বগুলো(<span class="s">"ঢাকা"</span>))
+
+<span class="b">দেখাও</span>(অ.মার্জ_সর্ট([<span class="n">৫</span>, <span class="n">২</span>, <span class="n">৯</span>, <span class="n">১</span>]))</pre></div>
+        </div>
+
+        <div class="show-grid" role="tabpanel" id="sh-ai" aria-labelledby="sh-ai-tab" hidden>
+          <div class="show-text self-center">
+            <h3 data-i18n="home.show.ai.t">মেশিন লার্নিং থেকে নিজের এআই এজেন্ট</h3>
+            <p data-i18n="home.show.ai.d">স্তর সাজিয়ে নিউরাল নেটওয়ার্ক, বাংলায় শেখার অগ্রগতি। GPU থাকলে নিজেই ব্যবহার করে।</p>
+            <ul><li data-i18n="home.show.ai.l1">এআই (scikit-learn), গভীর_শিক্ষা (PyTorch), ট্রান্সফর্মার</li><li data-i18n="home.show.ai.l2">নিজের কাজকে টুল বানিয়ে Claude এজেন্ট</li></ul>
+          </div>
+          <div class="code-win"><pre><span class="k">আমদানি</span> গভীর_শিক্ষা <span class="k">হিসেবে</span> গ
+
+মডেল = গ.মডেল([
+    গ.ঘন(<span class="n">৪</span>, <span class="n">৩২</span>), গ.রেলু(),
+    গ.ঘন(<span class="n">৩২</span>, <span class="n">৩</span>),
+])
+মডেল.শেখাও(X, y, যুগ=<span class="n">৫০</span>, যাচাই_ভাগ=<span class="n">০.২</span>)
+<span class="b">দেখাও</span>(মডেল.নির্ভুলতা(X_পরীক্ষা, y_পরীক্ষা))</pre></div>
+        </div>
+
+        <div class="show-grid" role="tabpanel" id="sh-iot" aria-labelledby="sh-iot-tab" hidden>
+          <div class="show-text self-center">
+            <h3 data-i18n="home.show.iot.t">বাংলায় ইলেকট্রনিক্স: বাগানে নিজে পানি দেওয়া</h3>
+            <p data-i18n-html="home.show.iot.d"><code>josna build --arduino</code> জোছনাকে Arduino C++ এ বদলায় — ২ KB মেমরির Uno তেও চলে। ESP32/Pico তে চলে MicroPython হয়ে।</p>
+            <ul><li data-i18n="home.show.iot.l1">সেন্সর, মোটর, ওয়াইফাই আর MQTT মডিউল</li><li data-i18n="home.show.iot.l2">বোর্ড ছাড়াই কম্পিউটারে "নকল বোর্ডে" পরীক্ষা</li></ul>
+          </div>
+          <div class="code-win"><pre><span class="k">আমদানি</span> বোর্ড, সেন্সর
+
+মাটি = সেন্সর.মাটির_আর্দ্রতা(<span class="n">৩৪</span>)
+পাম্প = বোর্ড.পিন(<span class="n">২৬</span>)
+
+<span class="k">যতক্ষণ</span> <span class="k">সত্য</span>:
+    <span class="k">যদি</span> মাটি.শতাংশ() &lt; <span class="n">৩০</span>:
+        পাম্প.চালু()
+    <span class="k">নাহলে</span>:
+        পাম্প.বন্ধ()
+    বোর্ড.থামো_কিছুক্ষণ(<span class="n">১</span>)</pre></div>
         </div>
       </div>
     </section>
 
-    <!-- এখনই চেষ্টা করুন: VS Code এর মতো কোড লেখার জানালা -->
-    <section id="try" class="scroll-mt-20 border-b border-line bg-surface">
-      <div class="wrap py-16 md:py-20">
-        <p class="eyebrow">এখনই চেষ্টা করুন</p>
-        <h2 class="section-title mt-1">কোড লেখাই আছে — শুধু চালান আর বদলে দেখুন</h2>
-        <p class="mt-2 max-w-3xl text-muted">
-          প্রোগ্রামিং আগে কখনো না করলেও চলবে। একটা উদাহরণ বাছুন, <b class="text-ink">▶ চালাও</b> চাপুন, তারপর
-          "বদলে দেখুন" ঘরে নিজের নাম বা সংখ্যা দিন — কোড নিজেই বদলাবে। কিছু ইনস্টল করতে হবে না।
-        </p>
-
-        <div class="tryx mt-8">
-          <!-- ধাপের তালিকা -->
-          <div class="min-w-0">
-            <p class="mb-2 text-sm text-muted" id="progress">৭টি উদাহরণ</p>
-            <ol class="try-steps" id="steps" aria-label="উদাহরণ"></ol>
-          </div>
-
-          <!-- কাজের জায়গা -->
-          <div class="min-w-0">
-            <div class="mb-4">
-              <h3 class="font-display text-2xl leading-snug" id="ex-title">শুভেচ্ছা</h3>
-              <p class="mt-1 text-muted" id="ex-desc"></p>
-            </div>
-
-            <div class="knobs" id="knobs" hidden>
-              <p class="knobs-title">বদলে দেখুন</p>
-              <div class="knobs-grid" id="knob-list"></div>
-            </div>
-
-            <div class="vsc" id="vsc">
-              <div class="vsc-tabs">
-                <div class="vsc-tab"><img src="assets/logo.svg" alt=""><span id="tab-name">হ্যালো.jn</span><span class="dirty" id="dirty" title="বদলানো হয়েছে"></span></div>
-                <div class="vsc-actions">
-                  <button class="vsc-ghost" id="reset" type="button" title="উদাহরণটি আগের মতো করো">↺ আগের মতো</button>
-                  <button class="vsc-ghost" id="solution" type="button" hidden>সমাধান দেখাও</button>
-                  <button class="vsc-run" id="run" type="button" title="চালাও (Ctrl+Enter)">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>চালাও
-                  </button>
-                </div>
-              </div>
-              <div class="editor">
-                <div class="gutter" id="gutter" aria-hidden="true"></div>
-                <div class="area" id="area">
-                  <pre id="hl" aria-hidden="true"></pre>
-                  <pre id="marks" aria-hidden="true"></pre>
-                  <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"
-                    aria-label="জোছনা কোড (চাইলে এখানে সরাসরিও বদলাতে পারেন)" aria-autocomplete="list" aria-controls="suggest-list"></textarea>
-                  <div class="suggest" id="suggest" hidden><ul id="suggest-list" role="listbox" aria-label="সাজেশন"></ul><div class="doc" id="suggest-doc"></div></div>
-                  <div class="sig" id="sig" hidden></div>
-                </div>
-              </div>
-              <div class="vsc-panel">
-                <div class="vsc-ptabs" role="tablist" aria-label="ফলাফল">
-                  <button type="button" role="tab" id="ptab-out" aria-selected="true" aria-controls="pane-out">ফলাফল</button>
-                  <button type="button" role="tab" id="ptab-problems" aria-selected="false" aria-controls="pane-problems">ভুল<span class="badge" id="pcount">০</span></button>
-                  <button type="button" role="tab" id="ptab-input" aria-selected="false" aria-controls="pane-input" hidden>ইনপুট</button>
-                </div>
-                <div class="vsc-pbody" id="pane-out" role="tabpanel" aria-labelledby="ptab-out"><pre id="out"><span class="note">উপরের ▶ চালাও চাপুন — ফল এখানে আসবে।</span></pre></div>
-                <div class="vsc-pbody" id="pane-problems" role="tabpanel" aria-labelledby="ptab-problems" hidden><div class="problems" id="problems" aria-live="polite"><span class="wait">ভুল খোঁজার ব্যবস্থা চালু হচ্ছে…</span></div></div>
-                <div class="vsc-pbody" id="pane-input" role="tabpanel" aria-labelledby="ptab-input" hidden>
-                  <div class="stdin"><label for="stdin">প্রোগ্রাম ইনপুট() চাইলে এখান থেকে উত্তর নেয় — প্রতি লাইনে একটি</label><textarea id="stdin" spellcheck="false"></textarea></div>
-                </div>
-              </div>
-              <div class="vsc-status">
-                <span>◆ জোছনা</span>
-                <span id="status">পাইথন এখনও লোড হয়নি</span>
-                <span id="pstatus"></span>
-                <span class="push hide-sm" id="cursor"></span>
-                <span class="hide-sm" id="lines"></span>
-              </div>
-            </div>
-
-            <details class="explain" id="explain">
-              <summary>কোডটা লাইন ধরে বুঝিয়ে বলো</summary>
-              <ol id="explain-list"></ol>
-            </details>
-
-            <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
-              <button class="btn border border-line bg-page px-4 py-2 text-sm" id="prev" type="button">← আগের উদাহরণ</button>
-              <button class="btn bg-accent px-4 py-2 text-sm text-accent-ink" id="next" type="button">পরের উদাহরণ →</button>
-            </div>
-          </div>
+    <!-- ভিডিও -->
+    <section id="video" class="wrap sec scroll-mt-20">
+      <p class="eyebrow" data-i18n="home.video.eyebrow">ভিডিও টিউটোরিয়াল · ৯ মিনিট</p>
+      <h2 class="section-title mt-1" data-i18n="home.video.title">ইনস্টল থেকে প্রথম কোড — দেখে দেখে শিখুন</h2>
+      <p class="lead mt-3" data-i18n="home.video.lead">ডাউনলোড, ইনস্টল, জোছনা এডিটরে প্রথম কোড, বই পড়ে অনুশীলন আর VS Code — একদম শুরু থেকে, বাংলায়। অধ্যায়ে চাপলে সেখান থেকেই শুরু হবে।</p>
+      <div class="vgrid mt-8">
+        <div class="vplayer" id="vplayer">
+          <video id="vvideo" controls playsinline preload="none" poster="assets/video-poster.jpg" hidden
+                 aria-label="জোছনা: ইনস্টল থেকে প্রথম কোড — ভিডিও"></video>
+          <button class="vfacade" id="vfacade" type="button" aria-label="ভিডিওটি চালান" data-i18n-attr="aria-label:home.video.play">
+            <img src="assets/video-poster.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
+            <span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" width="38" height="38"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+            <span class="vlen">৯:০৭</span>
+          </button>
+          <div class="vresume" id="vresume" hidden><span id="vresume-text"></span><button type="button" id="vresume-go">সেখান থেকে চালান</button></div>
         </div>
+        <div class="vside">
+          <p class="vside-h" data-i18n="home.video.ch">অধ্যায়</p>
+          <ol class="vchapters" id="vchapters">
+            <li><button type="button" data-t="0.0"><span class="vt">০:০০</span><span data-i18n="home.vc.1">শুরু</span></button></li>
+            <li><button type="button" data-t="33.8"><span class="vt">০:৩৩</span><span data-i18n="home.vc.2">জোছনা কী?</span></button></li>
+            <li><button type="button" data-t="70.3"><span class="vt">১:১০</span><span data-i18n="home.vc.3">ওয়েবসাইট থেকে ডাউনলোড</span></button></li>
+            <li><button type="button" data-t="115.8"><span class="vt">১:৫৫</span><span data-i18n="home.vc.4">ইনস্টল করা</span></button></li>
+            <li><button type="button" data-t="188.6"><span class="vt">৩:০৮</span><span data-i18n="home.vc.5">জোছনা এডিটর চেনা</span></button></li>
+            <li><button type="button" data-t="231.5"><span class="vt">৩:৫১</span><span data-i18n="home.vc.6">প্রথম কোড লেখা আর চালানো</span></button></li>
+            <li><button type="button" data-t="308.5"><span class="vt">৫:০৮</span><span data-i18n="home.vc.7">ভুল হলে কী হয়</span></button></li>
+            <li><button type="button" data-t="338.5"><span class="vt">৫:৩৮</span><span data-i18n="home.vc.8">বই পড়া আর পাঠশালা</span></button></li>
+            <li><button type="button" data-t="400.9"><span class="vt">৬:৪০</span><span data-i18n="home.vc.9">ভিজ্যুয়াল স্টুডিও কোডে জোছনা</span></button></li>
+            <li><button type="button" data-t="496.1"><span class="vt">৮:১৬</span><span data-i18n="home.vc.10">ইনস্টল ছাড়াই ব্রাউজারে</span></button></li>
+            <li><button type="button" data-t="513.1"><span class="vt">৮:৩৩</span><span data-i18n="home.vc.11">সারাংশ</span></button></li>
+          </ol>
+          <p class="vnote" data-i18n="home.video.note">ভিডিওটি বাংলায়। ধীর ইন্টারনেটে নিজে থেকেই কম মানে চলে, তাই আটকায় না।</p>
+        </div>
+      </div>
+    </section>
 
-        <div class="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-page p-5">
-          <p class="max-w-2xl text-muted"><b class="text-ink">ভালো লাগলো?</b> নিজের কম্পিউটারে পুরো জোছনা পান: VS Code এক্সটেনশন, ডিবাগার, ১৫টি পাঠ, এআই আর ডেটার লাইব্রেরি।</p>
-          <a class="btn bg-accent text-accent-ink hover:brightness-105" href="downloads/JosnaSetup-0.8.0.exe" download>ইনস্টলার ডাউনলোড (২.০ MB)</a>
+    <!-- পাইথন জানেন? -->
+    <section class="sec sec-alt">
+      <div class="wrap grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div class="min-w-0">
+          <p class="eyebrow" data-i18n="home.py.eyebrow">পাইথন জানেন?</p>
+          <h2 class="section-title mt-1" data-i18n="home.py.title">তাহলে জোছনা এক মিনিটের ব্যাপার</h2>
+          <p class="lead mt-3" data-i18n="home.py.lead">প্রতিটি কিওয়ার্ড পাইথনের একটি কিওয়ার্ডের সরাসরি বাংলা রূপ। লাইন আর কলাম ঠিক রেখে রূপান্তর হয়, তাই ত্রুটির জায়গাও ঠিক দেখায়।</p>
+          <a class="btn mt-6 border border-line bg-page hover:border-accent" href="learn.html#keywords"><span data-i18n="home.py.all">সব কিওয়ার্ডের তালিকা</span> →</a>
+        </div>
+        <div class="ref-wrap">
+          <table class="ref">
+            <thead><tr><th data-i18n="tbl.josna">জোছনা</th><th data-i18n="tbl.say">উচ্চারণ</th><th>Python</th></tr></thead>
+            <tbody>
+              <tr><td class="jn">যদি / নাহলে যদি / নাহলে</td><td class="ro">jodi / nahole jodi / nahole</td><td class="py">if / elif / else</td></tr>
+              <tr><td class="jn">প্রতিটি … মধ্যে</td><td class="ro">protiti … moddhe</td><td class="py">for … in</td></tr>
+              <tr><td class="jn">যতক্ষণ</td><td class="ro">jotokkhon</td><td class="py">while</td></tr>
+              <tr><td class="jn">কাজ / ফেরত</td><td class="ro">kaj / ferot</td><td class="py">def / return</td></tr>
+              <tr><td class="jn">শ্রেণী</td><td class="ro">shreni</td><td class="py">class</td></tr>
+              <tr><td class="jn">চেষ্টা / ধরো</td><td class="ro">chesta / dhoro</td><td class="py">try / except</td></tr>
+              <tr><td class="jn">আমদানি</td><td class="ro">amdani</td><td class="py">import</td></tr>
+              <tr><td class="jn">দেখাও</td><td class="ro">dekhao</td><td class="py">print</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -248,201 +378,100 @@
     <!-- বই -->
     <section id="book" class="book-sec scroll-mt-20">
       <div class="wrap grid items-center gap-10 py-16 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-14 md:py-24">
-        <a class="book-cover" href="book.html" aria-label="বইটি পড়ুন">
+        <a class="book-cover" href="book.html" aria-label="বইটি পড়ুন" data-i18n-attr="aria-label:book.read">
           <img src="assets/book-cover.jpg" alt="বইয়ের মলাট: এআই এর যুগে জোছনা প্রোগ্রামিং" width="560" height="795" loading="lazy" draggable="false">
         </a>
         <div class="min-w-0">
-          <p class="eyebrow book-eyebrow">নতুন বই · বিনামূল্যে অনলাইনে</p>
+          <p class="eyebrow book-eyebrow" data-i18n="book.eyebrow">নতুন বই · বিনামূল্যে অনলাইনে</p>
           <h2 class="mt-2 font-display text-4xl leading-tight sm:text-5xl">এআই এর যুগে<br>জোছনা প্রোগ্রামিং</h2>
-          <p class="mt-3 text-night-muted">লেখক: <span class="text-night-ink">জিয়াউল হক</span></p>
-          <p class="mt-5 max-w-xl text-lg text-night-ink/90">একদম প্রথম লাইন থেকে শুরু করে ডেটা, মেশিন লার্নিং, নিউরাল নেটওয়ার্ক আর চ্যাটবট পর্যন্ত — সব বাংলায়। সাথে খোলামেলা আলোচনা: এআই এর যুগে প্রোগ্রামিং কীভাবে শিখবেন, আর কীভাবে শিখবেন না।</p>
+          <p class="mt-1 text-night-muted" data-i18n="book.en">“Josna Programming in the Age of AI”</p>
+          <p class="mt-3 text-night-muted"><span data-i18n="book.author">লেখক:</span> <span class="text-night-ink">জিয়াউল হক</span></p>
+          <p class="mt-5 max-w-xl text-lg text-night-ink/90" data-i18n="book.lead">একদম প্রথম লাইন থেকে শুরু করে ডেটা, মেশিন লার্নিং, নিউরাল নেটওয়ার্ক আর চ্যাটবট পর্যন্ত — সব বাংলায়। সাথে খোলামেলা আলোচনা: এআই এর যুগে প্রোগ্রামিং কীভাবে শিখবেন।</p>
           <ul class="book-stats mt-6">
-            <li><b>১২৪</b><span>পৃষ্ঠা</span></li>
-            <li><b>২৪</b><span>অধ্যায়</span></li>
-            <li><b>৭০+</b><span>চালিয়ে দেখা উদাহরণ</span></li>
-          </ul>
-          <ul class="book-points mt-6">
-            <li>নতুনদের জন্য সহজ ভাষা, প্রতিটি অধ্যায়ের শেষে অনুশীলনী</li>
-            <li>প্রতিটি কোডের নিচে আসল ফলাফল, ছবি আর চার্ট</li>
-            <li>নিজের হাতে বানানো এআই: ফুল চেনা, বাংলা মনোভাব বোঝা, ছোট্ট ভাষা মডেল</li>
+            <li><b>১২৪</b><span data-i18n="book.pages">পৃষ্ঠা</span></li>
+            <li><b>২৪</b><span data-i18n="book.chapters">অধ্যায়</span></li>
+            <li><b>৭০+</b><span data-i18n="book.examples">চালিয়ে দেখা উদাহরণ</span></li>
           </ul>
           <div class="mt-8 flex flex-wrap items-center gap-3">
-            <a class="btn-primary text-lg" href="book.html">
-              বইটি পড়ুন
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-            </a>
-            <a class="btn-ghost" href="book.html#toc">সূচিপত্র দেখুন</a>
+            <a class="btn-primary text-lg" href="book.html"><span data-i18n="book.read">বইটি পড়ুন</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a class="btn-ghost" href="book.html#toc" data-i18n="book.toc">সূচিপত্র দেখুন</a>
           </div>
-          <p class="mt-4 text-sm text-night-muted">বইটি শুধু এই ওয়েবসাইটে পড়া যায় — মোবাইল, ট্যাবলেট বা কম্পিউটার, যেকোনো ব্রাউজারে। যেখানে থেমেছিলেন, পরেরবার সেখান থেকেই শুরু করা যায়।</p>
+          <p class="mt-4 text-sm text-night-muted" data-i18n="book.note">বইটি বাংলায়, এই ওয়েবসাইটেই পড়া যায় — মোবাইল বা কম্পিউটার, যেকোনো ব্রাউজারে।</p>
         </div>
       </div>
     </section>
 
-    <!-- বৈশিষ্ট্য -->
-    <section id="features" class="wrap scroll-mt-20 py-16 md:py-20">
-      <p class="eyebrow">কেন জোছনা</p>
-      <h2 class="section-title mt-1">যা যা পাবেন</h2>
-      <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <article class="card p-6">
-          <h3 class="text-lg font-semibold">বাংলা কিওয়ার্ড, পাইথনের শক্তি</h3>
-          <p class="mt-2 text-muted">৪০টি বাংলা কিওয়ার্ড আর ৫০টির বেশি বাংলা কাজ। ইংরেজিতে লেখা পাইথন কোডও একসাথে চলে।</p>
-        </article>
-        <article class="card p-6">
-          <h3 class="text-lg font-semibold">বাংলায় ত্রুটি-বার্তা</h3>
-          <p class="mt-2 text-muted">ভুল হলে বাংলায় বলে কোন লাইনে কী ভুল, আর বানান ভুল হলে পরামর্শ দেয়: "আপনি কি 'নাম' লিখতে চেয়েছেন?"</p>
-        </article>
-        <article class="card p-6">
-          <h3 class="text-lg font-semibold">VS Code এক্সটেনশন</h3>
-          <p class="mt-2 text-muted">টাইপ করার সময় সাজেশন, ভুলের নিচে লাল দাগ, ডিবাগার, আর নিখুঁত বাংলা আউটপুট। ইনস্টলার নিজেই বসিয়ে দেয়।</p>
-        </article>
-        <article class="card p-6 sm:col-span-2 lg:col-span-3 border-accent/40">
-          <p class="eyebrow">নতুন · সংস্করণ ০.৮.০</p>
-          <h3 class="mt-1 text-xl font-semibold">জোছনা এডিটর — VS Code এর মতো, নিজের কম্পিউটারে</h3>
-          <p class="mt-2 text-muted">ইনস্টলের পর ডেস্কটপের <b class="text-ink">জোছনা এডিটর</b> শর্টকাটে ক্লিক করুন। VS Code এর নিজের এডিটর (Monaco) দিয়ে বানানো: ফাইলের এক্সপ্লোরার, ট্যাব, সাজেশন, লাল দাগে ভুল, F5 চেপে চালানো, ইনপুট দেওয়ার টার্মিনাল, টেবিল আর চার্ট। ১৫টি পাঠ আর বই "এআই এর যুগে জোছনা প্রোগ্রামিং" পাশেই খোলা যায় — বই পড়তে পড়তে কোড লিখে চালান।</p>
-        </article>
-        <article class="card p-6">
-          <h3 class="text-lg font-semibold">ব্রাউজারে খেলার মাঠ</h3>
-          <p class="mt-2 text-muted">কোনো এডিটর ছাড়াই ব্রাউজারে কোড লিখে চালান। এতেও সাজেশন আর লাল দাগে ভুল দেখানো আছে।</p>
-        </article>
-        <article class="card p-6">
-          <h3 class="text-lg font-semibold">১৫টি বাংলা পাঠ</h3>
-          <p class="mt-2 text-muted">প্রথম প্রোগ্রাম থেকে শুরু করে নিউরাল নেটওয়ার্ক, ডেটা বিশ্লেষণ আর নিজের চ্যাটবট পর্যন্ত।</p>
-        </article>
-        <article class="card p-6">
-          <h3 class="text-lg font-semibold">বাংলা লাইব্রেরি</h3>
-          <p class="mt-2 text-muted">ডেটা, চার্ট, এআই, বাংলা লেখার বিশ্লেষণ, ডেস্কটপ অ্যাপ, গেম আর ওয়েবসাইট বানানোর জন্য তৈরি মডিউল।</p>
-        </article>
-      </div>
-    </section>
-
-    <!-- ইনস্টল -->
-    <section id="install" class="scroll-mt-20 border-y border-line bg-surface">
-      <div class="wrap py-16 md:py-20">
-        <p class="eyebrow">ইনস্টল</p>
-        <h2 class="section-title mt-1">চার ধাপে শুরু</h2>
-        <ol class="mt-8 grid gap-4 md:grid-cols-2">
-          <li class="card flex gap-4 bg-page p-6">
-            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent-soft font-display text-xl text-accent">১</span>
-            <div><h3 class="font-semibold">ডাউনলোড করুন</h3><p class="mt-1 text-muted">উপরের বোতাম থেকে <code class="font-mono text-sm">JosnaSetup-0.8.0.exe</code> নামান।</p></div>
-          </li>
-          <li class="card flex gap-4 bg-page p-6">
-            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent-soft font-display text-xl text-accent">২</span>
-            <div><h3 class="font-semibold">ফাইলটি চালান</h3><p class="mt-1 text-muted">"Windows protected your PC" দেখালে <b>More info → Run anyway</b> চাপুন। নতুন সফটওয়্যারে Windows এটা দেখায়।</p></div>
-          </li>
-          <li class="card flex gap-4 bg-page p-6">
-            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent-soft font-display text-xl text-accent">৩</span>
-            <div><h3 class="font-semibold">"ইনস্টল করো" চাপুন</h3><p class="mt-1 text-muted">পাইথন না থাকলে ইনস্টলার নিজেই python.org থেকে নামিয়ে বসায়। শেষে জোছনা এডিটর খুলে যায়।</p></div>
-          </li>
-          <li class="card flex gap-4 bg-page p-6">
-            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent-soft font-display text-xl text-accent">৪</span>
-            <div><h3 class="font-semibold">শেখা শুরু করুন</h3><p class="mt-1 text-muted">ডেস্কটপের <b>জোছনা এডিটর</b> খুলুন, অথবা টার্মিনালে লিখুন <code class="font-mono text-sm">josna ide</code> বা <code class="font-mono text-sm">josna শেখো</code></p></div>
-          </li>
+    <!-- শুরু করুন -->
+    <section class="wrap sec">
+      <div class="cta-band sky">
+        <span class="sky-moon" aria-hidden="true"></span>
+        <h2 class="display text-3xl sm:text-5xl" data-i18n="home.start.title">তিন ধাপে শুরু</h2>
+        <ol class="mt-8 grid gap-6 md:grid-cols-3">
+          <li class="min-w-0"><p class="font-display text-4xl text-moon">১</p><h3 class="mt-2 text-lg font-semibold" data-i18n="home.start.1t">ডাউনলোড</h3><p class="mt-1 text-night-muted" data-i18n="home.start.1d">Windows ইনস্টলার, macOS/Linux এর এক লাইনের কমান্ড, বা pip।</p></li>
+          <li class="min-w-0"><p class="font-display text-4xl text-moon">২</p><h3 class="mt-2 text-lg font-semibold" data-i18n="home.start.2t">লিখুন</h3><p class="mt-1 text-night-muted" data-i18n-html="home.start.2d">জোছনা এডিটর বা VS Code খুলে <code class="text-night-ink">প্রথম.jn</code> ফাইলে কোড লিখুন।</p></li>
+          <li class="min-w-0"><p class="font-display text-4xl text-moon">৩</p><h3 class="mt-2 text-lg font-semibold" data-i18n="home.start.3t">চালান</h3><p class="mt-1 text-night-muted" data-i18n-html="home.start.3d">F5 চাপুন, অথবা টার্মিনালে <code class="text-night-ink">josna প্রথম.jn</code>।</p></li>
         </ol>
-        <div class="mt-6 rounded-2xl border border-line bg-page p-6">
-          <h3 class="font-semibold">ইনস্টলার যা করে</h3>
-          <ul class="mt-3 grid gap-x-8 gap-y-2 text-muted sm:grid-cols-2">
-            <li>• দরকার হলে পাইথন ইনস্টল (ডিজিটাল স্বাক্ষর যাচাই করে)</li>
-            <li>• যেকোনো টার্মিনালে <code class="font-mono text-sm">josna</code> কমান্ড চালু</li>
-            <li>• <code class="font-mono text-sm">.jn</code> ফাইলে জোছনার আইকন, ডাবল-ক্লিকে চলে</li>
-            <li>• ডেস্কটপে জোছনা এডিটর; স্টার্ট মেনুতে এডিটর, পাঠশালা আর খেলার মাঠ</li>
-            <li>• VS Code থাকলে এক্সটেনশন বসানো</li>
-            <li>• চাইলে এআই আর ডেটা লাইব্রেরি নামানো</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- ব্যবহার -->
-    <section id="use" class="wrap scroll-mt-20 py-16 md:py-20">
-      <p class="eyebrow">ব্যবহার</p>
-      <h2 class="section-title mt-1">দরকারি কমান্ড</h2>
-      <p class="mt-2 max-w-2xl text-muted">ইনস্টলের পরে PowerShell বা Command Prompt এ:</p>
-      <div class="mt-6 grid gap-3">
-        <div class="card flex flex-wrap items-center gap-3 p-4"><code class="min-w-0 flex-1 font-mono">josna প্রথম.jn</code><span class="text-muted">একটি প্রোগ্রাম চালাও</span><button class="copy-btn" data-copy="josna প্রথম.jn">কপি</button></div>
-        <div class="card flex flex-wrap items-center gap-3 p-4"><code class="min-w-0 flex-1 font-mono">josna শেখো</code><span class="text-muted">বাংলায় ১৫টি পাঠ</span><button class="copy-btn" data-copy="josna শেখো">কপি</button></div>
-        <div class="card flex flex-wrap items-center gap-3 p-4"><code class="min-w-0 flex-1 font-mono">josna খেলার_মাঠ</code><span class="text-muted">ব্রাউজারে খেলার মাঠ খোলো</span><button class="copy-btn" data-copy="josna খেলার_মাঠ">কপি</button></div>
-        <div class="card flex flex-wrap items-center gap-3 p-4"><code class="min-w-0 flex-1 font-mono">josna convert ফাইল.py</code><span class="text-muted">পাইথন কোড জোছনায় রূপান্তর</span><button class="copy-btn" data-copy="josna convert ফাইল.py">কপি</button></div>
-        <div class="card flex flex-wrap items-center gap-3 p-4"><code class="min-w-0 flex-1 font-mono">josna doctor</code><span class="text-muted">সব ঠিক আছে কিনা দেখো</span><button class="copy-btn" data-copy="josna doctor">কপি</button></div>
-      </div>
-    </section>
-
-    <!-- প্রশ্নোত্তর -->
-    <section id="faq" class="scroll-mt-20 border-y border-line bg-surface">
-      <div class="wrap py-16 md:py-20">
-        <p class="eyebrow">প্রশ্নোত্তর</p>
-        <h2 class="section-title mt-1">জানা দরকার</h2>
-        <div class="mt-8 grid gap-3">
-          <details class="card group bg-page p-5">
-            <summary class="cursor-pointer list-none font-semibold">আগে থেকে পাইথন ইনস্টল থাকতে হবে কি?</summary>
-            <p class="mt-3 text-muted">না। পাইথন ৩.৯ বা তার নতুন সংস্করণ থাকলে ইনস্টলার সেটাই ব্যবহার করে। না থাকলে python.org থেকে পাইথন ৩.১৩ নামিয়ে বসায়, তখন ইন্টারনেট লাগে।</p>
-          </details>
-          <details class="card group bg-page p-5">
-            <summary class="cursor-pointer list-none font-semibold">ফাইলটি নিরাপদ কিনা কীভাবে বুঝব?</summary>
-            <p class="mt-3 text-muted">নামানো ফাইলটি আসল কিনা মিলিয়ে দেখতে PowerShell এ চালান <code class="font-mono text-sm">Get-FileHash JosnaSetup-0.8.0.exe</code>, তারপর ফলের সাথে নিচের SHA-256 মিলিয়ে দেখুন।</p>
-            <div class="mt-3 flex flex-wrap items-center gap-2">
-              <code id="sha" class="min-w-0 flex-1 break-all rounded-lg bg-code px-3 py-2 font-mono text-xs">864AFEA21CFB96236B6EE2B5E2E6CB51D4DE1BFD55E9465E8A5A16F75EEC23E6</code>
-              <button class="copy-btn" data-copy="864AFEA21CFB96236B6EE2B5E2E6CB51D4DE1BFD55E9465E8A5A16F75EEC23E6">কপি</button>
-            </div>
-          </details>
-          <details class="card group bg-page p-5">
-            <summary class="cursor-pointer list-none font-semibold">কীভাবে সরাব (আনইনস্টল)?</summary>
-            <p class="mt-3 text-muted">Settings → Apps → "জোছনা প্রোগ্রামিং ভাষা" → Uninstall। পাইথন আর আপনার নিজের লেখা <code class="font-mono text-sm">.jn</code> ফাইলগুলো থেকে যায়।</p>
-          </details>
-          <details class="card group bg-page p-5">
-            <summary class="cursor-pointer list-none font-semibold">Mac বা Linux এ চলবে?</summary>
-            <p class="mt-3 text-muted">আপাতত ইনস্টলারটি শুধু Windows এর জন্য। Mac আর Linux এর সংস্করণ এলে জানতে চাইলে নিচের ইমেইলে লিখুন। ততদিন এই পাতার "এখনই চেষ্টা করুন" অংশে যেকোনো কম্পিউটার বা মোবাইলের ব্রাউজারেই জোছনা চালানো যায়।</p>
-          </details>
-          <details class="card group bg-page p-5">
-            <summary class="cursor-pointer list-none font-semibold">এআই আর ডেটার লাইব্রেরি কীভাবে পাব?</summary>
-            <p class="mt-3 text-muted">ইনস্টলের সময় "এআই আর ডেটা" টিক দিন, অথবা পরে চালান <code class="font-mono text-sm">pip install numpy scikit-learn pandas</code>। কী নেই আর কী করতে হবে, <code class="font-mono text-sm">josna doctor</code> বাংলায় বলে দেয়।</p>
-          </details>
-        </div>
-      </div>
-    </section>
-
-    <!-- যোগাযোগ -->
-    <section id="contact" class="wrap scroll-mt-20 py-16 md:py-20">
-      <div class="card grid gap-6 p-6 sm:p-8 md:grid-cols-[1fr_auto] md:items-center">
-        <div class="min-w-0">
-          <p class="eyebrow">ডেভেলপার</p>
-          <h2 class="section-title mt-1">যোগাযোগ</h2>
-          <p class="mt-2 max-w-xl text-muted">প্রশ্ন, পরামর্শ বা ভুল জানাতে ইমেইল করুন, অথবা ডেভেলপারের ওয়েবসাইট দেখুন।</p>
-        </div>
-        <div class="grid min-w-0 gap-3">
-          <div class="flex flex-wrap items-center gap-2">
-            <a class="btn border border-line bg-page font-mono text-base hover:border-accent" href="mailto:jeyaulhoque7654@gmail.com">jeyaulhoque7654@gmail.com</a>
-            <button class="copy-btn" data-copy="jeyaulhoque7654@gmail.com">কপি</button>
-          </div>
-          <a class="btn border border-line bg-page hover:border-accent" href="https://jeyaulhoque.pages.dev/" target="_blank" rel="noopener">
-            ডেভেলপারের ওয়েবসাইট: jeyaulhoque.pages.dev
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
-          </a>
+        <div class="mt-10 flex flex-wrap gap-3">
+          <a class="btn-primary" href="download.html" data-i18n="home.cta.download">ডাউনলোড করুন</a>
+          <a class="btn-ghost" href="learn.html" data-i18n="home.cta.learn">শেখা শুরু করুন</a>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="border-t border-line">
-    <div class="wrap flex flex-wrap items-center justify-between gap-3 py-8 text-sm text-muted">
-      <p>© ২০২৬ জোছনা · MIT লাইসেন্স · সংস্করণ ০.৮.০ (৯ নভেম্বর ২০২৬)</p>
-      <p class="flex flex-wrap gap-4">
-        <a class="hover:text-ink" href="book.html">বই পড়ুন</a>
-        <a class="hover:text-ink" href="mailto:jeyaulhoque7654@gmail.com">ইমেইল</a>
-        <a class="hover:text-ink" href="https://jeyaulhoque.pages.dev/" target="_blank" rel="noopener">ডেভেলপার</a>
-      </p>
+  <!-- পায়ের পট্টি: সব পাতায় একই (build.py বসায়) -->
+  <footer class="site-foot">
+    <div class="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <div class="min-w-0">
+        <a href="index.html" class="brand" aria-label="জোছনা">
+          <img src="assets/logo.svg" alt="" width="36" height="36">
+          <span class="brand-name">জোছনা<small>Josna</small></span>
+        </a>
+        <p class="mt-4 max-w-xs text-night-muted" data-i18n="foot.tag">বাংলা কিওয়ার্ডের প্রোগ্রামিং ভাষা — পাইথনের পুরো শক্তি, নিজের ভাষায়।</p>
+        <p class="mt-4 text-sm text-night-muted"><span data-i18n="foot.version">সংস্করণ</span> ১.১.১ · <span data-en="20 November 2026">২০ নভেম্বর ২০২৬</span></p>
+      </div>
+      <div>
+        <p class="foot-h" data-i18n="foot.start">শুরু করুন</p>
+        <ul class="foot-list">
+          <li><a href="download.html" data-i18n="nav.download">ডাউনলোড</a></li>
+          <li><a href="playground.html" data-i18n="nav.playground">খেলার মাঠ</a></li>
+          <li><a href="learn.html" data-i18n="nav.learn">শিখুন</a></li>
+          <li><a href="book.html" data-i18n="nav.book">বই</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-h" data-i18n="foot.tools">সরঞ্জাম</p>
+        <ul class="foot-list">
+          <li><a href="https://marketplace.visualstudio.com/items?itemName=josna.josna-language" target="_blank" rel="noopener" data-i18n="foot.vscode">VS Code এক্সটেনশন</a></li>
+          <li><a href="download.html#dl-pip" data-i18n="foot.pip">পাইথন প্যাকেজ (pip)</a></li>
+          <li><a href="download.html#dl-board" data-i18n="foot.iot">Arduino ও ESP32</a></li>
+          <li><a href="download.html#notes" data-i18n="foot.notes">নতুন কী এল</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-h" data-i18n="foot.contact">যোগাযোগ</p>
+        <ul class="foot-list">
+          <li><a href="mailto:jeyaulhoque7654@gmail.com" data-i18n="foot.email">ইমেইল করুন</a></li>
+          <li><a href="https://jeyaulhoque.pages.dev/" target="_blank" rel="noopener" data-i18n="foot.dev">ডেভেলপার</a></li>
+          <li><a href="download.html#faq" data-i18n="foot.faq">প্রশ্নোত্তর</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-white/10">
+      <div class="wrap flex flex-wrap items-center justify-between gap-3 py-6 text-sm text-night-muted">
+        <p>© ২০২৬ <span data-i18n="foot.copy">জোছনা · MIT লাইসেন্স · বিনামূল্যে ও ওপেন সোর্স</span></p>
+        <p class="flex flex-wrap gap-3" aria-label="ভাষা / Language">
+          <a href="?lang=bn" data-setlang="bn" lang="bn">বাংলা</a>
+          <a href="?lang=en" data-setlang="en" lang="en">English</a>
+        </p>
+      </div>
     </div>
   </footer>
 
   <div id="toast" class="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-night px-4 py-2 text-sm text-night-ink opacity-0 transition" role="status" aria-live="polite"></div>
-  <script src="assets/script.js" defer></script>
+  <script src="assets/i18n.js?v=20001f8a"></script>
+  <script src="assets/script.js?v=f0eb3a68" defer></script>
   <script src="assets/video.js" defer></script>
-  <script src="assets/josna-words.js" defer></script>
-  <script src="assets/editor.js" defer></script>
-  <script>
-    // অ্যাপ হিসেবে ইনস্টল আর অফলাইনে চালানো (sw.js)
-    if ("serviceWorker" in navigator && location.protocol === "https:") {
-      addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
-    }
-  </script>
 </body>
 </html>

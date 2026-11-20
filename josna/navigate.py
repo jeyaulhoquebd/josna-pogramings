@@ -16,7 +16,8 @@ from .translator import _ZERO_WIDTH, _is_ident_part, _is_ident_start, _string_en
 
 
 def _n(word: str) -> str:
-    return unicodedata.normalize("NFKC", "".join(c for c in word if c not in _ZERO_WIDTH))
+    from .keywords import normalize_word
+    return normalize_word("".join(c for c in word if c not in _ZERO_WIDTH))
 
 
 def identifiers(source: str):

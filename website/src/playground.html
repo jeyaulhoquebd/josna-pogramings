@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title data-i18n="meta.pg.title">খেলার মাঠ — ব্রাউজারে জোছনা চালান</title>
+  <meta name="description" content="কিছু ইনস্টল না করে ব্রাউজারেই জোছনা কোড লিখে চালান। Run Josna code in your browser, nothing to install." data-i18n-attr="content:meta.pg.desc">
+  <meta property="og:title" content="জোছনা খেলার মাঠ (Josna Playground)">
+  <meta property="og:image" content="assets/logo.png">
+<!--include:head-->
+</head>
+<body data-page="playground">
+<!--include:header-->
+
+  <main id="main">
+    <section class="sky">
+      <div class="wrap py-10 md:py-12">
+        <p class="crumbs"><a href="index.html" data-i18n="nav.home">প্রথম পাতা</a> / <span data-i18n="nav.playground">খেলার মাঠ</span></p>
+        <div class="mt-3 flex flex-wrap items-end justify-between gap-4">
+          <div class="min-w-0">
+            <h1 class="display text-4xl sm:text-5xl" data-i18n="pg.h1">খেলার মাঠ</h1>
+            <p class="mt-3 max-w-2xl text-night-muted" data-i18n-html="pg.lead">কোড লেখাই আছে — একটা উদাহরণ বাছুন, <b class="text-night-ink">▶ চালাও</b> চাপুন, তারপর "বদলে দেখুন" ঘরে নিজের নাম বা সংখ্যা দিন। কিছু ইনস্টল করতে হবে না; পাইথন আপনার ব্রাউজারেই চলে।</p>
+          </div>
+          <div class="flex flex-wrap gap-2 text-sm">
+            <span class="chip"><i></i><span data-i18n="pg.chip1">Ctrl+Enter = চালাও</span></span>
+            <span class="chip"><i></i><span data-i18n="pg.chip2">পাইথন পেস্ট = জোছনা</span></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="try" class="scroll-mt-20 border-b border-line bg-surface">
+      <div class="wrap py-10 md:py-12">
+        <div class="tryx">
+          <!-- ধাপের তালিকা -->
+          <div class="min-w-0">
+            <p class="mb-2 text-sm text-muted" id="progress">৭টি উদাহরণ</p>
+            <ol class="try-steps" id="steps" aria-label="উদাহরণ"></ol>
+          </div>
+
+          <!-- কাজের জায়গা -->
+          <div class="min-w-0">
+            <div class="mb-4">
+              <h2 class="font-display text-2xl leading-snug" id="ex-title">শুভেচ্ছা</h2>
+              <p class="mt-1 text-muted" id="ex-desc"></p>
+            </div>
+
+            <div class="knobs" id="knobs" hidden>
+              <p class="knobs-title">বদলে দেখুন</p>
+              <div class="knobs-grid" id="knob-list"></div>
+            </div>
+
+            <div class="vsc" id="vsc">
+              <div class="vsc-tabs">
+                <div class="vsc-tab"><img src="assets/logo.svg" alt=""><span id="tab-name">হ্যালো.jn</span><span class="dirty" id="dirty" title="বদলানো হয়েছে"></span></div>
+                <div class="vsc-actions">
+                  <button class="vsc-ghost" id="reset" type="button" title="উদাহরণটি আগের মতো করো">↺ আগের মতো</button>
+                  <button class="vsc-ghost" id="solution" type="button" hidden>সমাধান দেখাও</button>
+                  <button class="vsc-run" id="run" type="button" title="চালাও (Ctrl+Enter)">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>চালাও
+                  </button>
+                </div>
+              </div>
+              <div class="editor">
+                <div class="gutter" id="gutter" aria-hidden="true"></div>
+                <div class="area" id="area">
+                  <pre id="hl" aria-hidden="true"></pre>
+                  <pre id="marks" aria-hidden="true"></pre>
+                  <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"
+                    aria-label="জোছনা কোড (চাইলে এখানে সরাসরিও বদলাতে পারেন)" aria-autocomplete="list" aria-controls="suggest-list"></textarea>
+                  <div class="suggest" id="suggest" hidden><ul id="suggest-list" role="listbox" aria-label="সাজেশন"></ul><div class="doc" id="suggest-doc"></div></div>
+                  <div class="sig" id="sig" hidden></div>
+                </div>
+              </div>
+              <div class="vsc-panel">
+                <div class="vsc-ptabs" role="tablist" aria-label="ফলাফল">
+                  <button type="button" role="tab" id="ptab-out" aria-selected="true" aria-controls="pane-out">ফলাফল</button>
+                  <button type="button" role="tab" id="ptab-problems" aria-selected="false" aria-controls="pane-problems">ভুল<span class="badge" id="pcount">০</span></button>
+                  <button type="button" role="tab" id="ptab-input" aria-selected="false" aria-controls="pane-input" hidden>ইনপুট</button>
+                </div>
+                <div class="vsc-pbody" id="pane-out" role="tabpanel" aria-labelledby="ptab-out"><pre id="out"><span class="note">উপরের ▶ চালাও চাপুন — ফল এখানে আসবে।</span></pre></div>
+                <div class="vsc-pbody" id="pane-problems" role="tabpanel" aria-labelledby="ptab-problems" hidden><div class="problems" id="problems" aria-live="polite"><span class="wait">ভুল খোঁজার ব্যবস্থা চালু হচ্ছে…</span></div></div>
+                <div class="vsc-pbody" id="pane-input" role="tabpanel" aria-labelledby="ptab-input" hidden>
+                  <div class="stdin"><label for="stdin">প্রোগ্রাম ইনপুট() চাইলে এখান থেকে উত্তর নেয় — প্রতি লাইনে একটি</label><textarea id="stdin" spellcheck="false"></textarea></div>
+                </div>
+              </div>
+              <div class="vsc-status">
+                <span>◆ জোছনা</span>
+                <span id="status">পাইথন এখনও লোড হয়নি</span>
+                <span id="pstatus"></span>
+                <span class="push hide-sm" id="cursor"></span>
+                <span class="hide-sm" id="lines"></span>
+              </div>
+            </div>
+
+            <details class="explain" id="explain">
+              <summary>কোডটা লাইন ধরে বুঝিয়ে বলো</summary>
+              <ol id="explain-list"></ol>
+            </details>
+
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+              <button class="btn border border-line bg-page px-4 py-2 text-sm" id="prev" type="button">← আগের উদাহরণ</button>
+              <button class="btn bg-accent px-4 py-2 text-sm text-accent-ink" id="next" type="button">পরের উদাহরণ →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- পাশের সাহায্য: কিওয়ার্ড আর টিপস -->
+    <section class="wrap sec">
+      <div class="grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        <div class="min-w-0">
+          <p class="eyebrow" data-i18n="pg.cheat.eyebrow">হাতের কাছে</p>
+          <h2 class="section-title mt-1" data-i18n="pg.cheat.title">কিওয়ার্ডের ছোট তালিকা</h2>
+          <p class="lead mt-3" data-i18n="pg.cheat.lead">খেলার মাঠের কোড বাংলা কিওয়ার্ডে লেখা। প্রতিটির পাইথন রূপ আর উচ্চারণ এখানে।</p>
+          <div class="ref-wrap mt-6">
+            <table class="ref">
+              <thead><tr><th data-i18n="tbl.josna">জোছনা</th><th data-i18n="tbl.say">উচ্চারণ</th><th>Python</th></tr></thead>
+              <tbody>
+{{CHEAT_ROWS}}
+              </tbody>
+            </table>
+          </div>
+          <a class="btn mt-5 border border-line bg-surface hover:border-accent" href="learn.html#keywords"><span data-i18n="home.py.all">সব কিওয়ার্ডের তালিকা</span> →</a>
+        </div>
+        <div class="min-w-0">
+          <p class="eyebrow" data-i18n="pg.tips.eyebrow">টিপস</p>
+          <h2 class="section-title mt-1" data-i18n="pg.tips.title">খেলার মাঠে যা যা পারবেন</h2>
+          <ul class="notes mt-6">
+            <li data-i18n-html="pg.tip1"><b>সাজেশন:</b> লিখতে শুরু করলেই বাংলা শব্দের তালিকা আসে; Tab বা Enter দিয়ে বসান।</li>
+            <li data-i18n-html="pg.tip2"><b>লাল দাগ:</b> ভুল থাকলে চালানোর আগেই দাগ পড়ে, "ভুল" ট্যাবে বাংলায় কারণ।</li>
+            <li data-i18n-html="pg.tip3"><b>পাইথন পেস্ট:</b> যেকোনো পাইথন কোড পেস্ট করলে নিজে থেকেই জোছনায় বদলায়।</li>
+            <li data-i18n-html="pg.tip4"><b>ইনপুট:</b> প্রোগ্রাম <code class="font-mono text-sm">ইনপুট()</code> চাইলে "ইনপুট" ট্যাবে উত্তর লিখে রাখুন।</li>
+            <li data-i18n-html="pg.tip5"><b>অফলাইন:</b> একবার খোলার পর ইন্টারনেট ছাড়াও চলে।</li>
+          </ul>
+          <div class="mt-8 rounded-2xl border border-line bg-surface p-6">
+            <p class="font-semibold" data-i18n="pg.more.t">আরও চান?</p>
+            <p class="mt-2 text-muted" data-i18n="pg.more.d">নিজের কম্পিউটারে পুরো জোছনা: ফাইল, ডিবাগার, এআই আর ডেটার লাইব্রেরি, ১৫টি পাঠ।</p>
+            <a class="btn mt-4 bg-accent text-accent-ink hover:brightness-105" href="download.html" data-i18n="home.cta.download">ডাউনলোড করুন</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+<!--include:footer-->
+<!--include:scripts-->
+  <script src="assets/josna-words.js" defer></script>
+  <script src="assets/editor.js?v={{EDITOR_STAMP}}" defer></script>
+</body>
+</html>

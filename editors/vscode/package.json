@@ -2,7 +2,7 @@
   "name": "josna-language",
   "displayName": "জোছনা (Josna) Language",
   "description": "জোছনা প্রোগ্রামিং ভাষা: বাংলায় সাজেশন, লাল দাগে ভুল, ডিবাগার, F12/নাম বদল, কোড সাজানো, পাইথন থেকে রূপান্তর, টেবিল-চার্টসহ নিখুঁত বাংলা আউটপুট প্যানেল",
-  "version": "0.6.0",
+  "version": "0.9.0",
   "publisher": "josna",
   "license": "MIT",
   "icon": "images/icon.png",
@@ -21,7 +21,12 @@
     "Debuggers",
     "Formatters"
   ],
-  "keywords": ["bangla", "bengali", "josna", "জোছনা"],
+  "keywords": [
+    "bangla",
+    "bengali",
+    "josna",
+    "জোছনা"
+  ],
   "main": "./extension.js",
   "activationEvents": [
     "onLanguage:josna",
@@ -32,8 +37,13 @@
     "languages": [
       {
         "id": "josna",
-        "aliases": ["জোছনা", "Josna"],
-        "extensions": [".jn"],
+        "aliases": [
+          "জোছনা",
+          "Josna"
+        ],
+        "extensions": [
+          ".jn"
+        ],
         "configuration": "./language-configuration.json",
         "icon": {
           "light": "./images/josna-light.svg",
@@ -84,6 +94,18 @@
       {
         "command": "josna.convertPython",
         "title": "জোছনা: পাইথন কোড জোছনায় রূপান্তর করো"
+      },
+      {
+        "command": "josna.buildArduino",
+        "title": "জোছনা: Arduino এর জন্য বানাও (C++ .ino)"
+      },
+      {
+        "command": "josna.buildMicropython",
+        "title": "জোছনা: ESP32 / Pico এর জন্য বানাও (MicroPython)"
+      },
+      {
+        "command": "josna.buildExe",
+        "title": "জোছনা: .exe বানাও (পাইথন ছাড়াই চলবে)"
       }
     ],
     "breakpoints": [
@@ -95,10 +117,14 @@
       {
         "type": "josna",
         "label": "জোছনা ডিবাগার",
-        "languages": ["josna"],
+        "languages": [
+          "josna"
+        ],
         "configurationAttributes": {
           "launch": {
-            "required": ["program"],
+            "required": [
+              "program"
+            ],
             "properties": {
               "program": {
                 "type": "string",
@@ -122,7 +148,11 @@
               },
               "console": {
                 "type": "string",
-                "enum": ["integratedTerminal", "internalConsole", "externalTerminal"],
+                "enum": [
+                  "integratedTerminal",
+                  "internalConsole",
+                  "externalTerminal"
+                ],
                 "description": "প্রোগ্রামের আউটপুট আর ইনপুট কোথায়",
                 "default": "integratedTerminal"
               },
@@ -226,6 +256,24 @@
         "key": "ctrl+f5",
         "mac": "cmd+f5",
         "when": "editorLangId == josna && !inDebugMode"
+      },
+      {
+        "key": "ctrl+'",
+        "mac": "cmd+'",
+        "command": "type",
+        "args": {
+          "text": "'"
+        },
+        "when": "editorTextFocus && editorLangId == josna"
+      },
+      {
+        "key": "ctrl+shift+'",
+        "mac": "cmd+shift+'",
+        "command": "type",
+        "args": {
+          "text": "\""
+        },
+        "when": "editorTextFocus && editorLangId == josna"
       }
     ],
     "configurationDefaults": {
@@ -276,7 +324,12 @@
         },
         "josna.diagnostics.undefinedNames": {
           "type": "string",
-          "enum": ["error", "warning", "information", "off"],
+          "enum": [
+            "error",
+            "warning",
+            "information",
+            "off"
+          ],
           "enumDescriptions": [
             "লাল দাগ (ভুল)",
             "হলুদ দাগ (সতর্কতা)",
@@ -285,6 +338,26 @@
           ],
           "default": "error",
           "description": "সংজ্ঞায়িত হয়নি এমন নাম (সম্ভবত বানান ভুল) কীভাবে দেখাবে।"
+        },
+        "josna.convertPastedPython": {
+          "type": "string",
+          "enum": [
+            "ask",
+            "always",
+            "never"
+          ],
+          "enumDescriptions": [
+            "জিজ্ঞেস করে",
+            "সবসময় নিজে থেকে",
+            "কখনো না"
+          ],
+          "default": "ask",
+          "description": "পাইথন কোড পেস্ট করলে জোছনায় রূপান্তর করবে কিনা"
+        },
+        "josna.fixQuotes": {
+          "type": "boolean",
+          "default": true,
+          "description": "বাংলা কিবোর্ডের বাঁকা উদ্ধৃতিচিহ্ন (“ ” ‘ ’) টাইপ করার সাথে সাথে সোজা (\" ') করে দাও (লেখার ভিতরে নয়)"
         }
       }
     }

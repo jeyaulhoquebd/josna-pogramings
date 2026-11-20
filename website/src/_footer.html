@@ -1,0 +1,50 @@
+  <!-- পায়ের পট্টি: সব পাতায় একই (build.py বসায়) -->
+  <footer class="site-foot">
+    <div class="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <div class="min-w-0">
+        <a href="index.html" class="brand" aria-label="জোছনা">
+          <img src="assets/logo.svg" alt="" width="36" height="36">
+          <span class="brand-name">জোছনা<small>Josna</small></span>
+        </a>
+        <p class="mt-4 max-w-xs text-night-muted" data-i18n="foot.tag">বাংলা কিওয়ার্ডের প্রোগ্রামিং ভাষা — পাইথনের পুরো শক্তি, নিজের ভাষায়।</p>
+        <p class="mt-4 text-sm text-night-muted"><span data-i18n="foot.version">সংস্করণ</span> {{VERSION}} · <span data-en="{{DATE_EN}}">{{DATE}}</span></p>
+      </div>
+      <div>
+        <p class="foot-h" data-i18n="foot.start">শুরু করুন</p>
+        <ul class="foot-list">
+          <li><a href="download.html" data-i18n="nav.download">ডাউনলোড</a></li>
+          <li><a href="playground.html" data-i18n="nav.playground">খেলার মাঠ</a></li>
+          <li><a href="learn.html" data-i18n="nav.learn">শিখুন</a></li>
+          <li><a href="book.html" data-i18n="nav.book">বই</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-h" data-i18n="foot.tools">সরঞ্জাম</p>
+        <ul class="foot-list">
+          <li><a href="{{MARKETPLACE}}" target="_blank" rel="noopener" data-i18n="foot.vscode">VS Code এক্সটেনশন</a></li>
+          <li><a href="download.html#dl-pip" data-i18n="foot.pip">পাইথন প্যাকেজ (pip)</a></li>
+          <li><a href="download.html#dl-board" data-i18n="foot.iot">Arduino ও ESP32</a></li>
+          <li><a href="download.html#notes" data-i18n="foot.notes">নতুন কী এল</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-h" data-i18n="foot.contact">যোগাযোগ</p>
+        <ul class="foot-list">
+          <li><a href="mailto:jeyaulhoque7654@gmail.com" data-i18n="foot.email">ইমেইল করুন</a></li>
+          <li><a href="https://jeyaulhoque.pages.dev/" target="_blank" rel="noopener" data-i18n="foot.dev">ডেভেলপার</a></li>
+          <li><a href="download.html#faq" data-i18n="foot.faq">প্রশ্নোত্তর</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-white/10">
+      <div class="wrap flex flex-wrap items-center justify-between gap-3 py-6 text-sm text-night-muted">
+        <p>© {{YEAR}} <span data-i18n="foot.copy">জোছনা · MIT লাইসেন্স · বিনামূল্যে ও ওপেন সোর্স</span></p>
+        <p class="flex flex-wrap gap-3" aria-label="ভাষা / Language">
+          <a href="?lang=bn" data-setlang="bn" lang="bn">বাংলা</a>
+          <a href="?lang=en" data-setlang="en" lang="en">English</a>
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-night px-4 py-2 text-sm text-night-ink opacity-0 transition" role="status" aria-live="polite"></div>

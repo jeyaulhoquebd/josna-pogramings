@@ -110,7 +110,7 @@ class PracticeTest(TempHome):
     def test_exercise_data_is_valid(self):
         from josna.practice import load
         items = load()
-        self.assertGreaterEqual(len(items), 20)
+        self.assertGreaterEqual(len(items), 35)
         self.assertEqual(len({ex["id"] for ex in items}), len(items))
         for ex in items:
             self.assertTrue(ex["tests"], ex["title"])
@@ -307,7 +307,7 @@ class IdeRoutesTest(TempHome):
         self.assertEqual(len(data["steps"]), 3)
         self.assertIn("[১, ২, ৩]", data["output"])
         items = server.practice_list(state, {})["items"]
-        self.assertEqual(len(items), 20)
+        self.assertGreaterEqual(len(items), 35)
         rel = server.practice_open(state, {"id": 16})["path"]
         self.assertTrue(os.path.isfile(os.path.join(ws, rel)))
         res = server.practice_grade(state, {"path": rel})

@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title data-i18n="meta.dl.title">জোছনা ডাউনলোড — Windows, macOS, Linux, মোবাইল</title>
+  <meta name="description" content="জোছনা ১.১.১ ডাউনলোড: Windows ইনস্টলার, macOS/Linux, মোবাইল অ্যাপ, VS Code এক্সটেনশন, pip আর Arduino/ESP32।" data-i18n-attr="content:meta.dl.desc">
+  <meta property="og:title" content="জোছনা ডাউনলোড (Josna download)">
+  <meta property="og:image" content="assets/logo.png">
+  <meta name="theme-color" content="#0f1b38">
+  <link rel="icon" href="assets/favicon.ico" sizes="any">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600&family=Hind:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Tiro+Bangla&family=Tiro+Devanagari+Hindi&display=swap">
+  <link rel="stylesheet" href="assets/styles.css?v=6a68b072">
+  <script>
+    // থিম আর ভাষা পাতা দেখানোর আগেই ঠিক করা, যাতে ঝলকে না ওঠে।
+    // ভাষা: ?lang=… → আগে নিজে বেছে নেওয়া → স্বয়ংক্রিয়: কোন দেশে আছেন (যন্ত্রের সময়-অঞ্চল থেকে, ইন্টারনেট
+    // ছাড়াই) আর সেই দেশের ভাষা ব্রাউজারে আছে কিনা। বাংলা/ইংরেজি নিজের অনুবাদে; অন্য ভাষা যন্ত্র-অনুবাদে (i18n.js)।
+    (function () {
+      var d = document.documentElement, l = null, t = null;
+      try { t = localStorage.getItem("josna-theme"); l = localStorage.getItem("josna-lang"); } catch (e) {}
+      if (t) d.dataset.theme = t;
+      function arg(k) { var r = new RegExp("[?&]" + k + "=([\\w/+-]+)").exec(location.search); return r ? decodeURIComponent(r[1]) : null; }
+      // সময়-অঞ্চল → সেই দেশের ভাষা (যে দেশ নেই সেখানে ইংরেজি)
+      var ZONES = {
+        bn: "Asia/Dhaka Asia/Dacca", hi: "Asia/Kolkata Asia/Calcutta", ur: "Asia/Karachi", ne: "Asia/Kathmandu Asia/Katmandu",
+        si: "Asia/Colombo", my: "Asia/Yangon Asia/Rangoon", ja: "Asia/Tokyo", ko: "Asia/Seoul Asia/Pyongyang",
+        "zh-CN": "Asia/Shanghai Asia/Chongqing Asia/Chungking Asia/Harbin Asia/Urumqi Asia/Kashgar PRC",
+        "zh-TW": "Asia/Taipei Asia/Hong_Kong Asia/Macau", th: "Asia/Bangkok", vi: "Asia/Ho_Chi_Minh Asia/Saigon",
+        id: "Asia/Jakarta Asia/Pontianak Asia/Makassar Asia/Jayapura", ms: "Asia/Kuala_Lumpur Asia/Kuching Asia/Brunei",
+        tl: "Asia/Manila", km: "Asia/Phnom_Penh", lo: "Asia/Vientiane", mn: "Asia/Ulaanbaatar", fa: "Asia/Tehran Asia/Kabul",
+        ar: "Asia/Riyadh Asia/Dubai Asia/Qatar Asia/Kuwait Asia/Baghdad Asia/Bahrain Asia/Muscat Asia/Aden Asia/Amman Asia/Beirut Asia/Damascus Asia/Gaza Africa/Cairo Africa/Khartoum Africa/Tripoli Africa/Tunis Africa/Algiers Africa/Casablanca Africa/Nouakchott",
+        iw: "Asia/Jerusalem Asia/Tel_Aviv", tr: "Europe/Istanbul Asia/Istanbul",
+        ru: "Europe/Moscow Europe/Volgograd Europe/Samara Europe/Kaliningrad Europe/Minsk Asia/Yekaterinburg Asia/Omsk Asia/Novosibirsk Asia/Krasnoyarsk Asia/Irkutsk Asia/Yakutsk Asia/Vladivostok Asia/Magadan Asia/Almaty",
+        uk: "Europe/Kiev Europe/Kyiv", uz: "Asia/Tashkent Asia/Samarkand", az: "Asia/Baku", ka: "Asia/Tbilisi", hy: "Asia/Yerevan",
+        pl: "Europe/Warsaw", cs: "Europe/Prague", sk: "Europe/Bratislava", hu: "Europe/Budapest", ro: "Europe/Bucharest Europe/Chisinau",
+        bg: "Europe/Sofia", el: "Europe/Athens", sr: "Europe/Belgrade", hr: "Europe/Zagreb", sl: "Europe/Ljubljana",
+        lt: "Europe/Vilnius", lv: "Europe/Riga", et: "Europe/Tallinn", fi: "Europe/Helsinki", sv: "Europe/Stockholm",
+        no: "Europe/Oslo", da: "Europe/Copenhagen", is: "Atlantic/Reykjavik", nl: "Europe/Amsterdam Europe/Brussels",
+        de: "Europe/Berlin Europe/Vienna Europe/Zurich Europe/Busingen", fr: "Europe/Paris Europe/Brussels Europe/Luxembourg Europe/Monaco Africa/Dakar Africa/Abidjan",
+        it: "Europe/Rome", pt: "Europe/Lisbon America/Sao_Paulo America/Bahia America/Fortaleza America/Recife America/Manaus America/Belem Africa/Luanda Africa/Maputo",
+        es: "Europe/Madrid Atlantic/Canary America/Mexico_City America/Monterrey America/Tijuana America/Cancun America/Merida America/Bogota America/Lima America/Santiago America/Argentina/Buenos_Aires America/Buenos_Aires America/Caracas America/Guayaquil America/La_Paz America/Asuncion America/Montevideo America/Havana America/Santo_Domingo America/Guatemala America/Tegucigalpa America/El_Salvador America/Managua America/Costa_Rica America/Panama",
+        sw: "Africa/Nairobi Africa/Dar_es_Salaam", am: "Africa/Addis_Ababa"
+      };
+      function auto() {
+        var prefs = (navigator.languages || [navigator.language || "en"]).map(function (x) { return String(x).toLowerCase(); });
+        var base = prefs.map(function (x) { return x.split("-")[0]; });
+        if (base.indexOf("bn") >= 0) return "bn";                     // বাংলা জানেন: সবসময় বাংলা
+        var tz = arg("tz"); try { tz = tz || Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { tz = tz || ""; }
+        for (var L in ZONES) {
+          if ((" " + ZONES[L] + " ").indexOf(" " + tz + " ") < 0) continue;
+          if (L === "bn") return "bn";                                 // বাংলাদেশে: বাংলা
+          if (base.indexOf(L.split("-")[0]) >= 0 || (L === "iw" && base.indexOf("he") >= 0)) return L;   // সেই দেশের ভাষা জানেন
+        }
+        var first = base[0] || "en";                                   // অন্য দেশে থাকলেও নিজের ভাষার ব্রাউজার
+        if (first === "zh") return /tw|hk|mo|hant/.test(prefs[0]) ? "zh-TW" : "zh-CN";
+        if (first === "he") return "iw";
+        if (first === "fil") return "tl";
+        if (first === "nb" || first === "nn") return "no";
+        return /^[a-z]{2,3}$/.test(first) ? first : "en";
+      }
+      var detected = auto();
+      var want = arg("lang") || l || detected;
+      if (!/^[a-z]{2,3}(-[A-Z]{2})?$/.test(want)) want = "bn";
+      window.JOSNA_AUTO_LANG = detected;
+      window.JOSNA_LANG = want;
+      if (/^(bn|en|hi|es)$/.test(want)) { d.lang = want; return; }
+      // যন্ত্র-অনুবাদ: পাতা ইংরেজিতে সাজিয়ে Google অনুবাদ করে; শেষ না হওয়া পর্যন্ত (সর্বোচ্চ ১.৫ সেকেন্ড) পাতা লুকানো
+      d.lang = "en";
+      d.dataset.mt = want;
+      d.classList.add("mt-wait");
+      document.cookie = "googtrans=/en/" + want + "; path=/; SameSite=Lax";
+      setTimeout(function () { if (d.classList.contains("mt-wait")) d.classList.remove("mt-wait"); }, 1500);
+      // অনুবাদকটা এখনই নামানো শুরু — পাতার বাকিটা আসার অপেক্ষা না করে (সময় বাঁচে)
+      ["https://translate.googleapis.com", "https://translate-pa.googleapis.com", "https://www.gstatic.com"].forEach(function (h) {
+        var k = document.createElement("link"); k.rel = "preconnect"; k.href = h; k.crossOrigin = ""; document.head.appendChild(k);
+      });
+      window.josnaGoogleInit = function () { window.JOSNA_GT_READY = true; };
+      var sc = document.createElement("script");
+      sc.src = "https://translate.google.com/translate_a/element.js?cb=josnaGoogleInit";
+      sc.async = true;
+      sc.onerror = function () { window.JOSNA_GT_FAILED = true; if (d.classList.contains("mt-wait")) d.classList.remove("mt-wait"); };
+      document.head.appendChild(sc);
+    })();
+  </script>
+</head>
+<body data-page="download">
+  <a href="#main" class="skip-link" data-i18n="nav.skip">মূল অংশে যান</a>
+
+  <!-- মাথার পট্টি: সব পাতায় একই (build.py বসায়) -->
+  <header class="site-head sticky z-40" style="top: env(safe-area-inset-top, 0px)">
+    <nav class="wrap flex items-center gap-2 py-3" aria-label="প্রধান" data-i18n-attr="aria-label:nav.main">
+      <a href="index.html" class="brand" aria-label="জোছনা — প্রথম পাতা" data-i18n-attr="aria-label:nav.home_label">
+        <img src="assets/logo.svg" alt="" width="38" height="38">
+        <span class="brand-name">জোছনা<small>Josna</small></span>
+      </a>
+      <div class="ml-6 hidden items-center gap-1 lg:flex">
+        <a class="nav-link" data-nav="learn" href="learn.html" data-i18n="nav.learn">শিখুন</a>
+        <a class="nav-link" data-nav="playground" href="playground.html" data-i18n="nav.playground">খেলার মাঠ</a>
+        <a class="nav-link" data-nav="download" aria-current="page" href="download.html" data-i18n="nav.download">ডাউনলোড</a>
+        <a class="nav-link" data-nav="book" href="book.html" data-i18n="nav.book">বই</a>
+        <a class="nav-link" data-nav="video" href="index.html#video" data-i18n="nav.video">ভিডিও</a>
+      </div>
+      <div class="ml-auto flex items-center gap-1">
+        <label class="lang-pick" title="ভাষা / Language">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>
+          <span class="sr-only">ভাষা / Language</span>
+          <select id="lang" aria-label="ভাষা / Language">
+            <option value="bn" lang="bn">বাংলা</option>
+            <option value="en" lang="en">English</option>
+          </select>
+        </label>
+        <button id="theme" type="button" class="icon-btn" aria-label="লাইট/ডার্ক থিম বদলাও" data-i18n-attr="aria-label:nav.theme">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+        <a class="head-cta hidden sm:inline-flex" href="download.html" data-i18n="nav.get">ডাউনলোড করুন</a>
+        <button id="menu-btn" type="button" class="icon-btn lg:hidden" aria-label="মেনু" data-i18n-attr="aria-label:nav.menu" aria-expanded="false" aria-controls="mobile-menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </nav>
+    <div id="mobile-menu" class="wrap hidden pb-4 lg:hidden">
+      <div class="grid gap-1">
+        <a class="nav-link" data-nav="home" href="index.html" data-i18n="nav.home">প্রথম পাতা</a>
+        <a class="nav-link" data-nav="learn" href="learn.html" data-i18n="nav.learn">শিখুন</a>
+        <a class="nav-link" data-nav="playground" href="playground.html" data-i18n="nav.playground">খেলার মাঠ</a>
+        <a class="nav-link" data-nav="download" aria-current="page" href="download.html" data-i18n="nav.download">ডাউনলোড</a>
+        <a class="nav-link" data-nav="book" href="book.html" data-i18n="nav.book">বই</a>
+        <a class="nav-link" data-nav="video" href="index.html#video" data-i18n="nav.video">ভিডিও</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="sky">
+      <span class="sky-moon" aria-hidden="true"></span>
+      <div class="wrap page-hero">
+        <p class="crumbs"><a href="index.html" data-i18n="nav.home">প্রথম পাতা</a> / <span data-i18n="nav.download">ডাউনলোড</span></p>
+        <h1 class="display mt-3 text-4xl sm:text-6xl"><span data-i18n="dl.h1">জোছনা ডাউনলোড</span> <span class="glow">১.১.১</span></h1>
+        <p class="mt-4 max-w-2xl text-lg text-night-muted" data-i18n="dl.lead">বিনামূল্যে, ওপেন সোর্স। Windows, macOS, Linux, মোবাইল, VS Code — এমনকি ছোট্ট মাইক্রোকন্ট্রোলার বোর্ডেও।</p>
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <a id="download-btn" class="btn-primary text-lg" href="downloads/JosnaSetup-1.1.1.exe" download data-os-href>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>
+            <span id="download-label" data-i18n="dl.win.btn">Windows এর জন্য ডাউনলোড</span>
+          </a>
+          <a class="btn-ghost" href="#platforms" data-i18n="dl.other">অন্য সিস্টেম</a>
+        </div>
+        <p class="mt-4 text-sm text-night-muted">JosnaSetup-1.1.1.exe · ২.৩ MB · Windows 10/11 · <span data-i18n="dl.noadmin">Administrator লাগে না</span></p>
+        <p id="os-note" class="mt-2 hidden text-sm text-moon" data-i18n-html="dl.osnote">মনে হচ্ছে আপনি Windows ব্যবহার করছেন না — আপনার সিস্টেমের কার্ডটি নিচে চিহ্নিত করা আছে।</p>
+      </div>
+    </section>
+
+    <!-- সব সিস্টেম -->
+    <section id="platforms" class="wrap sec scroll-mt-20">
+      <p class="eyebrow" data-i18n="dl.all.eyebrow">সব জায়গায় জোছনা</p>
+      <h2 class="section-title mt-1" data-i18n="dl.all.title">নিজের সিস্টেম বেছে নিন</h2>
+      <div class="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+
+        <article class="dl-card" id="dl-windows" data-os="windows">
+          <span class="you" data-i18n="dl.you">আপনার জন্য</span>
+          <div class="flex items-center gap-3"><span class="plat-ico" aria-hidden="true">⊞</span><h3 class="text-lg font-semibold">Windows</h3></div>
+          <p class="mt-3 flex-1 text-muted" data-i18n="dl.win.d">এক ক্লিকে ইনস্টলার: পাইথন না থাকলে নিজেই বসায়, সাথে জোছনা এডিটর আর VS Code এক্সটেনশন।</p>
+          <a class="btn mt-5 bg-accent text-accent-ink hover:brightness-105" href="downloads/JosnaSetup-1.1.1.exe" download>JosnaSetup-1.1.1.exe (২.৩ MB)</a>
+          <p class="mt-2 text-xs text-muted" data-i18n="dl.win.req">Windows 10/11, ৬৪-বিট · Administrator লাগে না</p>
+        </article>
+
+        <article class="dl-card" id="dl-unix" data-os="unix">
+          <span class="you" data-i18n="dl.you">আপনার জন্য</span>
+          <div class="flex items-center gap-3"><span class="plat-ico" aria-hidden="true">⌘</span><h3 class="text-lg font-semibold">macOS · Linux</h3></div>
+          <p class="mt-3 flex-1 text-muted" data-i18n-html="dl.unix.d">টার্মিনালে এই একটা লাইন চালান। sudo লাগে না; জোছনা এডিটর অ্যাপের তালিকায় আসে, <code class="font-mono text-sm">.jn</code> ফাইল আইকন পায়।</p>
+          <div class="cmd"><code>curl -fsSL https://josna.pages.dev/install.sh | bash</code><button class="copy-btn" data-copy="curl -fsSL https://josna.pages.dev/install.sh | bash" data-i18n="ui.copy">কপি</button></div>
+          <p class="mt-2 text-xs text-muted"><span data-i18n="dl.unix.req">Ubuntu, Debian, Fedora, Arch, macOS ১২+ · পাইথন ৩.৯+ লাগে</span> · <a class="underline" href="install.sh" download data-i18n="dl.unix.sh">install.sh নামান</a></p>
+        </article>
+
+        <article class="dl-card" id="dl-mobile" data-os="mobile">
+          <span class="you" data-i18n="dl.you">আপনার জন্য</span>
+          <div class="flex items-center gap-3"><span class="plat-ico" aria-hidden="true">📱</span><h3 class="text-lg font-semibold" data-i18n="dl.mob.t">মোবাইল আর ট্যাবলেট</h3></div>
+          <p class="mt-3 flex-1 text-muted" data-i18n="dl.mob.d">Android বা iPhone এর ব্রাউজারেই জোছনা চলে। অ্যাপ হিসেবে হোম স্ক্রিনে রাখুন — একবার খোলার পর ইন্টারনেট ছাড়াও কোড চলে।</p>
+          <button id="pwa-install" class="btn mt-5 bg-accent text-accent-ink hover:brightness-105" type="button" hidden data-i18n="dl.mob.install">অ্যাপ হিসেবে ইনস্টল করুন</button>
+          <a class="btn mt-5 border border-line bg-page" href="playground.html"><span data-i18n="dl.mob.open">খেলার মাঠ খুলুন</span> →</a>
+          <p class="mt-2 text-xs text-muted" id="pwa-help" data-i18n="dl.mob.help">Android (Chrome): মেনু ⋮ → "অ্যাপ ইনস্টল করুন"। iPhone (Safari): শেয়ার ⬆ → "Add to Home Screen"।</p>
+        </article>
+
+        <article class="dl-card" id="dl-vscode">
+          <div class="flex items-center gap-3"><span class="plat-ico" aria-hidden="true">{ }</span><h3 class="text-lg font-semibold"><span data-i18n="dl.vs.t">VS Code এক্সটেনশন</span> <span class="text-sm font-normal text-muted">০.৯.০</span></h3></div>
+          <p class="mt-3 flex-1 text-muted" data-i18n="dl.vs.d">রং, সাজেশন, লাল দাগে ভুল, ডিবাগার; পাইথন পেস্ট করলেই জোছনা, আর Arduino/ESP32/.exe বানানোর কমান্ড। যেকোনো সিস্টেমে।</p>
+          <a class="btn mt-5 bg-accent text-accent-ink hover:brightness-105" href="https://marketplace.visualstudio.com/items?itemName=josna.josna-language" target="_blank" rel="noopener" data-i18n="dl.vs.mk">VS Code Marketplace এ দেখুন</a>
+          <a class="btn mt-2 border border-line bg-page" href="vscode:extension/josna.josna-language" data-i18n="dl.vs.open">VS Code এ সরাসরি খুলুন</a>
+          <div class="cmd"><code>code --install-extension josna.josna-language</code><button class="copy-btn" data-copy="code --install-extension josna.josna-language" data-i18n="ui.copy">কপি</button></div>
+        </article>
+
+        <article class="dl-card" id="dl-pip">
+          <div class="flex items-center gap-3"><span class="plat-ico" aria-hidden="true">🐍</span><h3 class="text-lg font-semibold" data-i18n="dl.pip.t">পাইথন প্যাকেজ (pip)</h3></div>
+          <p class="mt-3 flex-1 text-muted" data-i18n-html="dl.pip.d">যেখানে পাইথন আছে সেখানেই: সার্ভার, Google Colab, Jupyter, Raspberry Pi। <code class="font-mono text-sm">[ai,fast]</code> দিলে এআই আর @দ্রুত এর লাইব্রেরিও আসে।</p>
+          <a class="btn mt-5 bg-accent text-accent-ink hover:brightness-105" href="downloads/josna-1.1.1-py3-none-any.whl" download>josna-1.1.1-py3-none-any.whl (১.৯ MB)</a>
+          <div class="cmd"><code>pip install "josna[ai,fast] @ https://josna.pages.dev/downloads/josna-1.1.1-py3-none-any.whl"</code><button class="copy-btn" data-copy="pip install &quot;josna[ai,fast] @ https://josna.pages.dev/downloads/josna-1.1.1-py3-none-any.whl&quot;" data-i18n="ui.copy">কপি</button></div>
+        </article>
+
+        <article class="dl-card" id="dl-board">
+          <div class="flex items-center gap-3"><span class="plat-ico" aria-hidden="true">🔌</span><h3 class="text-lg font-semibold">Arduino · ESP32 · Pico</h3></div>
+          <p class="mt-3 flex-1 text-muted" data-i18n="dl.iot.d">C/C++ এর বদলে বাংলায় IoT। Arduino Uno তে চলে C++ এ রূপান্তর হয়ে; ESP32/Pico তে MicroPython হয়ে।</p>
+          <div class="cmd"><code>josna build আলো.jn --arduino</code><button class="copy-btn" data-copy="josna build আলো.jn --arduino" data-i18n="ui.copy">কপি</button></div>
+          <div class="cmd"><code>josna build আলো.jn --micropython</code><button class="copy-btn" data-copy="josna build আলো.jn --micropython" data-i18n="ui.copy">কপি</button></div>
+          <p class="mt-2 text-xs text-muted" data-i18n-html="dl.iot.req">Arduino: Arduino IDE দিয়ে .ino খুলে ⬆; ESP32/Pico: Thonny বা <code class="font-mono">mpremote</code>।</p>
+        </article>
+      </div>
+      <p class="mt-6 text-sm text-muted" data-i18n-html="dl.exe">নিজের প্রোগ্রাম অন্যকে দিতে চান? <code class="font-mono">josna build খেলা.jn --exe</code> একটা <b class="text-ink">.exe</b> বানায়, যা পাইথন বা জোছনা ছাড়াই চলে।</p>
+    </section>
+
+    <!-- Windows এ ইনস্টল -->
+    <section id="install" class="sec sec-alt scroll-mt-20">
+      <div class="wrap">
+        <p class="eyebrow">Windows</p>
+        <h2 class="section-title mt-1" data-i18n="dl.steps.title">চার ধাপে ইনস্টল</h2>
+        <ol class="steps mt-8">
+          <li><h3 data-i18n="dl.s1.t">ডাউনলোড করুন</h3><p data-i18n-html="dl.s1.d">উপরের বোতাম থেকে <code class="font-mono text-sm">JosnaSetup-1.1.1.exe</code> নামান।</p></li>
+          <li><h3 data-i18n="dl.s2.t">ফাইলটি চালান</h3><p data-i18n-html="dl.s2.d">"Windows protected your PC" দেখালে <b>More info → Run anyway</b> চাপুন। নতুন সফটওয়্যারে Windows এটা দেখায়।</p></li>
+          <li><h3 data-i18n="dl.s3.t">"ইনস্টল করো" চাপুন</h3><p data-i18n="dl.s3.d">পাইথন না থাকলে ইনস্টলার নিজেই python.org থেকে নামিয়ে বসায়। শেষে জোছনা এডিটর খুলে যায়।</p></li>
+          <li><h3 data-i18n="dl.s4.t">শেখা শুরু করুন</h3><p data-i18n-html="dl.s4.d">ডেস্কটপের <b>জোছনা এডিটর</b> খুলুন, অথবা টার্মিনালে <code class="font-mono text-sm">josna ide</code> বা <code class="font-mono text-sm">josna শেখো</code>।</p></li>
+        </ol>
+        <div class="mt-6 rounded-2xl border border-line bg-page p-6">
+          <h3 class="font-semibold" data-i18n="dl.does.t">ইনস্টলার যা করে</h3>
+          <ul class="notes mt-4 sm:grid-cols-2">
+            <li data-i18n="dl.does.1">দরকার হলে পাইথন ইনস্টল (ডিজিটাল স্বাক্ষর যাচাই করে)</li>
+            <li data-i18n-html="dl.does.2">যেকোনো টার্মিনালে <code class="font-mono text-sm">josna</code> কমান্ড চালু</li>
+            <li data-i18n-html="dl.does.3"><code class="font-mono text-sm">.jn</code> ফাইলে জোছনার আইকন, ডাবল-ক্লিকে চলে</li>
+            <li data-i18n="dl.does.4">ডেস্কটপে জোছনা এডিটর; স্টার্ট মেনুতে এডিটর, পাঠশালা আর খেলার মাঠ</li>
+            <li data-i18n="dl.does.5">VS Code থাকলে এক্সটেনশন বসানো</li>
+            <li data-i18n="dl.does.6">চাইলে এআই আর ডেটা লাইব্রেরি নামানো</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- কমান্ড -->
+    <section id="use" class="wrap sec scroll-mt-20">
+      <p class="eyebrow" data-i18n="dl.cmd.eyebrow">ইনস্টলের পরে</p>
+      <h2 class="section-title mt-1" data-i18n="dl.cmd.title">দরকারি কমান্ড</h2>
+      <div class="ref-wrap mt-8">
+        <table class="ref">
+          <thead><tr><th data-i18n="tbl.cmd">কমান্ড</th><th data-i18n="tbl.what">কী করে</th><th class="w-0"></th></tr></thead>
+          <tbody>
+            <tr><td class="py">josna প্রথম.jn</td><td class="ds" data-i18n="cmd.run">একটি প্রোগ্রাম চালাও</td><td><button class="copy-btn" data-copy="josna প্রথম.jn" data-i18n="ui.copy">কপি</button></td></tr>
+            <tr><td class="py">josna ide</td><td class="ds" data-i18n="cmd.ide">জোছনা এডিটর খোলো (VS Code এর মতো)</td><td><button class="copy-btn" data-copy="josna ide" data-i18n="ui.copy">কপি</button></td></tr>
+            <tr><td class="py">josna শেখো</td><td class="ds" data-i18n="cmd.learn">বাংলায় ১৫টি পাঠ</td><td><button class="copy-btn" data-copy="josna শেখো" data-i18n="ui.copy">কপি</button></td></tr>
+            <tr><td class="py">josna অনুশীলন</td><td class="ds" data-i18n="cmd.practice">৩৫টি সমস্যা, নিজে থেকে যাচাই</td><td><button class="copy-btn" data-copy="josna অনুশীলন" data-i18n="ui.copy">কপি</button></td></tr>
+            <tr><td class="py">josna convert ফাইল.py</td><td class="ds" data-i18n="cmd.convert">পাইথন কোড জোছনায় রূপান্তর</td><td><button class="copy-btn" data-copy="josna convert ফাইল.py" data-i18n="ui.copy">কপি</button></td></tr>
+            <tr><td class="py">josna build আলো.jn --arduino</td><td class="ds" data-i18n="cmd.arduino">Arduino বোর্ডের জন্য C++</td><td><button class="copy-btn" data-copy="josna build আলো.jn --arduino" data-i18n="ui.copy">কপি</button></td></tr>
+            <tr><td class="py">josna build খেলা.jn --exe</td><td class="ds" data-i18n="cmd.exe">পাইথন ছাড়াই চলে এমন .exe</td><td><button class="copy-btn" data-copy="josna build খেলা.jn --exe" data-i18n="ui.copy">কপি</button></td></tr>
+            <tr><td class="py">josna ব্যাখ্যা নাম-ত্রুটি</td><td class="ds" data-i18n="cmd.explain">যেকোনো ত্রুটির সহজ ব্যাখ্যা</td><td><button class="copy-btn" data-copy="josna ব্যাখ্যা নাম-ত্রুটি" data-i18n="ui.copy">কপি</button></td></tr>
+            <tr><td class="py">josna doctor</td><td class="ds" data-i18n="cmd.doctor">সব ঠিক আছে কিনা দেখো</td><td><button class="copy-btn" data-copy="josna doctor" data-i18n="ui.copy">কপি</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- নতুন কী এল -->
+    <section id="notes" class="sec sec-alt scroll-mt-20">
+      <div class="wrap grid gap-10 lg:grid-cols-2">
+        <div class="min-w-0">
+          <p class="eyebrow"><span data-i18n="foot.version">সংস্করণ</span> ১.১.১</p>
+          <h2 class="section-title mt-1" data-i18n="dl.n11.title">IoT, নতুন লাইব্রেরি আর সহজ টাইপিং</h2>
+          <ul class="notes mt-6">
+            <li data-i18n-html="dl.n11.1"><b>C/C++ এর বদলে বাংলায় IoT:</b> <code class="font-mono text-sm">josna build --arduino</code>, আর নতুন মডিউল সেন্সর, মোটর, ওয়াইফাই (MQTT)।</li>
+            <li data-i18n-html="dl.n11.2"><b>পাইথন পেস্ট করলেই বাংলা:</b> জোছনা এডিটর, VS Code আর ওয়েবসাইটে।</li>
+            <li data-i18n-html="dl.n11.3"><b>বাংলা কিবোর্ডের চিহ্ন নিজে ঠিক:</b> বাঁকা উদ্ধৃতিচিহ্ন ”আমি”, লাইনের শেষে ঃ, × ÷ –।</li>
+            <li data-i18n-html="dl.n11.4"><b>পাইথনের লাইব্রেরি বাংলায়:</b> পরিসংখ্যান, ভগ্নাংশ, ছাঁচ, ডেটাবেস, সিস্টেম, নিরাপত্তা, সংকোচন, ইমেইল, সংগ্রহ, জেসন, সময়, পঞ্জিকা (বঙ্গাব্দ), বাংলাদেশ।</li>
+          </ul>
+        </div>
+        <div class="min-w-0">
+          <p class="eyebrow"><span data-i18n="foot.version">সংস্করণ</span> ১.০</p>
+          <h2 class="section-title mt-1" data-i18n="dl.n10.title">লো-লেভেল থেকে এআই পর্যন্ত</h2>
+          <ul class="notes mt-6">
+            <li data-i18n-html="dl.n10.1"><b>@দ্রুত:</b> মেশিন কোডে কম্পাইল — মৌলিক সংখ্যা গোনায় ৩৫ গুণ দ্রুত; সমান্তরাল লুপ।</li>
+            <li data-i18n-html="dl.n10.2"><b>গভীর_শিক্ষা, ট্রান্সফর্মার, এজেন্ট, টেনসর:</b> বাংলায় PyTorch, HuggingFace আর Claude এজেন্ট।</li>
+            <li data-i18n-html="dl.n10.3"><b>নতুন লেখার নিয়ম:</b> পাইপলাইন <code class="font-mono text-sm">|&gt;</code>, <code class="font-mono text-sm">সমান্তরালে</code>, কঠোর ধরন।</li>
+            <li data-i18n-html="dl.n10.4"><b>ডেটা স্ট্রাকচার, অ্যালগরিদম, ৩৫টি অনুশীলন;</b> নিম্নস্তর (বিট, বাইট, C), .exe আর MicroPython।</li>
+            <li data-i18n-html="dl.n10.5"><b>জোছনা এডিটরে:</b> ডিবাগার, কোড চলার ছবি, এআই সহকারী।</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- প্রশ্নোত্তর -->
+    <section id="faq" class="wrap sec scroll-mt-20">
+      <p class="eyebrow" data-i18n="dl.faq.eyebrow">প্রশ্নোত্তর</p>
+      <h2 class="section-title mt-1" data-i18n="dl.faq.title">জানা দরকার</h2>
+      <div class="faq mt-8 grid gap-3">
+        <details><summary data-i18n="dl.q1">আগে থেকে পাইথন ইনস্টল থাকতে হবে কি?</summary><p data-i18n="dl.a1">না। পাইথন ৩.৯ বা নতুন থাকলে ইনস্টলার সেটাই ব্যবহার করে; না থাকলে python.org থেকে পাইথন ৩.১৩ নামিয়ে বসায় (তখন ইন্টারনেট লাগে)।</p></details>
+        <details><summary data-i18n="dl.q2">ফাইলটি আসল কিনা কীভাবে বুঝব?</summary>
+          <p data-i18n-html="dl.a2">PowerShell এ চালান <code class="font-mono text-sm">Get-FileHash JosnaSetup-1.1.1.exe</code>, তারপর ফলটি নিচের SHA-256 এর সাথে মিলিয়ে দেখুন।</p>
+          <div class="cmd"><code id="sha">7C13C06041A7878AD872699D3763594D5250FCF4742711BD0D755D6F87C9316C</code><button class="copy-btn" data-copy="7C13C06041A7878AD872699D3763594D5250FCF4742711BD0D755D6F87C9316C" data-i18n="ui.copy">কপি</button></div>
+        </details>
+        <details><summary data-i18n="dl.q3">কীভাবে সরাব (আনইনস্টল)?</summary><p data-i18n-html="dl.a3">Settings → Apps → "জোছনা প্রোগ্রামিং ভাষা" → Uninstall। পাইথন আর আপনার নিজের <code class="font-mono text-sm">.jn</code> ফাইলগুলো থেকে যায়।</p></details>
+        <details><summary data-i18n="dl.q4">এআই আর ডেটার লাইব্রেরি কীভাবে পাব?</summary><p data-i18n-html="dl.a4">ইনস্টলের সময় "এআই আর ডেটা" টিক দিন, অথবা পরে <code class="font-mono text-sm">pip install numpy scikit-learn pandas</code>। কী নেই, <code class="font-mono text-sm">josna doctor</code> বলে দেয়।</p></details>
+        <details><summary data-i18n="dl.q5">বাংলা না জানলে কি জোছনা ব্যবহার করা যাবে?</summary><p data-i18n="dl.a5">জোছনা মূলত বাংলাভাষীদের জন্য, তবে প্রতিটি কিওয়ার্ড পাইথনের একটি কিওয়ার্ডের সরাসরি রূপ — শেখার পাতায় পুরো তালিকা উচ্চারণসহ আছে। ইংরেজিতে লেখা পাইথনও জোছনা ফাইলে একসাথে চলে।</p></details>
+      </div>
+    </section>
+  </main>
+
+  <!-- পায়ের পট্টি: সব পাতায় একই (build.py বসায়) -->
+  <footer class="site-foot">
+    <div class="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <div class="min-w-0">
+        <a href="index.html" class="brand" aria-label="জোছনা">
+          <img src="assets/logo.svg" alt="" width="36" height="36">
+          <span class="brand-name">জোছনা<small>Josna</small></span>
+        </a>
+        <p class="mt-4 max-w-xs text-night-muted" data-i18n="foot.tag">বাংলা কিওয়ার্ডের প্রোগ্রামিং ভাষা — পাইথনের পুরো শক্তি, নিজের ভাষায়।</p>
+        <p class="mt-4 text-sm text-night-muted"><span data-i18n="foot.version">সংস্করণ</span> ১.১.১ · <span data-en="20 November 2026">২০ নভেম্বর ২০২৬</span></p>
+      </div>
+      <div>
+        <p class="foot-h" data-i18n="foot.start">শুরু করুন</p>
+        <ul class="foot-list">
+          <li><a href="download.html" data-i18n="nav.download">ডাউনলোড</a></li>
+          <li><a href="playground.html" data-i18n="nav.playground">খেলার মাঠ</a></li>
+          <li><a href="learn.html" data-i18n="nav.learn">শিখুন</a></li>
+          <li><a href="book.html" data-i18n="nav.book">বই</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-h" data-i18n="foot.tools">সরঞ্জাম</p>
+        <ul class="foot-list">
+          <li><a href="https://marketplace.visualstudio.com/items?itemName=josna.josna-language" target="_blank" rel="noopener" data-i18n="foot.vscode">VS Code এক্সটেনশন</a></li>
+          <li><a href="download.html#dl-pip" data-i18n="foot.pip">পাইথন প্যাকেজ (pip)</a></li>
+          <li><a href="download.html#dl-board" data-i18n="foot.iot">Arduino ও ESP32</a></li>
+          <li><a href="download.html#notes" data-i18n="foot.notes">নতুন কী এল</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-h" data-i18n="foot.contact">যোগাযোগ</p>
+        <ul class="foot-list">
+          <li><a href="mailto:jeyaulhoque7654@gmail.com" data-i18n="foot.email">ইমেইল করুন</a></li>
+          <li><a href="https://jeyaulhoque.pages.dev/" target="_blank" rel="noopener" data-i18n="foot.dev">ডেভেলপার</a></li>
+          <li><a href="download.html#faq" data-i18n="foot.faq">প্রশ্নোত্তর</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-white/10">
+      <div class="wrap flex flex-wrap items-center justify-between gap-3 py-6 text-sm text-night-muted">
+        <p>© ২০২৬ <span data-i18n="foot.copy">জোছনা · MIT লাইসেন্স · বিনামূল্যে ও ওপেন সোর্স</span></p>
+        <p class="flex flex-wrap gap-3" aria-label="ভাষা / Language">
+          <a href="?lang=bn" data-setlang="bn" lang="bn">বাংলা</a>
+          <a href="?lang=en" data-setlang="en" lang="en">English</a>
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-night px-4 py-2 text-sm text-night-ink opacity-0 transition" role="status" aria-live="polite"></div>
+  <script src="assets/i18n.js?v=20001f8a"></script>
+  <script src="assets/script.js?v=f0eb3a68" defer></script>
+  <script>
+    // Android/Chrome/Edge: নিজের "অ্যাপ হিসেবে ইনস্টল করুন" বোতাম
+    let installPrompt = null;
+    addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      installPrompt = e;
+      const b = document.getElementById("pwa-install");
+      if (b) b.hidden = false;
+    });
+    document.getElementById("pwa-install")?.addEventListener("click", async () => {
+      if (!installPrompt) return;
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null;
+      document.getElementById("pwa-install").hidden = true;
+    });
+    addEventListener("appinstalled", () => {
+      const h = document.getElementById("pwa-help");
+      if (h) h.textContent = window.josnaT ? josnaT("dl.mob.done", "✓ জোছনা অ্যাপ হিসেবে ইনস্টল হয়েছে — হোম স্ক্রিন থেকে খুলুন।") : "✓";
+    });
+  </script>
+</body>
+</html>

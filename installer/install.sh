@@ -2,7 +2,7 @@
 # জোছনা প্রোগ্রামিং ভাষা — Linux আর macOS এর ইনস্টলার
 #
 #   জোছনার ফোল্ডার থেকে:   bash installer/install.sh
-#   অথবা শুধু ফাইলটা নামিয়ে: bash install.sh          (তখন PyPI থেকে josna নামায়)
+#   অথবা ইন্টারনেট থেকে:   curl -fsSL https://josna.pages.dev/install.sh | bash
 #
 # যা করে (Administrator/sudo লাগে না, সব কিছু আপনার নিজের ফোল্ডারে):
 #   ১. পাইথন ৩.৯+ আছে কিনা দেখে
@@ -12,7 +12,7 @@
 #      macOS: ~/Applications এ "Josna Editor" অ্যাপ
 #   ৫. VS Code থাকলে জোছনার এক্সটেনশন
 #
-# পরিবেশ চলক:  JOSNA_YES=1 (সব প্রশ্নে হ্যাঁ)   JOSNA_EXTRAS=ai,data (বাড়তি লাইব্রেরি)
+# পরিবেশ চলক:  JOSNA_YES=1 (সব প্রশ্নে হ্যাঁ)   JOSNA_EXTRAS=ai,fast (বাড়তি লাইব্রেরি)
 # সরাতে:       bash installer/uninstall.sh
 set -euo pipefail
 
@@ -71,8 +71,12 @@ if [ -n "$SRC" ]; then
   say "এই ফোল্ডার থেকে জোছনা বসানো হচ্ছে: $SRC"
   "$VENV/bin/python" -m pip install --quiet "$SRC$EXTRAS"
 else
-  say "PyPI থেকে জোছনা নামানো হচ্ছে…"
-  "$VENV/bin/python" -m pip install --quiet "josna$EXTRAS"
+  # ওয়েবসাইট থেকে নামানো install.sh এ এখানে জোছনার প্যাকেজের ঠিকানা বসানো থাকে (website/build.py)
+  WHEEL="${JOSNA_WHEEL_URL:-__JOSNA_WHEEL_URL__}"
+  case "$WHEEL" in
+    __*) say "PyPI থেকে জোছনা নামানো হচ্ছে…"; "$VENV/bin/python" -m pip install --quiet "josna$EXTRAS" ;;
+    *)   say "জোছনা নামানো হচ্ছে: $WHEEL"; "$VENV/bin/python" -m pip install --quiet "josna$EXTRAS @ $WHEEL" ;;
+  esac
 fi
 ok "জোছনা $("$VENV/bin/josna" --version | head -1)"
 

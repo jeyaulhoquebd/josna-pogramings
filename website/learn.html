@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title data-i18n="meta.learn.title">জোছনা শিখুন — কিওয়ার্ড, লাইব্রেরি আর পাঠ</title>
+  <meta name="description" content="জোছনা শেখার পথ: পাইথনের পাশাপাশি জোছনা, সব কিওয়ার্ড, বাংলা কাজ আর ৩৭টি লাইব্রেরি। Learn Josna: keywords, built-ins and libraries with Python equivalents." data-i18n-attr="content:meta.learn.desc">
+  <meta property="og:title" content="জোছনা শিখুন (Learn Josna)">
+  <meta property="og:image" content="assets/logo.png">
+  <meta name="theme-color" content="#0f1b38">
+  <link rel="icon" href="assets/favicon.ico" sizes="any">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600&family=Hind:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Tiro+Bangla&family=Tiro+Devanagari+Hindi&display=swap">
+  <link rel="stylesheet" href="assets/styles.css?v=6a68b072">
+  <script>
+    // থিম আর ভাষা পাতা দেখানোর আগেই ঠিক করা, যাতে ঝলকে না ওঠে।
+    // ভাষা: ?lang=… → আগে নিজে বেছে নেওয়া → স্বয়ংক্রিয়: কোন দেশে আছেন (যন্ত্রের সময়-অঞ্চল থেকে, ইন্টারনেট
+    // ছাড়াই) আর সেই দেশের ভাষা ব্রাউজারে আছে কিনা। বাংলা/ইংরেজি নিজের অনুবাদে; অন্য ভাষা যন্ত্র-অনুবাদে (i18n.js)।
+    (function () {
+      var d = document.documentElement, l = null, t = null;
+      try { t = localStorage.getItem("josna-theme"); l = localStorage.getItem("josna-lang"); } catch (e) {}
+      if (t) d.dataset.theme = t;
+      function arg(k) { var r = new RegExp("[?&]" + k + "=([\\w/+-]+)").exec(location.search); return r ? decodeURIComponent(r[1]) : null; }
+      // সময়-অঞ্চল → সেই দেশের ভাষা (যে দেশ নেই সেখানে ইংরেজি)
+      var ZONES = {
+        bn: "Asia/Dhaka Asia/Dacca", hi: "Asia/Kolkata Asia/Calcutta", ur: "Asia/Karachi", ne: "Asia/Kathmandu Asia/Katmandu",
+        si: "Asia/Colombo", my: "Asia/Yangon Asia/Rangoon", ja: "Asia/Tokyo", ko: "Asia/Seoul Asia/Pyongyang",
+        "zh-CN": "Asia/Shanghai Asia/Chongqing Asia/Chungking Asia/Harbin Asia/Urumqi Asia/Kashgar PRC",
+        "zh-TW": "Asia/Taipei Asia/Hong_Kong Asia/Macau", th: "Asia/Bangkok", vi: "Asia/Ho_Chi_Minh Asia/Saigon",
+        id: "Asia/Jakarta Asia/Pontianak Asia/Makassar Asia/Jayapura", ms: "Asia/Kuala_Lumpur Asia/Kuching Asia/Brunei",
+        tl: "Asia/Manila", km: "Asia/Phnom_Penh", lo: "Asia/Vientiane", mn: "Asia/Ulaanbaatar", fa: "Asia/Tehran Asia/Kabul",
+        ar: "Asia/Riyadh Asia/Dubai Asia/Qatar Asia/Kuwait Asia/Baghdad Asia/Bahrain Asia/Muscat Asia/Aden Asia/Amman Asia/Beirut Asia/Damascus Asia/Gaza Africa/Cairo Africa/Khartoum Africa/Tripoli Africa/Tunis Africa/Algiers Africa/Casablanca Africa/Nouakchott",
+        iw: "Asia/Jerusalem Asia/Tel_Aviv", tr: "Europe/Istanbul Asia/Istanbul",
+        ru: "Europe/Moscow Europe/Volgograd Europe/Samara Europe/Kaliningrad Europe/Minsk Asia/Yekaterinburg Asia/Omsk Asia/Novosibirsk Asia/Krasnoyarsk Asia/Irkutsk Asia/Yakutsk Asia/Vladivostok Asia/Magadan Asia/Almaty",
+        uk: "Europe/Kiev Europe/Kyiv", uz: "Asia/Tashkent Asia/Samarkand", az: "Asia/Baku", ka: "Asia/Tbilisi", hy: "Asia/Yerevan",
+        pl: "Europe/Warsaw", cs: "Europe/Prague", sk: "Europe/Bratislava", hu: "Europe/Budapest", ro: "Europe/Bucharest Europe/Chisinau",
+        bg: "Europe/Sofia", el: "Europe/Athens", sr: "Europe/Belgrade", hr: "Europe/Zagreb", sl: "Europe/Ljubljana",
+        lt: "Europe/Vilnius", lv: "Europe/Riga", et: "Europe/Tallinn", fi: "Europe/Helsinki", sv: "Europe/Stockholm",
+        no: "Europe/Oslo", da: "Europe/Copenhagen", is: "Atlantic/Reykjavik", nl: "Europe/Amsterdam Europe/Brussels",
+        de: "Europe/Berlin Europe/Vienna Europe/Zurich Europe/Busingen", fr: "Europe/Paris Europe/Brussels Europe/Luxembourg Europe/Monaco Africa/Dakar Africa/Abidjan",
+        it: "Europe/Rome", pt: "Europe/Lisbon America/Sao_Paulo America/Bahia America/Fortaleza America/Recife America/Manaus America/Belem Africa/Luanda Africa/Maputo",
+        es: "Europe/Madrid Atlantic/Canary America/Mexico_City America/Monterrey America/Tijuana America/Cancun America/Merida America/Bogota America/Lima America/Santiago America/Argentina/Buenos_Aires America/Buenos_Aires America/Caracas America/Guayaquil America/La_Paz America/Asuncion America/Montevideo America/Havana America/Santo_Domingo America/Guatemala America/Tegucigalpa America/El_Salvador America/Managua America/Costa_Rica America/Panama",
+        sw: "Africa/Nairobi Africa/Dar_es_Salaam", am: "Africa/Addis_Ababa"
+      };
+      function auto() {
+        var prefs = (navigator.languages || [navigator.language || "en"]).map(function (x) { return String(x).toLowerCase(); });
+        var base = prefs.map(function (x) { return x.split("-")[0]; });
+        if (base.indexOf("bn") >= 0) return "bn";                     // বাংলা জানেন: সবসময় বাংলা
+        var tz = arg("tz"); try { tz = tz || Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { tz = tz || ""; }
+        for (var L in ZONES) {
+          if ((" " + ZONES[L] + " ").indexOf(" " + tz + " ") < 0) continue;
+          if (L === "bn") return "bn";                                 // বাংলাদেশে: বাংলা
+          if (base.indexOf(L.split("-")[0]) >= 0 || (L === "iw" && base.indexOf("he") >= 0)) return L;   // সেই দেশের ভাষা জানেন
+        }
+        var first = base[0] || "en";                                   // অন্য দেশে থাকলেও নিজের ভাষার ব্রাউজার
+        if (first === "zh") return /tw|hk|mo|hant/.test(prefs[0]) ? "zh-TW" : "zh-CN";
+        if (first === "he") return "iw";
+        if (first === "fil") return "tl";
+        if (first === "nb" || first === "nn") return "no";
+        return /^[a-z]{2,3}$/.test(first) ? first : "en";
+      }
+      var detected = auto();
+      var want = arg("lang") || l || detected;
+      if (!/^[a-z]{2,3}(-[A-Z]{2})?$/.test(want)) want = "bn";
+      window.JOSNA_AUTO_LANG = detected;
+      window.JOSNA_LANG = want;
+      if (/^(bn|en|hi|es)$/.test(want)) { d.lang = want; return; }
+      // যন্ত্র-অনুবাদ: পাতা ইংরেজিতে সাজিয়ে Google অনুবাদ করে; শেষ না হওয়া পর্যন্ত (সর্বোচ্চ ১.৫ সেকেন্ড) পাতা লুকানো
+      d.lang = "en";
+      d.dataset.mt = want;
+      d.classList.add("mt-wait");
+      document.cookie = "googtrans=/en/" + want + "; path=/; SameSite=Lax";
+      setTimeout(function () { if (d.classList.contains("mt-wait")) d.classList.remove("mt-wait"); }, 1500);
+      // অনুবাদকটা এখনই নামানো শুরু — পাতার বাকিটা আসার অপেক্ষা না করে (সময় বাঁচে)
+      ["https://translate.googleapis.com", "https://translate-pa.googleapis.com", "https://www.gstatic.com"].forEach(function (h) {
+        var k = document.createElement("link"); k.rel = "preconnect"; k.href = h; k.crossOrigin = ""; document.head.appendChild(k);
+      });
+      window.josnaGoogleInit = function () { window.JOSNA_GT_READY = true; };
+      var sc = document.createElement("script");
+      sc.src = "https://translate.google.com/translate_a/element.js?cb=josnaGoogleInit";
+      sc.async = true;
+      sc.onerror = function () { window.JOSNA_GT_FAILED = true; if (d.classList.contains("mt-wait")) d.classList.remove("mt-wait"); };
+      document.head.appendChild(sc);
+    })();
+  </script>
+</head>
+<body data-page="learn">
+  <a href="#main" class="skip-link" data-i18n="nav.skip">মূল অংশে যান</a>
+
+  <!-- মাথার পট্টি: সব পাতায় একই (build.py বসায়) -->
+  <header class="site-head sticky z-40" style="top: env(safe-area-inset-top, 0px)">
+    <nav class="wrap flex items-center gap-2 py-3" aria-label="প্রধান" data-i18n-attr="aria-label:nav.main">
+      <a href="index.html" class="brand" aria-label="জোছনা — প্রথম পাতা" data-i18n-attr="aria-label:nav.home_label">
+        <img src="assets/logo.svg" alt="" width="38" height="38">
+        <span class="brand-name">জোছনা<small>Josna</small></span>
+      </a>
+      <div class="ml-6 hidden items-center gap-1 lg:flex">
+        <a class="nav-link" data-nav="learn" aria-current="page" href="learn.html" data-i18n="nav.learn">শিখুন</a>
+        <a class="nav-link" data-nav="playground" href="playground.html" data-i18n="nav.playground">খেলার মাঠ</a>
+        <a class="nav-link" data-nav="download" href="download.html" data-i18n="nav.download">ডাউনলোড</a>
+        <a class="nav-link" data-nav="book" href="book.html" data-i18n="nav.book">বই</a>
+        <a class="nav-link" data-nav="video" href="index.html#video" data-i18n="nav.video">ভিডিও</a>
+      </div>
+      <div class="ml-auto flex items-center gap-1">
+        <label class="lang-pick" title="ভাষা / Language">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>
+          <span class="sr-only">ভাষা / Language</span>
+          <select id="lang" aria-label="ভাষা / Language">
+            <option value="bn" lang="bn">বাংলা</option>
+            <option value="en" lang="en">English</option>
+          </select>
+        </label>
+        <button id="theme" type="button" class="icon-btn" aria-label="লাইট/ডার্ক থিম বদলাও" data-i18n-attr="aria-label:nav.theme">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+        <a class="head-cta hidden sm:inline-flex" href="download.html" data-i18n="nav.get">ডাউনলোড করুন</a>
+        <button id="menu-btn" type="button" class="icon-btn lg:hidden" aria-label="মেনু" data-i18n-attr="aria-label:nav.menu" aria-expanded="false" aria-controls="mobile-menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </nav>
+    <div id="mobile-menu" class="wrap hidden pb-4 lg:hidden">
+      <div class="grid gap-1">
+        <a class="nav-link" data-nav="home" href="index.html" data-i18n="nav.home">প্রথম পাতা</a>
+        <a class="nav-link" data-nav="learn" aria-current="page" href="learn.html" data-i18n="nav.learn">শিখুন</a>
+        <a class="nav-link" data-nav="playground" href="playground.html" data-i18n="nav.playground">খেলার মাঠ</a>
+        <a class="nav-link" data-nav="download" href="download.html" data-i18n="nav.download">ডাউনলোড</a>
+        <a class="nav-link" data-nav="book" href="book.html" data-i18n="nav.book">বই</a>
+        <a class="nav-link" data-nav="video" href="index.html#video" data-i18n="nav.video">ভিডিও</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="sky">
+      <span class="sky-moon" aria-hidden="true"></span>
+      <div class="wrap page-hero">
+        <p class="crumbs"><a href="index.html" data-i18n="nav.home">প্রথম পাতা</a> / <span data-i18n="nav.learn">শিখুন</span></p>
+        <h1 class="display mt-3 text-4xl sm:text-6xl" data-i18n="learn.h1">জোছনা শিখুন</h1>
+        <p class="mt-4 max-w-2xl text-lg text-night-muted" data-i18n="learn.lead">একদম নতুন হোন বা পাইথন জানেন — নিজের গতিতে শিখুন। ভিডিও, বই, ব্রাউজারের উদাহরণ আর কম্পিউটারের পাঠ, সবই বাংলায়।</p>
+      </div>
+    </section>
+
+    <!-- শেখার পথ -->
+    <section class="wrap sec">
+      <p class="eyebrow" data-i18n="learn.paths.eyebrow">শেখার পথ</p>
+      <h2 class="section-title mt-1" data-i18n="learn.paths.title">কোথা থেকে শুরু করবেন</h2>
+      <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <a class="path" href="index.html#video"><span class="lvl" data-i18n="learn.p1.l">১ · একদম নতুন</span><h3 data-i18n="learn.p1.t">৯ মিনিটের ভিডিও</h3><p data-i18n="learn.p1.d">ইনস্টল থেকে প্রথম কোড পর্যন্ত, দেখে দেখে।</p><span class="go" data-i18n="learn.go.watch">দেখুন →</span></a>
+        <a class="path" href="playground.html"><span class="lvl" data-i18n="learn.p2.l">২ · ইনস্টল ছাড়া</span><h3 data-i18n="learn.p2.t">খেলার মাঠের উদাহরণ</h3><p data-i18n="learn.p2.d">ব্রাউজারে ধাপে ধাপে উদাহরণ — চালান, বদলান, বুঝে নিন।</p><span class="go" data-i18n="learn.go.try">চালিয়ে দেখুন →</span></a>
+        <a class="path" href="book.html"><span class="lvl" data-i18n="learn.p3.l">৩ · গভীরে</span><h3 data-i18n="learn.p3.t">বই: এআই এর যুগে জোছনা প্রোগ্রামিং</h3><p data-i18n="learn.p3.d">১২৪ পৃষ্ঠা, ২৪ অধ্যায় — প্রথম লাইন থেকে নিউরাল নেটওয়ার্ক।</p><span class="go" data-i18n="book.read">বইটি পড়ুন</span></a>
+        <a class="path" href="download.html"><span class="lvl" data-i18n="learn.p4.l">৪ · কম্পিউটারে</span><h3 data-i18n="learn.p4.t">১৫টি পাঠ: josna শেখো</h3><p data-i18n="learn.p4.d">টার্মিনালে বা জোছনা এডিটরে, প্রতিটি পাঠের শেষে কাজ।</p><span class="go" data-i18n="learn.go.install">ইনস্টল করুন →</span></a>
+        <a class="path" href="download.html#use"><span class="lvl" data-i18n="learn.p5.l">৫ · অনুশীলন</span><h3 data-i18n="learn.p5.t">৩৫টি সমস্যা: josna অনুশীলন</h3><p data-i18n="learn.p5.d">DSA আর অ্যালগরিদমের সমস্যা, সমাধান নিজে থেকে যাচাই হয়।</p><span class="go" data-i18n="learn.go.cmd">কমান্ড দেখুন →</span></a>
+        <a class="path" href="#tour"><span class="lvl" data-i18n="learn.p6.l">পাইথন জানেন?</span><h3 data-i18n="learn.p6.t">পাশাপাশি তুলনা</h3><p data-i18n="learn.p6.d">একই কোড জোছনা আর পাইথনে — পাঁচ মিনিটে পুরো ভাষা।</p><span class="go" data-i18n="learn.go.see">দেখুন →</span></a>
+      </div>
+    </section>
+
+    <div class="wrap pb-20 learn-grid">
+      <nav class="toc-side" aria-label="এই পাতায়" data-i18n-attr="aria-label:learn.toc">
+        <p class="mb-2 text-sm font-semibold" data-i18n="learn.toc">এই পাতায়</p>
+        <a href="#tour" data-i18n="learn.tour.title">জোছনা ↔ পাইথন</a>
+        <a href="#keywords" data-i18n="learn.kw.title">কিওয়ার্ড</a>
+        <a href="#builtins" data-i18n="learn.bi.title">বাংলা কাজ</a>
+        <a href="#libraries" data-i18n="learn.lib.title">লাইব্রেরি</a>
+      </nav>
+      <div class="min-w-0">
+        <!-- পাশাপাশি -->
+        <section id="tour" class="scroll-mt-24">
+          <h2 class="section-title" data-i18n="learn.tour.title">জোছনা ↔ পাইথন</h2>
+          <p class="lead mt-3" data-i18n="learn.tour.lead">জোছনা ফাইল (.jn) চালানোর আগে লাইন-কলাম ঠিক রেখে পাইথনে বদলায়। বাঁয়ে জোছনা, ডানে একই কোডের পাইথন।</p>
+
+          <h3 class="mt-10 text-lg font-semibold" data-i18n="learn.t1">চলক আর দেখানো</h3>
+          <div class="cmp mt-3">
+            <div><p>Josna</p><pre>নাম = <span class="s">"রিয়া"</span>
+বয়স = <span class="n">১২</span>
+<span class="b">দেখাও</span>(নাম, <span class="s">"এর বয়স"</span>, বয়স)</pre></div>
+            <div class="py"><p>Python</p><pre>name = <span class="s">"Ria"</span>
+age = <span class="n">12</span>
+<span class="b">print</span>(name, <span class="s">"is"</span>, age)</pre></div>
+          </div>
+
+          <h3 class="mt-8 text-lg font-semibold" data-i18n="learn.t2">শর্ত</h3>
+          <div class="cmp mt-3">
+            <div><p>Josna</p><pre><span class="k">যদি</span> বয়স >= <span class="n">১৮</span>:
+    <span class="b">দেখাও</span>(<span class="s">"ভোট দিতে পারবে"</span>)
+<span class="k">নাহলে যদি</span> বয়স >= <span class="n">১৩</span>:
+    <span class="b">দেখাও</span>(<span class="s">"কিশোর"</span>)
+<span class="k">নাহলে</span>:
+    <span class="b">দেখাও</span>(<span class="s">"শিশু"</span>)</pre></div>
+            <div class="py"><p>Python</p><pre><span class="k">if</span> age >= <span class="n">18</span>:
+    <span class="b">print</span>(<span class="s">"can vote"</span>)
+<span class="k">elif</span> age >= <span class="n">13</span>:
+    <span class="b">print</span>(<span class="s">"teen"</span>)
+<span class="k">else</span>:
+    <span class="b">print</span>(<span class="s">"child"</span>)</pre></div>
+          </div>
+
+          <h3 class="mt-8 text-lg font-semibold" data-i18n="learn.t3">লুপ আর তালিকা</h3>
+          <div class="cmp mt-3">
+            <div><p>Josna</p><pre>ফল = [<span class="s">"আম"</span>, <span class="s">"জাম"</span>]
+ফল.যোগকরো(<span class="s">"লিচু"</span>)
+<span class="k">প্রতিটি</span> f <span class="k">মধ্যে</span> ফল:
+    <span class="b">দেখাও</span>(f)
+<span class="k">যতক্ষণ</span> <span class="b">দৈর্ঘ্য</span>(ফল) > <span class="n">০</span>:
+    ফল.pop()</pre></div>
+            <div class="py"><p>Python</p><pre>fruits = [<span class="s">"mango"</span>, <span class="s">"plum"</span>]
+fruits.append(<span class="s">"lychee"</span>)
+<span class="k">for</span> f <span class="k">in</span> fruits:
+    <span class="b">print</span>(f)
+<span class="k">while</span> <span class="b">len</span>(fruits) > <span class="n">0</span>:
+    fruits.pop()</pre></div>
+          </div>
+
+          <h3 class="mt-8 text-lg font-semibold" data-i18n="learn.t4">কাজ (ফাংশন) আর শ্রেণী (ক্লাস)</h3>
+          <div class="cmp mt-3">
+            <div><p>Josna</p><pre><span class="k">কাজ</span> <span class="f">যোগফল</span>(ক, খ=<span class="n">১</span>):
+    <span class="k">ফেরত</span> ক + খ
+
+<span class="k">শ্রেণী</span> বিড়াল:
+    <span class="k">কাজ</span> <span class="f">__শুরু__</span>(নিজ, নাম):
+        নিজ.নাম = নাম
+    <span class="k">কাজ</span> <span class="f">ডাকো</span>(নিজ):
+        <span class="b">দেখাও</span>(নিজ.নাম, <span class="s">"মিয়াও!"</span>)</pre></div>
+            <div class="py"><p>Python</p><pre><span class="k">def</span> <span class="f">add</span>(a, b=<span class="n">1</span>):
+    <span class="k">return</span> a + b
+
+<span class="k">class</span> Cat:
+    <span class="k">def</span> <span class="f">__init__</span>(self, name):
+        self.name = name
+    <span class="k">def</span> <span class="f">speak</span>(self):
+        <span class="b">print</span>(self.name, <span class="s">"meow!"</span>)</pre></div>
+          </div>
+
+          <h3 class="mt-8 text-lg font-semibold" data-i18n="learn.t5">ত্রুটি সামলানো আর আমদানি</h3>
+          <div class="cmp mt-3">
+            <div><p>Josna</p><pre><span class="k">আমদানি</span> গণিত
+<span class="k">চেষ্টা</span>:
+    <span class="b">দেখাও</span>(গণিত.বর্গমূল(<span class="n">১৬</span>) / <span class="n">০</span>)
+<span class="k">ধরো</span> ZeroDivisionError:
+    <span class="b">দেখাও</span>(<span class="s">"শূন্য দিয়ে ভাগ হয় না"</span>)
+<span class="k">অবশেষে</span>:
+    <span class="b">দেখাও</span>(<span class="s">"শেষ"</span>)</pre></div>
+            <div class="py"><p>Python</p><pre><span class="k">import</span> math
+<span class="k">try</span>:
+    <span class="b">print</span>(math.sqrt(<span class="n">16</span>) / <span class="n">0</span>)
+<span class="k">except</span> ZeroDivisionError:
+    <span class="b">print</span>(<span class="s">"cannot divide by zero"</span>)
+<span class="k">finally</span>:
+    <span class="b">print</span>(<span class="s">"done"</span>)</pre></div>
+          </div>
+        </section>
+
+        <!-- খোঁজ -->
+        <div class="sticky top-[76px] z-10 mt-16 bg-page/95 py-3 backdrop-blur">
+          <label class="search">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="text-muted"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <span class="sr-only" data-i18n="learn.search">খুঁজুন</span>
+            <input id="ref-search" type="search" placeholder="খুঁজুন: যদি, print, ডেটা, sort…" data-i18n-attr="placeholder:learn.search.ph" autocomplete="off">
+          </label>
+        </div>
+
+        <section id="keywords" class="mt-8 scroll-mt-40">
+          <h2 class="section-title" data-i18n="learn.kw.title">কিওয়ার্ড</h2>
+          <p class="lead mt-3" data-i18n="learn.kw.lead">জোছনার সব কিওয়ার্ড, পাইথনের রূপ আর ইংরেজি হরফে উচ্চারণসহ।</p>
+          <div class="ref-wrap mt-6">
+            <table class="ref" data-searchable>
+              <thead><tr><th data-i18n="tbl.josna">জোছনা</th><th>Python</th><th data-i18n="tbl.say">উচ্চারণ</th><th data-i18n="tbl.meaning">অর্থ</th></tr></thead>
+              <tbody>
+<tr><td class="jn">যদি</td><td class="py">if</td><td class="ro">jodi</td><td class="ds" data-en="run the block when the condition is true">শর্ত সত্য হলে নিচের ব্লকটি চালায়।</td></tr>
+<tr><td class="jn">নাহলে যদি</td><td class="py">elif</td><td class="ro">nahole jodi</td><td class="ds" data-en="otherwise, test another condition">আগের শর্ত মিথ্যা হলে নতুন একটি শর্ত পরীক্ষা করে।</td></tr>
+<tr><td class="jn">নাহলে</td><td class="py">else</td><td class="ro">nahole</td><td class="ds" data-en="when no condition above was true">উপরের কোনো শর্ত সত্য না হলে এই ব্লকটি চলে।</td></tr>
+<tr><td class="jn">অন্যথায়</td><td class="py">else</td><td class="ro">onnothay</td><td class="ds" data-en="when no condition above was true">`নাহলে` এর আরেক রূপ।</td></tr>
+<tr><td class="jn">মিলাও</td><td class="py">match</td><td class="ro">milao</td><td class="ds" data-en="pattern matching on a value">একটি মানকে বিভিন্ন ধাঁচের (pattern) সাথে মিলিয়ে দেখে।</td></tr>
+<tr><td class="jn">ক্ষেত্রে</td><td class="py">case</td><td class="ro">khetre</td><td class="ds" data-en="one pattern inside match">`মিলাও` এর ভিতরে একটি সম্ভাব্য ধাঁচ।</td></tr>
+<tr><td class="jn">যতক্ষণ</td><td class="py">while</td><td class="ro">jotokkhon</td><td class="ds" data-en="repeat while the condition is true">শর্ত সত্য থাকা পর্যন্ত ব্লকটি বারবার চালায়।</td></tr>
+<tr><td class="jn">প্রতিটি</td><td class="py">for</td><td class="ro">protiti</td><td class="ds" data-en="repeat for every item">একটি সংগ্রহের প্রতিটি উপাদানের জন্য ব্লকটি একবার করে চালায়। পরে `মধ্যে` লিখতে হয়।</td></tr>
+<tr><td class="jn">মধ্যে</td><td class="py">in</td><td class="ro">moddhe</td><td class="ds" data-en="membership / loop over">`প্রতিটি` লুপে সংগ্রহ বোঝায়, আবার কোনো কিছু সংগ্রহে আছে কিনা তাও দেখে।</td></tr>
+<tr><td class="jn">থামো</td><td class="py">break</td><td class="ro">thamo</td><td class="ds" data-en="leave the loop">লুপ এখনই বন্ধ করে বের হয়ে যায়।</td></tr>
+<tr><td class="jn">চালিয়েযাও</td><td class="py">continue</td><td class="ro">chaliyejao</td><td class="ds" data-en="skip to the next round">লুপের এই ধাপের বাকিটা বাদ দিয়ে পরের ধাপে যায়।</td></tr>
+<tr><td class="jn">পাস</td><td class="py">pass</td><td class="ro">pass</td><td class="ds" data-en="do nothing (placeholder)">কিছুই করে না। ফাঁকা ব্লক রাখতে লাগে।</td></tr>
+<tr><td class="jn">কাজ</td><td class="py">def</td><td class="ro">kaj function</td><td class="ds" data-en="define a function">নতুন কাজ (ফাংশন) তৈরি করে।</td></tr>
+<tr><td class="jn">ফাংশন</td><td class="py">def</td><td class="ro">function</td><td class="ds" data-en="define a function">`কাজ` এর আরেক রূপ।</td></tr>
+<tr><td class="jn">ফেরত</td><td class="py">return</td><td class="ro">ferot</td><td class="ds" data-en="send a value back from a function">কাজ থেকে একটি মান ফেরত দেয় আর কাজটি শেষ করে।</td></tr>
+<tr><td class="jn">লাম্বডা</td><td class="py">lambda</td><td class="ro">lambda</td><td class="ds" data-en="small one-line function">এক লাইনের নামহীন ছোট কাজ।</td></tr>
+<tr><td class="jn">ফলন</td><td class="py">yield</td><td class="ro">folon</td><td class="ds" data-en="produce values one at a time (generator)">একটি একটি করে মান দেয় (জেনারেটর)।</td></tr>
+<tr><td class="jn">শ্রেণী</td><td class="py">class</td><td class="ro">shreni</td><td class="ds" data-en="define a class">নতুন শ্রেণী (ক্লাস) তৈরি করে, যা দিয়ে বস্তু বানানো যায়।</td></tr>
+<tr><td class="jn">শ্রেণি</td><td class="py">class</td><td class="ro">shreni</td><td class="ds" data-en="define a class">`শ্রেণী` এর আরেক বানান।</td></tr>
+<tr><td class="jn">বৈশ্বিক</td><td class="py">global</td><td class="ro">boishshik</td><td class="ds" data-en="use a module-level variable">কাজের ভিতর থেকে বাইরের (গ্লোবাল) চলক বদলাতে দেয়।</td></tr>
+<tr><td class="jn">অস্থানীয়</td><td class="py">nonlocal</td><td class="ro">osthanio</td><td class="ds" data-en="use a variable of the enclosing function">ভিতরের কাজ থেকে বাইরের কাজের চলক বদলাতে দেয়।</td></tr>
+<tr><td class="jn">আমদানি</td><td class="py">import</td><td class="ro">amdani</td><td class="ds" data-en="load a library">একটি লাইব্রেরি বা মডিউল ব্যবহারের জন্য আনে।</td></tr>
+<tr><td class="jn">থেকে</td><td class="py">from</td><td class="ro">theke</td><td class="ds" data-en="import names from a library">মডিউল থেকে নির্দিষ্ট জিনিস আনে। পরে `আমদানি` লিখতে হয়।</td></tr>
+<tr><td class="jn">হিসেবে</td><td class="py">as</td><td class="ro">hishebe</td><td class="ds" data-en="give a short name">আমদানি করা জিনিস বা ত্রুটিকে নতুন নাম দেয়।</td></tr>
+<tr><td class="jn">এবং</td><td class="py">and</td><td class="ro">ebong</td><td class="ds" data-en="both true">দুটো শর্তই সত্য হলে সত্য।</td></tr>
+<tr><td class="jn">অথবা</td><td class="py">or</td><td class="ro">othoba</td><td class="ds" data-en="at least one true">যেকোনো একটি শর্ত সত্য হলেই সত্য।</td></tr>
+<tr><td class="jn">না</td><td class="py">not</td><td class="ro">na</td><td class="ds" data-en="the opposite">শর্তকে উল্টে দেয়: সত্য হয় মিথ্যা, মিথ্যা হয় সত্য।</td></tr>
+<tr><td class="jn">হলো</td><td class="py">is</td><td class="ro">holo</td><td class="ds" data-en="the same object">দুটো জিনিস একই বস্তু কিনা দেখে (সাধারণত `কিছুনা` এর সাথে)।</td></tr>
+<tr><td class="jn">সত্য</td><td class="py">True</td><td class="ro">true sotto</td><td class="ds" data-en="true">সত্য মান (বুলিয়ান)।</td></tr>
+<tr><td class="jn">মিথ্যা</td><td class="py">False</td><td class="ro">false mittha</td><td class="ds" data-en="false">মিথ্যা মান (বুলিয়ান)।</td></tr>
+<tr><td class="jn">কিছুনা</td><td class="py">None</td><td class="ro">none kichuna</td><td class="ds" data-en="nothing / no value">&quot;কোনো মান নেই&quot; বোঝায়।</td></tr>
+<tr><td class="jn">চেষ্টা</td><td class="py">try</td><td class="ro">chesta</td><td class="ds" data-en="try code that may fail">ত্রুটি হতে পারে এমন কোড চালায়। ত্রুটি হলে `ধরো` ব্লক চলে।</td></tr>
+<tr><td class="jn">ধরো</td><td class="py">except</td><td class="ro">dhoro</td><td class="ds" data-en="handle an error">`চেষ্টা` ব্লকে ত্রুটি হলে এই ব্লক চলে।</td></tr>
+<tr><td class="jn">অবশেষে</td><td class="py">finally</td><td class="ro">oboshese</td><td class="ds" data-en="always run at the end">ত্রুটি হোক বা না হোক, শেষে সবসময় চলে।</td></tr>
+<tr><td class="jn">তোলো</td><td class="py">raise</td><td class="ro">tolo</td><td class="ds" data-en="throw an error">ইচ্ছা করে একটি ত্রুটি তৈরি করে।</td></tr>
+<tr><td class="jn">নিশ্চিত</td><td class="py">assert</td><td class="ro">nishchit</td><td class="ds" data-en="make sure something holds">শর্তটি সত্য কিনা নিশ্চিত করে। মিথ্যা হলে ত্রুটি দেয় (পরীক্ষায় কাজে লাগে)।</td></tr>
+<tr><td class="jn">সাথে</td><td class="py">with</td><td class="ro">shathe</td><td class="ds" data-en="use a resource and close it safely">কাজ শেষে নিজে থেকেই বন্ধ হয় এমন জিনিস (যেমন ফাইল) খোলে।</td></tr>
+<tr><td class="jn">মুছো</td><td class="py">del</td><td class="ro">mucho</td><td class="ds" data-en="delete">চলক বা তালিকার উপাদান মুছে ফেলে।</td></tr>
+<tr><td class="jn">অসমলয়</td><td class="py">async</td><td class="ro">async</td><td class="ds" data-en="asynchronous function">অ্যাসিঙ্ক্রোনাস কাজ (একসাথে অনেক কাজ চালানোর জন্য)।</td></tr>
+<tr><td class="jn">অপেক্ষা</td><td class="py">await</td><td class="ro">opekkha</td><td class="ds" data-en="wait for an async result">অ্যাসিঙ্ক্রোনাস কাজ শেষ হওয়া পর্যন্ত অপেক্ষা করে।</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="builtins" class="mt-16 scroll-mt-40">
+          <h2 class="section-title" data-i18n="learn.bi.title">বাংলা কাজ</h2>
+          <p class="lead mt-3" data-i18n="learn.bi.lead">আমদানি ছাড়াই সবসময় হাতের কাছে থাকা কাজ (built-in functions)।</p>
+          <div class="ref-wrap mt-6">
+            <table class="ref" data-searchable>
+              <thead><tr><th data-i18n="tbl.josna">জোছনা</th><th>Python</th><th data-i18n="tbl.meaning">অর্থ</th></tr></thead>
+              <tbody>
+<tr><td class="jn">দেখাও()</td><td class="py">print</td><td class="ds">স্ক্রিনে লেখা বা মান দেখায় (print)। সংখ্যা বাংলা অঙ্কে আসে।</td></tr>
+<tr><td class="jn">বাংলা_আউটপুট()</td><td class="py">set_bangla</td><td class="ds">দেখাও() বাংলা অঙ্ক আর সত্য/মিথ্যা দেখাবে কিনা ঠিক করে।</td></tr>
+<tr><td class="jn">ইনপুট()</td><td class="py">input</td><td class="ds">ব্যবহারকারীর কাছ থেকে এক লাইন লেখা নেয় (input)। ফল সবসময় লেখা (str)।</td></tr>
+<tr><td class="jn">খোলো()</td><td class="py">open</td><td class="ds">ফাইল খোলে (open)। লেখার জন্য mode=&quot;w&quot;, যোগ করার জন্য &quot;a&quot;।</td></tr>
+<tr><td class="jn">পূর্ণসংখ্যা()</td><td class="py">int</td><td class="ds">মানকে পূর্ণসংখ্যায় (int) রূপান্তর করে।</td></tr>
+<tr><td class="jn">দশমিক()</td><td class="py">float</td><td class="ds">মানকে দশমিক সংখ্যায় (float) রূপান্তর করে।</td></tr>
+<tr><td class="jn">লেখা()</td><td class="py">str</td><td class="ds">মানকে লেখায় (str) রূপান্তর করে।</td></tr>
+<tr><td class="jn">বুলিয়ান()</td><td class="py">bool</td><td class="ds">মানকে সত্য/মিথ্যায় (bool) রূপান্তর করে।</td></tr>
+<tr><td class="jn">তালিকা()</td><td class="py">list</td><td class="ds">নতুন তালিকা (list) বানায়।</td></tr>
+<tr><td class="jn">অভিধান()</td><td class="py">dict</td><td class="ds">নতুন অভিধান (dict) বানায়: চাবি → মান।</td></tr>
+<tr><td class="jn">সেট()</td><td class="py">set</td><td class="ds">পুনরাবৃত্তিহীন সংগ্রহ (set) বানায়।</td></tr>
+<tr><td class="jn">টাপল()</td><td class="py">tuple</td><td class="ds">বদলানো যায় না এমন তালিকা (tuple) বানায়।</td></tr>
+<tr><td class="jn">বস্তু()</td><td class="py">object</td><td class="ds">সব শ্রেণীর মূল শ্রেণী (object)।</td></tr>
+<tr><td class="jn">ধরন()</td><td class="py">type</td><td class="ds">একটি মানের ধরন (type) জানায়।</td></tr>
+<tr><td class="jn">দৈর্ঘ্য()</td><td class="py">len</td><td class="ds">কতগুলো উপাদান আছে, বা লেখায় কয়টি অক্ষর (len)।</td></tr>
+<tr><td class="jn">পরিসর()</td><td class="py">range</td><td class="ds">সংখ্যার ক্রম তৈরি করে (range)। শেষ সংখ্যাটি বাদ থাকে।</td></tr>
+<tr><td class="jn">যোগফল()</td><td class="py">sum</td><td class="ds">সব সংখ্যার যোগফল (sum)।</td></tr>
+<tr><td class="jn">সর্বোচ্চ()</td><td class="py">max</td><td class="ds">সবচেয়ে বড় মান (max)।</td></tr>
+<tr><td class="jn">সর্বনিম্ন()</td><td class="py">min</td><td class="ds">সবচেয়ে ছোট মান (min)।</td></tr>
+<tr><td class="jn">পরম()</td><td class="py">abs</td><td class="ds">পরম মান, অর্থাৎ চিহ্ন ছাড়া মান (abs)।</td></tr>
+<tr><td class="jn">গোল()</td><td class="py">round</td><td class="ds">সংখ্যাকে নিকটতম মানে গোল করে (round)।</td></tr>
+<tr><td class="jn">ঘাত()</td><td class="py">pow</td><td class="ds">ঘাত (pow): ভিত্তি^সূচক।</td></tr>
+<tr><td class="jn">সাজাও()</td><td class="py">sorted</td><td class="ds">সাজানো নতুন তালিকা ফেরত দেয় (sorted)।</td></tr>
+<tr><td class="jn">উল্টাও()</td><td class="py">reversed</td><td class="ds">উল্টো ক্রমে উপাদান দেয় (reversed)।</td></tr>
+<tr><td class="jn">গণনা()</td><td class="py">enumerate</td><td class="ds">প্রতিটি উপাদানের সাথে তার ক্রমিক নম্বরও দেয় (enumerate)।</td></tr>
+<tr><td class="jn">জোড়া()</td><td class="py">zip</td><td class="ds">একাধিক তালিকার উপাদান জোড়ায় জোড়ায় মেলায় (zip)।</td></tr>
+<tr><td class="jn">মানচিত্র()</td><td class="py">map</td><td class="ds">প্রতিটি উপাদানে একটি কাজ প্রয়োগ করে (map)।</td></tr>
+<tr><td class="jn">ছাঁকো()</td><td class="py">filter</td><td class="ds">যে উপাদানে কাজটি সত্য দেয়, শুধু সেগুলো রাখে (filter)।</td></tr>
+<tr><td class="jn">সব()</td><td class="py">all</td><td class="ds">সব উপাদান সত্য হলে সত্য (all)।</td></tr>
+<tr><td class="jn">যেকোনো()</td><td class="py">any</td><td class="ds">অন্তত একটি সত্য হলে সত্য (any)।</td></tr>
+<tr><td class="jn">পরবর্তী()</td><td class="py">next</td><td class="ds">পরের উপাদানটি দেয় (next)।</td></tr>
+<tr><td class="jn">পুনরাবৃত্তিকারী()</td><td class="py">iter</td><td class="ds">সংগ্রহ থেকে পুনরাবৃত্তিকারী (iter) বানায়।</td></tr>
+<tr><td class="jn">অক্ষর()</td><td class="py">chr</td><td class="ds">ইউনিকোড নম্বর থেকে অক্ষর (chr)।</td></tr>
+<tr><td class="jn">অক্ষরকোড()</td><td class="py">ord</td><td class="ds">অক্ষরের ইউনিকোড নম্বর (ord)।</td></tr>
+<tr><td class="jn">উদাহরণকিনা()</td><td class="py">isinstance</td><td class="ds">বস্তুটি ওই শ্রেণীর কিনা দেখে (isinstance)।</td></tr>
+<tr><td class="jn">বৈশিষ্ট্যআছে()</td><td class="py">hasattr</td><td class="ds">বস্তুর ওই নামের বৈশিষ্ট্য আছে কিনা (hasattr)।</td></tr>
+<tr><td class="jn">প্রস্থান()</td><td class="py">exit</td><td class="ds">প্রোগ্রাম এখনই বন্ধ করে (exit)।</td></tr>
+<tr><td class="jn">ত্রুটি()</td><td class="py">Exception</td><td class="ds">সাধারণ ত্রুটির ধরন (Exception)। নিজের ত্রুটি বানাতেও এটা লাগে।</td></tr>
+<tr><td class="jn">মানত্রুটি</td><td class="py">ValueError</td><td class="ds">ভুল মান দিলে (ValueError)।</td></tr>
+<tr><td class="jn">ধরনত্রুটি</td><td class="py">TypeError</td><td class="ds">ভুল ধরনের মান দিলে (TypeError)।</td></tr>
+<tr><td class="jn">সূচকত্রুটি</td><td class="py">IndexError</td><td class="ds">তালিকার সীমার বাইরের সূচক দিলে (IndexError)।</td></tr>
+<tr><td class="jn">চাবিত্রুটি</td><td class="py">KeyError</td><td class="ds">অভিধানে চাবি না থাকলে (KeyError)।</td></tr>
+<tr><td class="jn">শূন্যভাগত্রুটি</td><td class="py">ZeroDivisionError</td><td class="ds">শূন্য দিয়ে ভাগ করলে (ZeroDivisionError)।</td></tr>
+<tr><td class="jn">ফাইলনেইত্রুটি</td><td class="py">FileNotFoundError</td><td class="ds">ফাইল খুঁজে না পেলে (FileNotFoundError)।</td></tr>
+<tr><td class="jn">নামত্রুটি</td><td class="py">NameError</td><td class="ds">সংজ্ঞায়িত হয়নি এমন নাম ব্যবহার করলে (NameError)।</td></tr>
+<tr><td class="jn">বৈশিষ্ট্যত্রুটি</td><td class="py">AttributeError</td><td class="ds">বস্তুর ওই বৈশিষ্ট্য না থাকলে (AttributeError)।</td></tr>
+<tr><td class="jn">আমদানিত্রুটি</td><td class="py">ImportError</td><td class="ds">মডিউল আমদানি করা না গেলে (ImportError)।</td></tr>
+<tr><td class="jn">রানটাইমত্রুটি</td><td class="py">RuntimeError</td><td class="ds">চলার সময়ের সাধারণ ত্রুটি (RuntimeError)।</td></tr>
+<tr><td class="jn">এখনওবানানোহয়নি</td><td class="py">NotImplementedError</td><td class="ds">যে কাজ এখনও লেখা হয়নি (NotImplementedError)।</td></tr>
+<tr><td class="jn">দ্রুত()</td><td class="py">fast</td><td class="ds">কাজের উপরে @দ্রুত লিখলে সেটা মেশিন কোডে কম্পাইল হয়ে প্রায় C এর গতিতে চলে (Numba)। সংখ্যা, লুপ আর numpy অ্যারের হিসাবে সবচেয়ে বেশি লাভ।</td></tr>
+<tr><td class="jn">সমান্তরাল_পরিসর()</td><td class="py">range</td><td class="ds">@দ্রুত(সমান্তরাল=সত্য) কাজের ভিতরে পরিসর() এর মতো, কিন্তু লুপটা সব CPU কোরে ভাগ হয়।</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="libraries" class="mt-16 scroll-mt-40">
+          <h2 class="section-title" data-i18n="learn.lib.title">লাইব্রেরি</h2>
+          <p class="lead mt-3" data-i18n-html="learn.lib.lead"><code>আমদানি নাম</code> লিখে ব্যবহার করুন। "ব্রাউজারে" চিহ্ন থাকলে খেলার মাঠেও চলে।</p>
+          <div data-searchable>
+<h3 class="lib-cat" data-i18n="lib.g.basics">মৌলিক</h3>
+<div class="libs"><div class="lib"><b>গণিত</b><span class="tag" data-i18n="lib.online">ব্রাউজারে</span><p>জোছনার গণিত মডিউল (পাইথনের math এর বাংলা রূপ)</p><span class="en">math (Python's full math module)</span></div><div class="lib"><b>এলোমেলো</b><span class="tag" data-i18n="lib.online">ব্রাউজারে</span><p>দৈব (random) সংখ্যা ও বাছাই</p><span class="en">random numbers and choices</span></div><div class="lib"><b>তারিখ</b><span class="tag" data-i18n="lib.online">ব্রাউজারে</span><p>তারিখ ও সময় নিয়ে কাজ (পাইথনের datetime এর বাংলা রূপ)</p><span class="en">dates and times (datetime)</span></div><div class="lib"><b>বাংলা</b><span class="tag" data-i18n="lib.online">ব্রাউজারে</span><p>বাংলা সংখ্যা, টাকা আর লেখা নিয়ে কাজ</p><span class="en">Bengali numbers, money and text</span></div><div class="lib"><b>ফাইল</b><span class="tag" data-i18n="lib.online">ব্রাউজারে</span><p>ফাইল ও ফোল্ডার নিয়ে সহজ কাজ (সবসময় UTF-8, তাই বাংলা নিরাপদ)</p><span class="en">files and folders (always UTF-8)</span></div><div class="lib"><b>পরীক্ষা</b><span class="tag" data-i18n="lib.online">ব্রাউজারে</span><p>পরীক্ষা (test) লেখার সহায়ক কাজগুলো</p><span class="en">helpers for writing tests</span></div><div class="lib"><b>সিস্টেম</b><p>কম্পিউটার, ফোল্ডার, পথ আর অন্য প্রোগ্রাম (ভিতরে os, sys, pathlib, platform, shutil)</p><span class="en">OS, paths and running programs</span></div><div class="lib"><b>পঞ্জিকা</b><p>বঙ্গাব্দ (বাংলা সন): ইংরেজি তারিখ ↔ বাংলা তারিখ, মাস, ঋতু</p><span class="en">Bengali calendar (Bangabda)</span></div><div class="lib"><b>বাংলাদেশ</b><p>বিভাগ, জেলা, মোবাইল নম্বর যাচাই আর কিছু দরকারি তথ্য</p><span class="en">divisions, districts, phone-number checks</span></div></div>
+<h3 class="lib-cat" data-i18n="lib.g.dsa">ডেটা স্ট্রাকচার, অ্যালগরিদম আর গতি</h3>
+<div class="libs"><div class="lib"><b>ডেটাকাঠামো</b><span class="tag" data-i18n="lib.online">ব্রাউজারে</span><p>জোছনায় লেখা ডেটা স্ট্রাকচার (ভিতরের কোডও পড়ে শেখা যায়)</p><span class="en">linked list, AVL tree, heap, graph, trie, LRU…</span></div><div class="lib"><b>অ্যালগরিদম</b><p>সাজানো, খোঁজা, ডাইনামিক প্রোগ্রামিং, ব্যাকট্র্যাকিং আর সংখ্যাতত্ত্ব</p><span class="en">sorting, searching, dynamic programming, backtracking</span></div><div class="lib"><b>মাপকাঠি</b><p>কোড কত দ্রুত চলে আর কত মেমরি নেয়, মেপে দেখা</p><span class="en">measure speed, memory and Big-O growth</span></div><div class="lib"><b>সমান্তরাল</b><p>কম্পিউটারের সব CPU কোর একসাথে ব্যবহার</p><span class="en">use every CPU core at once</span></div><div class="lib"><b>নিম্নস্তর</b><p>বিট, বাইট, মেমরি আর C লাইব্রেরি নিয়ে কাজ (কম্পিউটারের একদম ভিতরের স্তর)</p><span class="en">bits, bytes, memory and C libraries</span></div><div class="lib"><b>ম্যাট্রিক্স</b><p>বাংলায় সংখ্যার সারি আর ম্যাট্রিক্স (ভিতরে NumPy)</p><span class="en">arrays and matrices (NumPy)</span></div></div>
+<h3 class="lib-cat" data-i18n="lib.g.ai">ডেটা আর এআই</h3>
+<div class="libs"><div class="lib"><b>ডেটা</b><p>বাংলায় টেবিল-ডেটা বিশ্লেষণ (pandas এর উপর তৈরি)</p><span class="en">table data analysis (pandas)</span></div><div class="lib"><b>চার্ট</b><span class="tag" data-i18n="lib.online">ব্রাউজারে</span><p>বাংলায় গ্রাফ ও চার্ট আঁকা</p><span class="en">graphs and charts</span></div><div class="lib"><b>এআই</b><p>বাংলায় মেশিন লার্নিং (ভিতরে scikit-learn)</p><span class="en">machine learning (scikit-learn)</span></div><div class="lib"><b>গভীর_শিক্ষা</b><p>বাংলায় ডিপ লার্নিং (ভিতরে PyTorch)</p><span class="en">deep learning (PyTorch)</span></div><div class="lib"><b>টেনসর</b><p>লাইব্রেরি ছাড়া, জোছনায় লেখা ছোট্ট &quot;অটোগ্র্যাড&quot; ইঞ্জিন</p><span class="en">tiny autograd engine written in Josna</span></div><div class="lib"><b>ট্রান্সফর্মার</b><p>তৈরি এআই মডেল বাংলায় (ভিতরে HuggingFace transformers)</p><span class="en">ready AI models (HuggingFace)</span></div><div class="lib"><b>ভাষা</b><span class="tag" data-i18n="lib.online">ব্রাউজারে</span><p>বাংলা লেখা নিয়ে এআই (NLP)</p><span class="en">Bengali text NLP</span></div><div class="lib"><b>চ্যাট</b><p>বাংলায় Claude এআই এর সাথে কথা বলা, নিজের চ্যাটবট বানানো</p><span class="en">talk to Claude, build a chatbot</span></div><div class="lib"><b>এজেন্ট</b><p>নিজের জোছনা কাজ (টুল) ব্যবহার করতে পারে এমন এআই এজেন্ট, আর নিজের ফাইল থেকে উত্তর (RAG)</p><span class="en">AI agents that call your Josna functions</span></div></div>
+<h3 class="lib-cat" data-i18n="lib.g.apps">অ্যাপ, ওয়েব আর গেম</h3>
+<div class="libs"><div class="lib"><b>জানালা</b><p>বাংলায় ডেস্কটপ অ্যাপ (বোতাম, লেখার বাক্স, তালিকা ...)</p><span class="en">desktop apps (buttons, inputs, lists)</span></div><div class="lib"><b>খেলা</b><p>বাংলায় ২ডি গেম বানানো</p><span class="en">2D games</span></div><div class="lib"><b>কচ্ছপ</b><p>কচ্ছপকে হাঁটিয়ে ছবি আঁকা (ছোটদের প্রোগ্রামিং শেখার জন্য)</p><span class="en">turtle drawing for kids</span></div><div class="lib"><b>ওয়েব</b><p>ইন্টারনেট থেকে তথ্য আনা ও পাঠানো (কোনো বাড়তি লাইব্রেরি লাগে না)</p><span class="en">fetch and send data over the internet</span></div><div class="lib"><b>ওয়েবসাইট</b><p>বাংলায় ওয়েবসাইট আর API বানানো (কোনো বাড়তি লাইব্রেরি লাগে না)</p><span class="en">build websites and APIs</span></div><div class="lib"><b>ডেটাবেস</b><p>বাংলায় ছোট ডেটাবেস (ভিতরে পাইথনের sqlite3, কোনো সার্ভার বা ইনস্টল লাগে না)</p><span class="en">small database (sqlite3)</span></div><div class="lib"><b>ইমেইল</b><p>বাংলায় মেইল পাঠানো (ভিতরে smtplib)</p><span class="en">send email (smtplib)</span></div><div class="lib"><b>নিরাপত্তা</b><p>হ্যাশ, পাসওয়ার্ড, নিরাপদ এলোমেলো সংখ্যা আর গোপন সংকেত</p><span class="en">hashes, passwords, secrets</span></div><div class="lib"><b>সংকোচন</b><p>zip বানানো আর খোলা, ফাইল ছোট করা (zipfile, gzip, shutil)</p><span class="en">zip, gzip and compression</span></div></div>
+<h3 class="lib-cat" data-i18n="lib.g.iot">IoT আর ইলেকট্রনিক্স</h3>
+<div class="libs"><div class="lib"><b>বোর্ড</b><p>মাইক্রোকন্ট্রোলার (ESP32, Raspberry Pi Pico) বাংলায়: এলইডি, বোতাম, সেন্সর, মোটর</p><span class="en">microcontroller pins (ESP32, Pico)</span></div><div class="lib"><b>সেন্সর</b><p>ESP32 / Raspberry Pi Pico তে সেন্সর পড়া (MicroPython), কম্পিউটারে নকল মান দিয়ে চলে</p><span class="en">temperature, distance, soil, light, motion sensors</span></div><div class="lib"><b>মোটর</b><p>সার্ভো, স্টেপার আর সাধারণ DC মোটর (MicroPython); কম্পিউটারে নকল হয়ে কী হচ্ছে দেখায়</p><span class="en">servo, stepper and DC motors</span></div><div class="lib"><b>ওয়াইফাই</b><p>ESP32 / Pico W কে ওয়াইফাইতে যুক্ত করা, আর MQTT দিয়ে ইন্টারনেটে বার্তা পাঠানো-পাওয়া</p><span class="en">Wi-Fi and MQTT for IoT</span></div></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- পায়ের পট্টি: সব পাতায় একই (build.py বসায়) -->
+  <footer class="site-foot">
+    <div class="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <div class="min-w-0">
+        <a href="index.html" class="brand" aria-label="জোছনা">
+          <img src="assets/logo.svg" alt="" width="36" height="36">
+          <span class="brand-name">জোছনা<small>Josna</small></span>
+        </a>
+        <p class="mt-4 max-w-xs text-night-muted" data-i18n="foot.tag">বাংলা কিওয়ার্ডের প্রোগ্রামিং ভাষা — পাইথনের পুরো শক্তি, নিজের ভাষায়।</p>
+        <p class="mt-4 text-sm text-night-muted"><span data-i18n="foot.version">সংস্করণ</span> ১.১.১ · <span data-en="20 November 2026">২০ নভেম্বর ২০২৬</span></p>
+      </div>
+      <div>
+        <p class="foot-h" data-i18n="foot.start">শুরু করুন</p>
+        <ul class="foot-list">
+          <li><a href="download.html" data-i18n="nav.download">ডাউনলোড</a></li>
+          <li><a href="playground.html" data-i18n="nav.playground">খেলার মাঠ</a></li>
+          <li><a href="learn.html" data-i18n="nav.learn">শিখুন</a></li>
+          <li><a href="book.html" data-i18n="nav.book">বই</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-h" data-i18n="foot.tools">সরঞ্জাম</p>
+        <ul class="foot-list">
+          <li><a href="https://marketplace.visualstudio.com/items?itemName=josna.josna-language" target="_blank" rel="noopener" data-i18n="foot.vscode">VS Code এক্সটেনশন</a></li>
+          <li><a href="download.html#dl-pip" data-i18n="foot.pip">পাইথন প্যাকেজ (pip)</a></li>
+          <li><a href="download.html#dl-board" data-i18n="foot.iot">Arduino ও ESP32</a></li>
+          <li><a href="download.html#notes" data-i18n="foot.notes">নতুন কী এল</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-h" data-i18n="foot.contact">যোগাযোগ</p>
+        <ul class="foot-list">
+          <li><a href="mailto:jeyaulhoque7654@gmail.com" data-i18n="foot.email">ইমেইল করুন</a></li>
+          <li><a href="https://jeyaulhoque.pages.dev/" target="_blank" rel="noopener" data-i18n="foot.dev">ডেভেলপার</a></li>
+          <li><a href="download.html#faq" data-i18n="foot.faq">প্রশ্নোত্তর</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-white/10">
+      <div class="wrap flex flex-wrap items-center justify-between gap-3 py-6 text-sm text-night-muted">
+        <p>© ২০২৬ <span data-i18n="foot.copy">জোছনা · MIT লাইসেন্স · বিনামূল্যে ও ওপেন সোর্স</span></p>
+        <p class="flex flex-wrap gap-3" aria-label="ভাষা / Language">
+          <a href="?lang=bn" data-setlang="bn" lang="bn">বাংলা</a>
+          <a href="?lang=en" data-setlang="en" lang="en">English</a>
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-night px-4 py-2 text-sm text-night-ink opacity-0 transition" role="status" aria-live="polite"></div>
+  <script src="assets/i18n.js?v=20001f8a"></script>
+  <script src="assets/script.js?v=f0eb3a68" defer></script>
+</body>
+</html>

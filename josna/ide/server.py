@@ -627,6 +627,13 @@ def explain_error(state: State, req: dict) -> dict:
     return {"text": render(*hit) if hit else ""}
 
 
+def convert_paste(state: State, req: dict) -> dict:
+    """পেস্ট করা লেখা পাইথন হলে জোছনায় রূপান্তর।"""
+    from ..convert import convert_pasted
+    is_python, text = convert_pasted(str(req.get("text", ""))[:200000], bool(req.get("bangla_digits")))
+    return {"python": is_python, "text": text}
+
+
 def ai_status(state: State, req: dict) -> dict:
     from .. import assistant
     return assistant.status()
@@ -660,7 +667,7 @@ ROUTES = {
     "run/start": run_start, "run/poll": run_poll, "run/input": run_input, "run/stop": run_stop,
     "debug/start": debug_start, "debug/cmd": debug_cmd, "viz/trace": viz_trace,
     "practice/list": practice_list, "practice/open": practice_open, "practice/grade": practice_grade,
-    "explain": explain_error, "ai/status": ai_status, "ai/config": ai_config, "ai/ask": ai_ask,
+    "explain": explain_error, "convert/paste": convert_paste, "ai/status": ai_status, "ai/config": ai_config, "ai/ask": ai_ask,
 }
 
 

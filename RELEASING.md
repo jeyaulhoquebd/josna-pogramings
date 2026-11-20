@@ -136,3 +136,18 @@ $env:JOSNA_SIGN_COMMAND = "নিজের কমান্ড {file}"           
 
 `josna install <নাম>` পড়ে `https://josna.pages.dev/packages/index.json`। নতুন প্যাকেজ যোগ করতে
 [website/packages/README.md](website/packages/README.md) দেখুন, তারপর ওয়েবসাইট আবার তুলুন।
+
+## VS Code Marketplace এ এক্সটেনশন হালনাগাদ
+
+ওয়েবসাইট এখন .vsix নামাতে দেয় না — ব্যবহারকারীরা Marketplace থেকে বসায়:
+https://marketplace.visualstudio.com/items?itemName=josna.josna-language
+
+নতুন সংস্করণ তুলতে (publisher `josna` এর Personal Access Token লাগে — এটা আপনার নিজের, কাউকে দেবেন না):
+
+```bash
+cd editors/vscode
+npx @vscode/vsce login josna          # একবারই; টোকেন চাইবে
+npx @vscode/vsce publish              # package.json এর version তুলে দেয়
+```
+
+অথবা https://marketplace.visualstudio.com/manage এ গিয়ে `editors/josna-language-<সংস্করণ>.vsix` হাতে তুলে দিন।

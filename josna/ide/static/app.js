@@ -1552,7 +1552,7 @@
         { label: "স্বাগতম পাতা", action: () => { if (active) { active.view = editor.saveViewState(); } active = null; $("welcome").hidden = false; renderWelcome(); renderTabs(); } },
         { label: "পাঠশালা: ১৫টি পাঠ", action: () => showView("lessons") },
         { label: "বই: এআই এর যুগে জোছনা প্রোগ্রামিং", action: openBook },
-        { label: "অনুশীলন: ২০টি সমস্যা", action: () => showView("practice") },
+        { label: "অনুশীলন: ৩৫টি সমস্যা", action: () => showView("practice") },
         "-",
         ...Tools.helpMenu(),
         "-",

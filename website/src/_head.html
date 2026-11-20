@@ -1,0 +1,80 @@
+  <meta name="theme-color" content="#0f1b38">
+  <link rel="icon" href="assets/favicon.ico" sizes="any">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600&family=Hind:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Tiro+Bangla&family=Tiro+Devanagari+Hindi&display=swap">
+  <link rel="stylesheet" href="assets/styles.css?v={{CSS_STAMP}}">
+  <script>
+    // থিম আর ভাষা পাতা দেখানোর আগেই ঠিক করা, যাতে ঝলকে না ওঠে।
+    // ভাষা: ?lang=… → আগে নিজে বেছে নেওয়া → স্বয়ংক্রিয়: কোন দেশে আছেন (যন্ত্রের সময়-অঞ্চল থেকে, ইন্টারনেট
+    // ছাড়াই) আর সেই দেশের ভাষা ব্রাউজারে আছে কিনা। বাংলা/ইংরেজি নিজের অনুবাদে; অন্য ভাষা যন্ত্র-অনুবাদে (i18n.js)।
+    (function () {
+      var d = document.documentElement, l = null, t = null;
+      try { t = localStorage.getItem("josna-theme"); l = localStorage.getItem("josna-lang"); } catch (e) {}
+      if (t) d.dataset.theme = t;
+      function arg(k) { var r = new RegExp("[?&]" + k + "=([\\w/+-]+)").exec(location.search); return r ? decodeURIComponent(r[1]) : null; }
+      // সময়-অঞ্চল → সেই দেশের ভাষা (যে দেশ নেই সেখানে ইংরেজি)
+      var ZONES = {
+        bn: "Asia/Dhaka Asia/Dacca", hi: "Asia/Kolkata Asia/Calcutta", ur: "Asia/Karachi", ne: "Asia/Kathmandu Asia/Katmandu",
+        si: "Asia/Colombo", my: "Asia/Yangon Asia/Rangoon", ja: "Asia/Tokyo", ko: "Asia/Seoul Asia/Pyongyang",
+        "zh-CN": "Asia/Shanghai Asia/Chongqing Asia/Chungking Asia/Harbin Asia/Urumqi Asia/Kashgar PRC",
+        "zh-TW": "Asia/Taipei Asia/Hong_Kong Asia/Macau", th: "Asia/Bangkok", vi: "Asia/Ho_Chi_Minh Asia/Saigon",
+        id: "Asia/Jakarta Asia/Pontianak Asia/Makassar Asia/Jayapura", ms: "Asia/Kuala_Lumpur Asia/Kuching Asia/Brunei",
+        tl: "Asia/Manila", km: "Asia/Phnom_Penh", lo: "Asia/Vientiane", mn: "Asia/Ulaanbaatar", fa: "Asia/Tehran Asia/Kabul",
+        ar: "Asia/Riyadh Asia/Dubai Asia/Qatar Asia/Kuwait Asia/Baghdad Asia/Bahrain Asia/Muscat Asia/Aden Asia/Amman Asia/Beirut Asia/Damascus Asia/Gaza Africa/Cairo Africa/Khartoum Africa/Tripoli Africa/Tunis Africa/Algiers Africa/Casablanca Africa/Nouakchott",
+        iw: "Asia/Jerusalem Asia/Tel_Aviv", tr: "Europe/Istanbul Asia/Istanbul",
+        ru: "Europe/Moscow Europe/Volgograd Europe/Samara Europe/Kaliningrad Europe/Minsk Asia/Yekaterinburg Asia/Omsk Asia/Novosibirsk Asia/Krasnoyarsk Asia/Irkutsk Asia/Yakutsk Asia/Vladivostok Asia/Magadan Asia/Almaty",
+        uk: "Europe/Kiev Europe/Kyiv", uz: "Asia/Tashkent Asia/Samarkand", az: "Asia/Baku", ka: "Asia/Tbilisi", hy: "Asia/Yerevan",
+        pl: "Europe/Warsaw", cs: "Europe/Prague", sk: "Europe/Bratislava", hu: "Europe/Budapest", ro: "Europe/Bucharest Europe/Chisinau",
+        bg: "Europe/Sofia", el: "Europe/Athens", sr: "Europe/Belgrade", hr: "Europe/Zagreb", sl: "Europe/Ljubljana",
+        lt: "Europe/Vilnius", lv: "Europe/Riga", et: "Europe/Tallinn", fi: "Europe/Helsinki", sv: "Europe/Stockholm",
+        no: "Europe/Oslo", da: "Europe/Copenhagen", is: "Atlantic/Reykjavik", nl: "Europe/Amsterdam Europe/Brussels",
+        de: "Europe/Berlin Europe/Vienna Europe/Zurich Europe/Busingen", fr: "Europe/Paris Europe/Brussels Europe/Luxembourg Europe/Monaco Africa/Dakar Africa/Abidjan",
+        it: "Europe/Rome", pt: "Europe/Lisbon America/Sao_Paulo America/Bahia America/Fortaleza America/Recife America/Manaus America/Belem Africa/Luanda Africa/Maputo",
+        es: "Europe/Madrid Atlantic/Canary America/Mexico_City America/Monterrey America/Tijuana America/Cancun America/Merida America/Bogota America/Lima America/Santiago America/Argentina/Buenos_Aires America/Buenos_Aires America/Caracas America/Guayaquil America/La_Paz America/Asuncion America/Montevideo America/Havana America/Santo_Domingo America/Guatemala America/Tegucigalpa America/El_Salvador America/Managua America/Costa_Rica America/Panama",
+        sw: "Africa/Nairobi Africa/Dar_es_Salaam", am: "Africa/Addis_Ababa"
+      };
+      function auto() {
+        var prefs = (navigator.languages || [navigator.language || "en"]).map(function (x) { return String(x).toLowerCase(); });
+        var base = prefs.map(function (x) { return x.split("-")[0]; });
+        if (base.indexOf("bn") >= 0) return "bn";                     // বাংলা জানেন: সবসময় বাংলা
+        var tz = arg("tz"); try { tz = tz || Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { tz = tz || ""; }
+        for (var L in ZONES) {
+          if ((" " + ZONES[L] + " ").indexOf(" " + tz + " ") < 0) continue;
+          if (L === "bn") return "bn";                                 // বাংলাদেশে: বাংলা
+          if (base.indexOf(L.split("-")[0]) >= 0 || (L === "iw" && base.indexOf("he") >= 0)) return L;   // সেই দেশের ভাষা জানেন
+        }
+        var first = base[0] || "en";                                   // অন্য দেশে থাকলেও নিজের ভাষার ব্রাউজার
+        if (first === "zh") return /tw|hk|mo|hant/.test(prefs[0]) ? "zh-TW" : "zh-CN";
+        if (first === "he") return "iw";
+        if (first === "fil") return "tl";
+        if (first === "nb" || first === "nn") return "no";
+        return /^[a-z]{2,3}$/.test(first) ? first : "en";
+      }
+      var detected = auto();
+      var want = arg("lang") || l || detected;
+      if (!/^[a-z]{2,3}(-[A-Z]{2})?$/.test(want)) want = "bn";
+      window.JOSNA_AUTO_LANG = detected;
+      window.JOSNA_LANG = want;
+      if (/^(bn|en|hi|es)$/.test(want)) { d.lang = want; return; }
+      // যন্ত্র-অনুবাদ: পাতা ইংরেজিতে সাজিয়ে Google অনুবাদ করে; শেষ না হওয়া পর্যন্ত (সর্বোচ্চ ১.৫ সেকেন্ড) পাতা লুকানো
+      d.lang = "en";
+      d.dataset.mt = want;
+      d.classList.add("mt-wait");
+      document.cookie = "googtrans=/en/" + want + "; path=/; SameSite=Lax";
+      setTimeout(function () { if (d.classList.contains("mt-wait")) d.classList.remove("mt-wait"); }, 1500);
+      // অনুবাদকটা এখনই নামানো শুরু — পাতার বাকিটা আসার অপেক্ষা না করে (সময় বাঁচে)
+      ["https://translate.googleapis.com", "https://translate-pa.googleapis.com", "https://www.gstatic.com"].forEach(function (h) {
+        var k = document.createElement("link"); k.rel = "preconnect"; k.href = h; k.crossOrigin = ""; document.head.appendChild(k);
+      });
+      window.josnaGoogleInit = function () { window.JOSNA_GT_READY = true; };
+      var sc = document.createElement("script");
+      sc.src = "https://translate.google.com/translate_a/element.js?cb=josnaGoogleInit";
+      sc.async = true;
+      sc.onerror = function () { window.JOSNA_GT_FAILED = true; if (d.classList.contains("mt-wait")) d.classList.remove("mt-wait"); };
+      document.head.appendChild(sc);
+    })();
+  </script>

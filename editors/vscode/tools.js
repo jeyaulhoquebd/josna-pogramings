@@ -204,7 +204,85 @@ function activateTools(context, server, env) {
     });
   }
 
+  // ── পেস্ট করা পাইথন কোড → জোছনা; টাইপের সময় বাঁকা উদ্ধৃতিচিহ্ন সোজা ──
+  const CURLY = {};   // বাঁকা উদ্ধৃতিচিহ্ন (বিজয়, অভ্র, মোবাইল) → সোজা; josna/typing_fix.py এর সাথে একই তালিকা
+  for (const c of "“”„‟〝〞＂") CURLY[c] = '"';
+  for (const c of "‘’‚‛＇") CURLY[c] = "'";
+  // লাইনের এই অংশ পর্যন্ত কোথায় আছি: "code", "#" (মন্তব্য), অথবা খোলা লেখার (স্ট্রিং) উদ্ধৃতিচিহ্ন
+  function quoteState(text) {
+    let q = null;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) { if (c === "\\") { i++; continue; } if (c === q) q = null; }
+      else if (c === '"' || c === "'") q = c;
+      else if (c === "#") return "#";
+    }
+    return q || "code";
+  }
+  // সোজা করা উচিত? কোডে হলে হ্যাঁ (লেখা খোলে); লেখার ভিতরে একই ধরনের হলে হ্যাঁ (লেখা বন্ধ করে —
+  // বিজয় খোলা আর বন্ধ দুটোতেই ” দেয়)। অন্য ধরনেরটা লেখার ভিতরে থাকলে সেটা লেখারই অংশ, তাই থাকে।
+  function straighten(before, ch) { const s = quoteState(before); return s === "code" || s === CURLY[ch]; }
+  const PY_HINT = /(^|\n)[ \t]*(def |class |import |from |print[(]|for [A-Za-z_]+ in |while |if .*:|return )/;
+  let busy = false;
+  async function onEdit(e) {
+    const doc = e.document;
+    if (doc.languageId !== "josna" || busy || e.contentChanges.length !== 1) return;
+    if (e.reason === vscode.TextDocumentChangeReason.Undo || e.reason === vscode.TextDocumentChangeReason.Redo) return;
+    const ch = e.contentChanges[0];
+    const cfg = vscode.workspace.getConfiguration("josna");
+    if (ch.text.length === 1 && CURLY[ch.text] && cfg.get("fixQuotes", true)) {
+      const line = doc.lineAt(ch.range.start.line).text.slice(0, ch.range.start.character);
+      if (!straighten(line, ch.text)) return;
+      const edit = new vscode.WorkspaceEdit();
+      edit.replace(doc.uri, new vscode.Range(ch.range.start, ch.range.start.translate(0, 1)), CURLY[ch.text]);
+      busy = true;
+      try { await vscode.workspace.applyEdit(edit); } finally { busy = false; }
+      return;
+    }
+    const mode = cfg.get("convertPastedPython", "ask");
+    if (mode === "never" || ch.text.length < 6 || !PY_HINT.test(ch.text)) return;
+    const clip = (await vscode.env.clipboard.readText()).replace(/\r/g, "");
+    if (clip.trim() !== ch.text.replace(/\r/g, "").trim()) return;   // টাইপ নয়, পেস্ট হলে তবেই
+    const reply = await ask({ op: "paste", source: ch.text, path: doc.uri.fsPath });
+    if (!reply || !reply.python || reply.text === ch.text) return;
+    const start = ch.range.start;
+    const end = doc.positionAt(doc.offsetAt(start) + ch.text.length);
+    if (doc.getText(new vscode.Range(start, end)) !== ch.text) return;
+    let choice = "রূপান্তর করো";
+    if (mode !== "always") {
+      choice = await vscode.window.showInformationMessage("পেস্ট করা কোডটা পাইথন মনে হচ্ছে — জোছনায় (বাংলা কিওয়ার্ডে) রূপান্তর করব?",
+        "রূপান্তর করো", "সবসময় করো", "আর জিজ্ঞেস কোরো না");
+      if (choice === "সবসময় করো") await cfg.update("convertPastedPython", "always", vscode.ConfigurationTarget.Global);
+      if (choice === "আর জিজ্ঞেস কোরো না") await cfg.update("convertPastedPython", "never", vscode.ConfigurationTarget.Global);
+    }
+    if (choice !== "রূপান্তর করো" && choice !== "সবসময় করো") return;
+    if (doc.getText(new vscode.Range(start, end)) !== ch.text) return;
+    const edit = new vscode.WorkspaceEdit();
+    edit.replace(doc.uri, new vscode.Range(start, end), reply.text);
+    busy = true;
+    try { await vscode.workspace.applyEdit(edit); } finally { busy = false; }
+  }
+
+  // ── বোর্ড আর .exe এর জন্য বানানো ──
+  function buildFor(flag, label) {
+    return async (uri) => {
+      const file = uri && uri.fsPath ? uri.fsPath : vscode.window.activeTextEditor && vscode.window.activeTextEditor.document.fileName;
+      if (!file || !file.endsWith(".jn")) { vscode.window.showWarningMessage(`একটি .jn ফাইল খুলে তারপর ${label} বানান।`); return; }
+      const doc = vscode.workspace.textDocuments.find((d) => d.fileName === file);
+      if (doc && doc.isDirty) await doc.save();
+      let terminal = vscode.window.terminals.find((t) => t.name === "জোছনা");
+      if (!terminal) terminal = vscode.window.createTerminal({ name: "জোছনা", env: { PYTHONIOENCODING: "utf-8" } });
+      terminal.show();
+      const py = env && env.pythonCommand ? env.pythonCommand() : "python";
+      terminal.sendText(`cd "${path.dirname(file)}"; ${py} -m josna build "${path.basename(file)}" ${flag}`);
+    };
+  }
+
   context.subscriptions.push(
+    vscode.workspace.onDidChangeTextDocument((e) => { onEdit(e).catch(() => {}); }),
+    vscode.commands.registerCommand("josna.buildArduino", buildFor("--arduino", "Arduino প্রোগ্রাম")),
+    vscode.commands.registerCommand("josna.buildMicropython", buildFor("--micropython", "MicroPython ফাইল")),
+    vscode.commands.registerCommand("josna.buildExe", buildFor("--exe", ".exe")),
     vscode.languages.registerDefinitionProvider(selector, definition),
     vscode.languages.registerReferenceProvider(selector, references),
     vscode.languages.registerRenameProvider(selector, rename),

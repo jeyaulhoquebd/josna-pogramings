@@ -21,11 +21,16 @@ USAGE = """জোছনা প্রোগ্রামিং ভাষা {versi
   josna test [পথ...]             test_*.jn / পরীক্ষা_*.jn ফাইলের পরীক্ষা চালাও
         -q                         শুধু ব্যর্থগুলো দেখাও
   josna build [উৎস] -o গন্তব্য     পুরো প্রোজেক্ট সাধারণ পাইথনে রূপান্তর করো
+  josna build ফাইল.jn --exe       পাইথন ছাড়াই চলে এমন একটি প্রোগ্রাম (.exe) বানাও
+        --জানালা                    কালো কনসোল ছাড়া (জানালা/খেলা অ্যাপের জন্য)
+  josna build ফাইল.jn --micropython  ESP32 / Raspberry Pi Pico বোর্ডের জন্য
+  josna build ফাইল.jn --arduino   Arduino (Uno, Nano, Mega, ESP32) এর C++ (.ino)
+        --বোর্ড arduino:avr:uno --পোর্ট COM3   arduino-cli থাকলে কম্পাইল করে বোর্ডে তোলে
   josna new নাম                  নতুন প্রোজেক্ট তৈরি করো
   josna jupyter                  Jupyter এ "জোছনা" কার্নেল ইনস্টল করো
   josna শেখো [নম্বর]             বাংলায় প্রোগ্রামিং ও এআই শেখার পাঠ (josna learn)
         --কপি                      পাঠের ফাইল এই ফোল্ডারে কপি করো
-  josna অনুশীলন [নম্বর]          ২০টি সমস্যা, নিজে থেকে নম্বর দেয় (josna practice)
+  josna অনুশীলন [নম্বর]          ৩৫টি সমস্যা (DSA সহ), নিজে থেকে নম্বর দেয় (josna practice)
         --ইঙ্গিত / --সমাধান           সাহায্য বা একটি সমাধান
   josna যাচাই [নম্বর|ফাইল]        অনুশীলনের সমাধান যাচাই করো (josna grade)
   josna install নাম|ফোল্ডার|zip     জোছনার প্যাকেজ বসাও (josna বসাও); শুধু install = josna.json এর সব
@@ -44,6 +49,8 @@ USAGE = """জোছনা প্রোগ্রামিং ভাষা {versi
   josna --python ফাইল.jn         রূপান্তরিত পাইথন কোড দেখাও
   josna --debug ...              পূর্ণ পাইথন traceback সহ চালাও
   josna --en ...                 আউটপুটে ইংরেজি সংখ্যা ও True/False দেখাও
+  josna --কঠোর ফাইল.jn           ধরনের ইঙ্গিত (ক: পূর্ণসংখ্যা) চলার সময় যাচাই করো
+                                 (অথবা ফাইলের শুরুতে লিখুন:  # জোছনা: কঠোর_ধরন)
   josna --version                সংস্করণ দেখাও
 
 josna ইনস্টল না করে থাকলে "josna" এর জায়গায় "python -m josna" লিখুন।
@@ -105,6 +112,34 @@ def _cmd_test(args):
 
 def _cmd_build(args):
     from .builder import build
+    flags = {a for a in args if a in ("--exe", "--micropython", "--arduino", "--জানালা", "--windowed")}
+    if flags & {"--exe", "--micropython", "--arduino"}:
+        from . import native
+        rest = [a for a in args if a not in flags]
+        opts = {}
+        for key in ("--বোর্ড", "--board", "--পোর্ট", "--port"):
+            if key in rest:
+                i = rest.index(key)
+                opts[key.strip("-")] = rest[i + 1] if i + 1 < len(rest) else None
+                rest = rest[:i] + rest[i + 2:]
+        if "--arduino" in flags:
+            from .arduino import build_arduino
+            if not rest:
+                _eprint("ব্যবহার:  josna build আলো.jn --arduino [--বোর্ড arduino:avr:uno --পোর্ট COM3]")
+                return 2
+            return build_arduino(rest[0], "arduino", opts.get("বোর্ড") or opts.get("board"),
+                                 opts.get("পোর্ট") or opts.get("port"))
+        out = None
+        if "-o" in rest:
+            i = rest.index("-o")
+            out = rest[i + 1] if i + 1 < len(rest) else None
+            rest = rest[:i] + rest[i + 2:]
+        if not rest:
+            _eprint("ব্যবহার:  josna build প্রোগ্রাম.jn --exe   অথবা   josna build প্রোগ্রাম.jn --micropython")
+            return 2
+        if "--micropython" in flags:
+            return native.build_micropython(rest[0], out or "micropython")
+        return native.build_exe(rest[0], out or "dist", windowed=bool(flags & {"--জানালা", "--windowed"}))
     out = "build"
     rest = []
     i = 0
@@ -327,9 +362,11 @@ def main(argv=None):
     args = list(sys.argv[1:] if argv is None else argv)
     debug = bool(os.environ.get("JOSNA_DEBUG"))
 
-    while args and args[0] in ("--debug", "--en"):
+    while args and args[0] in ("--debug", "--en", "--কঠোর", "--strict"):
         if args[0] == "--debug":
             debug = True
+        elif args[0] in ("--কঠোর", "--strict"):
+            os.environ["JOSNA_STRICT_TYPES"] = "1"   # ধরনের ইঙ্গিত চলার সময় যাচাই
         else:
             from .output import set_bangla
             set_bangla(False)
@@ -347,8 +384,8 @@ def main(argv=None):
             _eprint("ত্রুটি: --python এর পরে একটি .jn ফাইলের নাম দিন।")
             return 2
         from .files import read_source
-        from .translator import translate
-        sys.stdout.write(translate(read_source(args[1])))
+        from .translator import to_python_source
+        sys.stdout.write(to_python_source(read_source(args[1])))
         return 0
 
     if args and args[0] in COMMANDS and not os.path.isfile(args[0]):

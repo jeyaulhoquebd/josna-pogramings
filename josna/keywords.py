@@ -14,14 +14,25 @@ NFKC করে তুলনা করে। এতে "য়", "ড়" এর 
 মিলে যায়।
 """
 
+import re
 import unicodedata
+
+# চন্দ্রবিন্দু (ঁ) কার-চিহ্নের আগে বা পরে — দুইভাবেই টাইপ করা যায় ("খোঁজো" / "খঁোজো")।
+# দেখতে একই, কিন্তু কম্পিউটারের কাছে আলাদা নাম; তাই সবসময় কারের পরে বসিয়ে মেলানো হয়।
+_CANDRABINDU = re.compile("\u0981([\u09be-\u09cc\u09d7])")
+
+
+def normalize_word(word: str) -> str:
+    return _CANDRABINDU.sub(lambda m: m.group(1) + "\u0981", unicodedata.normalize("NFKC", word))
 
 
 def _nfkc(table):
-    return {unicodedata.normalize("NFKC", k): v for k, v in table.items()}
+    return {normalize_word(k): v for k, v in table.items()}
 
 
 KEYWORDS = _nfkc({
+    # জোছনার নিজস্ব: সমান্তরাল লুপ (josna/transform.py আসল অর্থে বদলায়)
+    "সমান্তরালে": "@ __josna_parallel__",
     # শর্ত
     "যদি": "if",
     "নাহলেযদি": "elif",
@@ -74,7 +85,7 @@ KEYWORDS = _nfkc({
 
 # একাধিক শব্দের কিওয়ার্ড। শব্দগুলোর মাঝে শুধু স্পেস বা ট্যাব থাকতে পারে।
 PHRASES = {
-    tuple(unicodedata.normalize("NFKC", w) for w in words): py
+    tuple(normalize_word(w) for w in words): py
     for words, py in {
         ("না", "হলে", "যদি"): "elif",
         ("নাহলে", "যদি"): "elif",

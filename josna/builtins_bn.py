@@ -10,6 +10,7 @@ import sys
 import unicodedata
 
 from . import output
+from . import speed as _speed
 
 
 def _input(prompt=""):
@@ -58,6 +59,9 @@ _RAW = {
     # অক্ষর
     "অক্ষর": chr,
     "অক্ষরকোড": ord,
+    # গতি (@দ্রুত — josna/speed.py)
+    "দ্রুত": _speed.fast,
+    "সমান্তরাল_পরিসর": _speed.prange,
     # বস্তু পরীক্ষা
     "উদাহরণকিনা": isinstance,
     "বৈশিষ্ট্যআছে": hasattr,
@@ -79,8 +83,10 @@ _RAW = {
     "এখনওবানানোহয়নি": NotImplementedError,
 }
 
+from .keywords import normalize_word  # noqa: E402
+
 BN_BUILTINS = {
-    unicodedata.normalize("NFKC", name): value
+    normalize_word(name): value
     for name, value in _RAW.items()
     if value is not None
 }
@@ -90,3 +96,9 @@ def install():
     """বাংলা নামগুলো পাইথনের builtins এ যোগ করে।"""
     for name, value in BN_BUILTINS.items():
         setattr(builtins, name, value)
+    # জোছনার নিজস্ব নিয়মের (transform.py) চলার সময়ের সাহায্যকারী
+    from . import transform
+    builtins.__josna_run_parallel__ = transform.run_parallel
+    builtins.__josna_check_arg__ = transform.check_arg
+    builtins.__josna_check_return__ = transform.check_return
+    builtins.__josna_check_var__ = transform.check_var

@@ -20,7 +20,8 @@ HEADER = "import josna.auto  # জোছনা রানটাইম: বাং�
 
 def to_python(source: str) -> str:
     """জোছনা সোর্স থেকে একা চলতে পারে এমন পাইথন সোর্স।"""
-    lines = translate(source).splitlines(keepends=True)
+    from .translator import to_python_source
+    lines = to_python_source(source).splitlines(keepends=True)
     insert_at = 0
     for i, line in enumerate(lines):
         stripped = line.strip()

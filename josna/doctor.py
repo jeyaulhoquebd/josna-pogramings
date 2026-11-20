@@ -18,7 +18,11 @@ _OPTIONAL = [
     ("matplotlib", "matplotlib", "গ্রাফ আঁকা"),
     ("ipykernel", "ipykernel", "Jupyter নোটবুকে জোছনা"),
     ("jedi", "jedi", "VS Code এ numpy সহ পাইথন লাইব্রেরির সাজেশন"),
-    ("torch", "torch", "ডিপ লার্নিং (PyTorch)"),
+    ("torch", "torch", "ডিপ লার্নিং — গভীর_শিক্ষা (PyTorch)"),
+    ("numba", "numba", "@দ্রুত — কাজ মেশিন কোডে কম্পাইল, প্রায় C এর গতি"),
+    ("transformers", "transformers", "তৈরি এআই মডেল — ট্রান্সফর্মার (অনুবাদ, সারাংশ, শূন্যস্থান)"),
+    ("anthropic", "anthropic", "Claude এআই — চ্যাট, এজেন্ট আর এডিটরের সহকারী"),
+    ("PyInstaller", "pyinstaller", "josna build --exe — পাইথন ছাড়াই চলে এমন প্রোগ্রাম"),
 ]
 
 
@@ -36,6 +40,32 @@ def _bad(msg, fix=None):
     print(f"  ✗ {msg}")
     if fix:
         print(f"      সমাধান: {fix}")
+
+
+def _ai_hardware() -> None:
+    """এআই কোথায় চলবে: NVIDIA/Apple/AMD GPU নাকি CPU।"""
+    import os
+    _ok(f"CPU: {os.cpu_count()} থ্রেড — সব এআই কাজ CPU তে চলে")
+    if importlib.util.find_spec("torch") is None:
+        _warn("PyTorch নেই, তাই GPU দেখা হয়নি", "pip install torch --index-url https://download.pytorch.org/whl/cpu")
+        return
+    try:
+        import torch
+        if torch.cuda.is_available():
+            _ok(f"NVIDIA GPU: {torch.cuda.get_device_name(0)} — গভীর_শিক্ষা নিজেই এটা ব্যবহার করবে")
+            return
+        if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
+            _ok("Apple GPU (Metal) — গভীর_শিক্ষা নিজেই এটা ব্যবহার করবে")
+            return
+    except Exception as e:  # noqa: BLE001
+        _warn(f"PyTorch চালু করা যায়নি: {e}")
+        return
+    if importlib.util.find_spec("torch_directml") is not None:
+        _ok("DirectML পাওয়া গেছে — Windows এ AMD/Intel GPU ব্যবহার হবে")
+    elif sys.platform == "win32":
+        _warn("NVIDIA GPU নেই; AMD/Intel GPU ব্যবহার করতে পারেন (পরীক্ষামূলক)", "pip install torch-directml")
+    else:
+        _warn("GPU পাওয়া যায়নি — CPU তেই চলবে (ছোট মডেলের জন্য যথেষ্ট)")
 
 
 def run_doctor() -> int:
@@ -69,6 +99,9 @@ def run_doctor() -> int:
             _ok(f"{pip_name} — {purpose}")
         else:
             _warn(f"{pip_name} নেই — {purpose}", f"pip install {pip_name}")
+
+    print("\nএআই চালানোর যন্ত্র:")
+    _ai_hardware()
 
     print("\nএডিটর:")
     code = shutil.which("code")

@@ -145,6 +145,8 @@ def format_source(source: str) -> str:
     if source.startswith("﻿"):
         source = source[1:]
     source = source.replace("\r\n", "\n").replace("\r", "\n")
+    from .typing_fix import normalize
+    source, _ = normalize(source)  # josna fmt বাঁকা উদ্ধৃতিচিহ্ন, বিসর্গ-কোলন ইত্যাদি স্থায়ীভাবে ঠিক করে
     python = translate(source)
     try:
         original_ast = ast.dump(ast.parse(python))

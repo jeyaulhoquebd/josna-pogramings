@@ -19,3 +19,4 @@ video/**/*.wav
 video/**/*.mp3
 video/**/*.webm
 video/**/*.mov
+.wrangler/

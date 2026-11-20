@@ -343,3 +343,4 @@ table.vars tr.changed td.name::after { content: " ✎"; color: var(--accent); fo
 }
 #panel > .term-input, #panel > .ai-input { order: 10; }  /* সবসময় প্যানেলের নিচে */
 .lesson { display: block; }  /* উপরের all: unset এর পরে আবার block (নইলে পাশাপাশি বসে যায়) */
+#modal #m-text { white-space: pre-wrap; max-height: 50vh; overflow: auto; }  /* কোডের নমুনা লাইন ধরে দেখানো */

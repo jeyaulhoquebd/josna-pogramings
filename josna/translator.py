@@ -14,10 +14,11 @@
 
 from __future__ import annotations
 
+import ast
 import linecache
 import unicodedata
 
-from .keywords import ALIASES, KEYWORDS, PHRASE_HEADS, PHRASE_MAX, PHRASES
+from .keywords import ALIASES, KEYWORDS, PHRASE_HEADS, PHRASE_MAX, PHRASES, normalize_word
 
 _ZERO_WIDTH = {"‌", "‍"}  # ZWNJ, ZWJ — বাংলা টাইপিংয়ে প্রায়ই আসে
 _DIGITS = set("0123456789০১২৩৪৫৬৭৮৯")
@@ -38,8 +39,8 @@ def _is_ident_part(ch: str) -> bool:
 
 
 def _clean(word: str) -> str:
-    """শূন্য-প্রস্থ অক্ষর বাদ দিয়ে NFKC নরমালাইজ করে।"""
-    return unicodedata.normalize("NFKC", "".join(c for c in word if c not in _ZERO_WIDTH))
+    """শূন্য-প্রস্থ অক্ষর বাদ দিয়ে NFKC নরমালাইজ করে (চন্দ্রবিন্দুর জায়গাও এক নিয়মে)।"""
+    return normalize_word("".join(c for c in word if c not in _ZERO_WIDTH))
 
 
 def _string_end(src: str, i: int) -> int:
@@ -115,6 +116,9 @@ def _scan_string(src: str, i: int, prefix: str):
 
 class _Translator:
     def __init__(self, src: str, track: bool = False):
+        # বাংলা কিবোর্ডের বাঁকা উদ্ধৃতিচিহ্ন, লাইনের শেষের বিসর্গ, ×, ÷ … (এক অক্ষরে এক অক্ষর, তাই অবস্থান একই)
+        from .typing_fix import normalize
+        src, self.typing_fixes = normalize(src)
         self.src = src
         self.n = len(src)
         self.i = 0
@@ -122,9 +126,12 @@ class _Translator:
         # track=True হলে প্রতিটি আউটপুট অংশ মূল কোডের কোথা থেকে এসেছে তা মনে রাখে
         # (এডিটরে ভুলের নিচে ঠিক জায়গায় লাল দাগ দেওয়ার জন্য)
         self.spans: list[tuple[int, int]] | None = [] if track else None
+        self.out_len = 0
+        self.pipes: list[int] = []  # |> এর জায়গায় বসানো | এর অবস্থান (আউটপুটে)
 
     def emit(self, text: str, start: int, end: int):
         self.out.append(text)
+        self.out_len += len(text)
         if self.spans is not None:
             self.spans.append((start, end))
 
@@ -145,6 +152,11 @@ class _Translator:
                 self._number()
             elif _is_ident_start(ch):
                 self._word()
+            elif ch == "|" and src.startswith("|>", self.i):
+                # পাইপলাইন: ক |> চ  →  চ(ক)   (transform.py তে আসল রূপ)
+                self.pipes.append(self.out_len)
+                self.emit("|", start, start + 2)
+                self.i += 2
             elif ch == "।":
                 self.emit(";", start, start + 1)
                 self.i += 1
@@ -310,6 +322,27 @@ def translate_with_map(source: str):
     return python, SourceMap(source, python, t.spans, t.out)
 
 
+def to_python_tree(source: str, filename: str = "<জোছনা>", mode: str = "exec"):
+    """জোছনা কোড → (পাইথন লেখা, AST বা None)। জোছনার নিজস্ব নিয়ম (|>, সমান্তরালে, কঠোর ধরন)
+    থাকলে AST বদলানো থাকে; না থাকলে None (সরাসরি লেখাটাই চালানো যায়)।"""
+    from . import transform
+    t = _Translator(source)
+    python = t.run()
+    if not transform.needs_transform(source, t.pipes):
+        return python, None
+    tree = ast.parse(python, filename, mode)
+    pipes = transform._pipe_positions(python, t.pipes)
+    return python, transform.transform(tree, pipes, transform.wants_strict(source), filename)
+
+
+def to_python_source(source: str) -> str:
+    """চালানোর মতো পাইথন লেখা (josna build, --python, Jupyter এর জন্য)।"""
+    if source.startswith("﻿"):
+        source = source[1:]
+    python, tree = to_python_tree(source)
+    return python if tree is None else ast.unparse(tree) + "\n"
+
+
 def compile_source(source: str, filename: str = "<জোছনা>", mode: str = "exec"):
     """জোছনা কোড রূপান্তর করে পাইথন code object বানায়।
 
@@ -319,4 +352,5 @@ def compile_source(source: str, filename: str = "<জোছনা>", mode: str =
     if source.startswith("﻿"):
         source = source[1:]
     linecache.cache[filename] = (len(source), None, source.splitlines(True), filename)
-    return compile(translate(source), filename, mode, dont_inherit=True)
+    python, tree = to_python_tree(source, filename, mode)
+    return compile(python if tree is None else tree, filename, mode, dont_inherit=True)

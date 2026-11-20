@@ -25,6 +25,7 @@ from .runtime import setup
 from .translator import _is_ident_part, translate_with_map
 
 _MODULE_NAMES = {
+    "__josna_parallel__",
     "__name__", "__file__", "__doc__", "__builtins__", "__spec__", "__loader__",
     "__package__", "__path__", "__annotations__", "__dict__", "__debug__",
 }
@@ -81,7 +82,12 @@ def _syntax_problem(e: SyntaxError, path: str, smap) -> Problem:
         if scol >= len(text) and text.strip():  # লাইনের শেষে — শেষ অক্ষরটি দাগাও
             scol = len(text.rstrip()) - 1
         ecol = scol + 1
-    return Problem(path, sline, "error", syntax_message(e), scol, sline, ecol, "syntax")
+    message = syntax_message(e)
+    from .errors import keyword_name_hint
+    hint = keyword_name_hint(smap.source_line(sline))
+    if hint:
+        message += " — " + hint
+    return Problem(path, sline, "error", message, scol, sline, ecol, "syntax")
 
 
 def _bound_names(tree) -> set:
@@ -332,6 +338,10 @@ def _handle(req: dict) -> dict:
     if op == "format":
         from .formatter import format_source
         return {"text": format_source(source)}
+    if op == "paste":
+        from .convert import convert_pasted
+        is_python, text = convert_pasted(source, bool(req.get("bangla_digits", True)))
+        return {"python": is_python, "text": text}
     if op == "convert":
         from .convert import ConvertError, python_to_josna
         try:

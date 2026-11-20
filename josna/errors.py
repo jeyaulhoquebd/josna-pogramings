@@ -25,6 +25,7 @@ def bn_num(n) -> str:
 
 _TYPE_NAMES = {
     "SyntaxError": "বাক্যগঠন-ত্রুটি",
+    "JosnaSyntaxError": "জোছনার-নিয়ম-ত্রুটি",
     "IndentationError": "ইন্ডেন্টেশন-ত্রুটি",
     "TabError": "ট্যাব-ত্রুটি",
     "NameError": "নাম-ত্রুটি",
@@ -356,7 +357,7 @@ def format_error(exc, tb=None, debug: bool = False) -> str:
         lines.append(f"{_type_label(exc)}: {bn or raw}")
         if bn:
             lines.append(f"  (মূল বার্তা: {raw})")
-        hint = _syntax_hint(raw)
+        hint = _syntax_hint(raw, linecache.getline(exc.filename, exc.lineno) if exc.filename and exc.lineno else "")
         if hint:
             lines.append(f"পরামর্শ: {hint}")
         lines += _example_lines(exc)
@@ -386,7 +387,24 @@ def format_error(exc, tb=None, debug: bool = False) -> str:
     return "\n".join(lines) + "\n"
 
 
-def _syntax_hint(raw: str):
+_ASSIGNED_NAME = re.compile(r"(?<![\wঀ-৿])([^\W\d০-৯][\wঀ-৿]*)\s*=(?!=)")
+
+
+def keyword_name_hint(line: str):
+    """লাইনে কোনো কিওয়ার্ডকে চলক বা প্যারামিটারের নাম হিসেবে ব্যবহার করা হয়েছে কিনা (যেমন কাজ=৫)।"""
+    from .keywords import normalize_word
+    for m in _ASSIGNED_NAME.finditer(line or ""):
+        word = normalize_word(m.group(1))
+        if word in KEYWORDS and not KEYWORDS[word].startswith("@"):
+            return (f"'{word}' জোছনার নিজের শব্দ ({KEYWORDS[word]}) — চলক বা প্যারামিটারের নাম হিসেবে দেওয়া যায় না। "
+                    f"অন্য নাম দিন, যেমন '{word}_মান'।")
+    return None
+
+
+def _syntax_hint(raw: str, line: str = ""):
+    hint = keyword_name_hint(line)
+    if hint:
+        return hint
     if raw.startswith("expected ':'"):
         return "যদি, নাহলে, প্রতিটি, যতক্ষণ, কাজ, শ্রেণী — এদের লাইনের শেষে কোলন (:) দিতে হয়।"
     if "indent" in raw:

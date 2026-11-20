@@ -176,3 +176,45 @@ def check_equivalent(python_source: str, josna_source: str):
     if original != again:
         return "ফেরত আনা কোড মূল কোডের সাথে এক নয়"
     return None
+
+
+# ───────────── পেস্ট করা কোড পাইথন কিনা ─────────────
+_PY_HINTS = ("def ", "class ", "import ", "from ", "print(", "return", "for ", "while ", "if ", "elif ", "else:",
+             "try:", "except", "with ", "lambda", "True", "False", "None", "len(", "range(", "input(")
+
+
+def looks_like_python(text: str) -> bool:
+    """এডিটরে পেস্ট করা লেখা কি পাইথন কোড (জোছনা নয়)? সন্দেহ থাকলে মিথ্যা।"""
+    import textwrap
+    from .keywords import KEYWORDS
+    stripped = textwrap.dedent(text).strip()
+    if len(stripped) < 6 or "\n" not in stripped and not any(h in stripped for h in ("print(", "import ", "def ")):
+        return False
+    if any(word in stripped for word in KEYWORDS if len(word) > 2 and not word.isascii()):
+        return False  # বাংলা কিওয়ার্ড আছে — এটা জোছনাই
+    hits = sum(1 for h in _PY_HINTS if h in stripped)
+    if hits < 1:
+        return False
+    try:
+        ast.parse(stripped)
+    except SyntaxError:
+        return False
+    return True
+
+
+def convert_pasted(text: str, bangla_digits: bool = False):
+    """(পাইথন_কিনা, রূপান্তরিত লেখা)। পাইথন না হলে বা রূপান্তর না হলে (মিথ্যা, মূল লেখা)।"""
+    if not looks_like_python(text):
+        return False, text
+    import textwrap
+    indent = text[:len(text) - len(text.lstrip(" \t"))] if text.strip() else ""
+    body = textwrap.dedent(text)
+    try:
+        converted = python_to_josna(body, bangla_digits=bangla_digits)
+    except ConvertError:
+        return False, text
+    if indent and "\n" not in text.strip():
+        converted = indent + converted.lstrip()
+    if not text.endswith("\n"):
+        converted = converted.rstrip("\n")
+    return True, converted

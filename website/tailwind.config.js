@@ -3,7 +3,7 @@
 const token = (name) => `rgb(var(--${name}) / <alpha-value>)`;
 
 module.exports = {
-  content: ["./src/**/*.html", "./assets/script.js"],
+  content: ["./src/**/*.html", "./src/**/*.js", "./assets/script.js"],
   darkMode: ["class", '[data-theme="dark"]'],
   theme: {
     extend: {

@@ -2,7 +2,7 @@
 //   * ডিবাগার — ব্রেকপয়েন্ট (F9), ধাপে ধাপে চালানো (F10/F11), চলকের মান
 //   * কোড চলার ছবি — পুরো প্রোগ্রাম চালিয়ে প্রতিটি ধাপ সামনে-পিছনে দেখা
 //   * এআই সহকারী — ভুল বুঝিয়ে বলা, ইঙ্গিত দেওয়া (পুরো সমাধান নয়)
-//   * অনুশীলন — ২০টি সমস্যা, এক ক্লিকে যাচাই
+//   * অনুশীলন — ৩৫টি সমস্যা (DSA সহ), এক ক্লিকে যাচাই
 // app.js শুরু হওয়ার পর JosnaTools.init(ctx) ডাকে; ctx এ এডিটরের দরকারি কাজগুলো থাকে।
 window.JosnaTools = (function () {
   "use strict";
@@ -14,6 +14,7 @@ window.JosnaTools = (function () {
 
   T.init = function (ctx) {
     C = ctx;
+    setupPaste();
     setupBreakpoints();
     setupDebugBar();
     setupViz();
@@ -123,6 +124,85 @@ window.JosnaTools = (function () {
       }
       card.appendChild(t);
       box.appendChild(card);
+    });
+  }
+
+  // ───────────────────── পেস্ট: পাইথন কোড → জোছনা, আর বাঁকা উদ্ধৃতিচিহ্ন সোজা ─────────────────────
+  const CURLY = {};   // বাঁকা উদ্ধৃতিচিহ্ন (বিজয়, অভ্র, মোবাইল) → সোজা; josna/typing_fix.py এর সাথে একই তালিকা
+  for (const c of "“”„‟〝〞＂") CURLY[c] = '"';
+  for (const c of "‘’‚‛＇") CURLY[c] = "'";
+  // লাইনের এই অংশ পর্যন্ত কোথায় আছি: "code", "#" (মন্তব্য), অথবা খোলা লেখার (স্ট্রিং) উদ্ধৃতিচিহ্ন
+  function quoteState(text) {
+    let q = null;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) { if (c === "\\") { i++; continue; } if (c === q) q = null; }
+      else if (c === '"' || c === "'") q = c;
+      else if (c === "#") return "#";
+    }
+    return q || "code";
+  }
+  // সোজা করা উচিত? কোডে হলে হ্যাঁ (লেখা খোলে); লেখার ভিতরে একই ধরনের হলে হ্যাঁ (লেখা বন্ধ করে —
+  // বিজয় খোলা আর বন্ধ দুটোতেই ” দেয়)। অন্য ধরনেরটা লেখার ভিতরে থাকলে সেটা লেখারই অংশ, তাই থাকে।
+  function straighten(before, ch) { const s = quoteState(before); return s === "code" || s === CURLY[ch]; }
+  function setupPaste() {
+    const editor = C.editor(), monaco = C.monaco();
+    // বিজয়/অভ্র চালু রেখেই উদ্ধৃতিচিহ্ন: কিবোর্ড ” বা ’ দিলে সেটাকে সোজা " বা ' হিসেবে "টাইপ" করা হয়,
+    // তাই VS Code এর মতোই জোড়া বন্ধ হয় ("" ) আর বন্ধের চিহ্ন দিলে তার উপর দিয়ে চলে যায়।
+    // কিবোর্ড যেটাই হোক: Ctrl+' দিলে ', Ctrl+Shift+' দিলে " (বিজয় Ctrl এর সাথের চাপ বদলায় না)।
+    editor.onKeyDown((ev) => {
+      const tab = C.active(), be = ev.browserEvent;
+      if (!tab || tab.lang !== "josna") return;
+      let text = null;
+      if ((be.ctrlKey || be.metaKey) && !be.altKey && be.code === "Quote") text = be.shiftKey ? '"' : "'";
+      else if (!be.ctrlKey && !be.altKey && !be.metaKey && be.key in CURLY) {
+        const pos = editor.getPosition();
+        if (straighten(editor.getModel().getLineContent(pos.lineNumber).slice(0, pos.column - 1), be.key)) text = CURLY[be.key];
+      }
+      if (text === null) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      editor.trigger("keyboard", "type", { text });
+    });
+    // যে কিবোর্ড keydown এ অক্ষরটা জানায় না (সরাসরি অক্ষর পাঠায়), তার জন্য: বসে যাওয়ার পর সোজা করা
+    editor.onDidChangeModelContent((e) => {
+      const tab = C.active();
+      if (!tab || tab.lang !== "josna" || e.isUndoing || e.isRedoing || e.isFlush) return;
+      const model = editor.getModel();
+      const edits = [];
+      for (const ch of e.changes) {
+        if (ch.text.length !== 1 || !(ch.text in CURLY)) continue;
+        const pos = model.getPositionAt(ch.rangeOffset);
+        if (!straighten(model.getLineContent(pos.lineNumber).slice(0, pos.column - 1), ch.text)) continue;
+        edits.push({ range: new monaco.Range(pos.lineNumber, pos.column, pos.lineNumber, pos.column + 1), text: CURLY[ch.text] });
+      }
+      if (edits.length) setTimeout(() => model.pushEditOperations([], edits, () => null), 0);
+    });
+    editor.onDidPaste(async (e) => {
+      const tab = C.active();
+      if (!tab || tab.lang !== "josna" || C.load("josna-paste-convert", "ask") === "never") return;
+      const model = editor.getModel();
+      const text = model.getValueInRange(e.range);
+      if (text.length < 6 || !/\b(def|print|import|for|while|if|return|class)\b/.test(text)) return;
+      let r;
+      try { r = await C.api("convert/paste", { text, bangla_digits: true }); } catch (err) { return; }
+      if (!r.python || r.text === text) return;
+      const apply = () => {
+        if (model.getValueInRange(e.range) !== text) return;  // এর মধ্যে বদলে গেছে
+        editor.executeEdits("josna-paste", [{ range: e.range, text: r.text }]);
+        editor.pushUndoStop();
+        C.toast("পাইথন কোড জোছনায় রূপান্তর হলো — আগের মতো চাইলে Ctrl+Z");
+      };
+      if (C.load("josna-paste-convert", "ask") === "always") return apply();
+      const choice = await C.dialog({
+        title: "পাইথন কোড মনে হচ্ছে",
+        text: "পেস্ট করা কোডটা জোছনায় (বাংলা কিওয়ার্ডে) রূপান্তর করব?\n\n" + r.text.split("\n").slice(0, 6).join("\n") +
+          (r.text.split("\n").length > 6 ? "\n…" : ""),
+        buttons: [{ id: "yes", label: "রূপান্তর করো", primary: true }, { id: "always", label: "সবসময় করো" },
+          { id: "no", label: "যেমন আছে রাখো" }, { id: "never", label: "আর জিজ্ঞেস কোরো না" }],
+      });
+      if (choice.button === "always" || choice.button === "never") C.store("josna-paste-convert", choice.button);
+      if (choice.button === "yes" || choice.button === "always") apply();
     });
   }
 
