@@ -4,6 +4,8 @@
 * ভুল (error): বাক্যগঠনের ভুল, যেটা থাকলে প্রোগ্রাম চলবেই না।
 * সতর্কতা (warning): এমন নাম যা ফাইলের কোথাও সংজ্ঞায়িত হয়নি, বিল্ট-ইনও নয়
   (সম্ভবত বানান ভুল)। এটা রক্ষণশীল পরীক্ষা: সন্দেহ থাকলে কিছু বলে না।
+* সতর্কতা: মেথডের বাংলা নাম (যেমন `অবস্থান` = `index`) আর তার ইংরেজি নাম একই ফাইলে আলাদা
+  চলক হিসেবে ব্যবহার — জোছনায় দুটো একই নাম, তাই একটির মান অন্যটিকে বদলে দেয়।
 """
 
 from __future__ import annotations
@@ -41,7 +43,7 @@ class Problem:
     col: int = 0
     end_line: int = 0
     end_col: int = 0
-    code: str = ""  # "syntax" বা "undefined-name"
+    code: str = ""  # "syntax", "undefined-name", "type" বা "alias-clash"
 
 
 def _word_end(text: str, col: int) -> int:
@@ -228,6 +230,27 @@ def _type_problems(tree, smap, path) -> list:
     return problems
 
 
+def _alias_clashes(smap, path) -> list:
+    """`অবস্থান = ৫` আর `index = ১০` একই ফাইলে: জোছনায় `অবস্থান` মানেই `index`, তাই দুটো একই চলক।
+
+    ডটের পরের ব্যবহার (`তালিকা.অবস্থান(x)`) স্বাভাবিক, সেটা ধরা হয় না। বিশেষ নাম (`__শুরু__`)
+    আর `অভিভাবক` (super) দুই ভাষাতেই একই জিনিস, তাই সেগুলোও না।
+    """
+    problems, seen = [], set()
+    plain = getattr(smap, "plain_uses", {})
+    for word, py, start, after_dot in getattr(smap, "alias_uses", ()):
+        if after_dot or py in seen or py not in plain or py.startswith("__") or py == "super":
+            continue
+        seen.add(py)
+        line, col = smap.source_pos(start)
+        other, _ = smap.source_pos(plain[py])
+        msg = (f"'{word}' হলো '{py}' এর বাংলা নাম, তাই জোছনায় দুটো একই নাম। এই ফাইলে '{py}' ও আছে "
+               f"(লাইন {bn_num(other)}) — একটির মান অন্যটিকে বদলে দেবে। যেকোনো একটির নাম বদলান।")
+        ecol = _word_end(smap.source_line(line), col)
+        problems.append(Problem(path, line, "warning", msg, col, line, ecol, "alias-clash"))
+    return problems
+
+
 def _innermost_func(outer, target):
     """target (ফেরত) কোন কাজের ভিতরে — ভিতরের কাজের ফেরত বাইরের কাজের নয়।"""
     best = outer
@@ -260,7 +283,9 @@ def check_source(source: str, path: str) -> list:
         typed = _type_problems(tree, smap, path)
     except Exception:  # noqa: BLE001 — ধরনের পরীক্ষা না পারলেও বাকি পরীক্ষা চলবে
         typed = []
+    typed += _alias_clashes(smap, path)
     if _has_star_import(tree):
+        typed.sort(key=lambda p: (p.line, p.col))
         return typed
     own = _bound_names(tree)
     known = own | set(dir(builtins)) | set(BN_BUILTINS) | _MODULE_NAMES

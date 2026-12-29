@@ -26,6 +26,7 @@ import shutil
 import sys
 import tempfile
 import unicodedata
+import urllib.parse
 import urllib.request
 import zipfile
 
@@ -99,7 +100,11 @@ def _safe_extract(zf: zipfile.ZipFile, dest: str) -> None:
     total = 0
     for info in zf.infolist():
         target = os.path.abspath(os.path.join(dest, info.filename))
-        if os.path.commonpath([target, dest]) != dest:
+        try:
+            inside = os.path.commonpath([target, dest]) == dest
+        except ValueError:  # Windows এ অন্য ড্রাইভের পথ (যেমন D:\x) — সেটাও বাইরে
+            inside = False
+        if not inside:
             raise PackageError(f"zip এ সন্দেহজনক পথ আছে: {info.filename}")
         total += info.file_size
         if total > 200 * 1024 * 1024:
@@ -118,12 +123,51 @@ def _package_root(folder: str) -> str:
     raise PackageError(f"প্যাকেজের ভিতরে {MANIFEST} পাওয়া যায়নি।")
 
 
+def _allowed_url(url: str) -> bool:
+    """https:// চলে; সাধারণ http:// শুধু নিজের কম্পিউটারের (localhost) জন্য।
+
+    শুরুর অক্ষর মিলিয়ে দেখা যথেষ্ট নয়: "http://localhost.evil.com" ও "http://localhost" দিয়ে শুরু।
+    তাই ঠিকানা ভেঙে হোস্টের নাম হুবহু মেলানো হয়।
+    """
+    try:
+        parts = urllib.parse.urlsplit(url)
+        host = parts.hostname
+    except ValueError:
+        return False
+    if not host:
+        return False
+    if parts.scheme == "https":
+        return True
+    return parts.scheme == "http" and host in ("localhost", "127.0.0.1", "::1")
+
+
+class _SafeRedirect(urllib.request.HTTPRedirectHandler):
+    """https ঠিকানা যেন পথে সাধারণ http তে ঘুরিয়ে দেওয়া না যায়।"""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not _allowed_url(newurl):
+            raise PackageError("ঠিকানাটি অনিরাপদ (https নয়) জায়গায় পাঠাচ্ছে, তাই নামানো হলো না।")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _split_hash(spec: str):
+    """`https://…/x.zip#sha256=<৬৪ অক্ষর>` থেকে ঠিকানা আর হ্যাশ আলাদা করা (josna.json এর নির্ভরতার জন্য)।"""
+    if spec.startswith(("https://", "http://")) and "#" in spec:
+        url, frag = spec.split("#", 1)
+        for part in frag.split("&"):
+            if part.lower().startswith("sha256="):
+                return url, part[7:].strip()
+        return url, None
+    return spec, None
+
+
 def _download(url: str) -> bytes:
-    if not url.startswith(("https://", "http://localhost", "http://127.0.0.1")):
+    if not _allowed_url(url):
         raise PackageError("শুধু https:// ঠিকানা থেকে নামানো যায়।")
     req = urllib.request.Request(url, headers={"User-Agent": "josna-package-installer"})
+    opener = urllib.request.build_opener(_SafeRedirect)
     try:
-        with urllib.request.urlopen(req, timeout=60) as r:
+        with opener.open(req, timeout=60) as r:
             data = r.read(MAX_DOWNLOAD + 1)
     except OSError as e:
         raise PackageError(f"নামানো যায়নি ({url}): {e}") from None
@@ -196,7 +240,12 @@ def install(spec: str, sha256: str | None = None, index: str | None = None) -> d
         with open(spec, "rb") as fh:
             return install_zip_bytes(fh.read(), sha256)
     if spec.startswith(("https://", "http://")):
-        return install_zip_bytes(_download(spec), sha256)
+        url, frag_hash = _split_hash(spec)
+        sha256 = sha256 or frag_hash
+        if not sha256:
+            sys.stderr.write("সতর্কতা: SHA-256 ছাড়া নামানো হচ্ছে — ফাইলটি বদলে দেওয়া হলে ধরা পড়বে না। "
+                             "নিরাপদ উপায়:  josna install <ঠিকানা> --sha256 <হ্যাশ>\n")
+        return install_zip_bytes(_download(url), sha256)
     items = fetch_index(index)
     entry = items.get(spec) or items.get(unicodedata.normalize("NFKC", spec))
     if not entry:
@@ -204,7 +253,10 @@ def install(spec: str, sha256: str | None = None, index: str | None = None) -> d
     url = entry.get("url") or entry.get("ঠিকানা")
     if not url:
         raise PackageError(f"'{spec}' এর নামানোর ঠিকানা তালিকায় নেই।")
-    return install_zip_bytes(_download(url), entry.get("sha256"))
+    digest = entry.get("sha256")
+    if not digest:
+        raise PackageError(f"'{spec}' এর SHA-256 তালিকায় নেই, তাই ফাইলটি আসল কিনা যাচাই করা যায় না — বসানো হলো না।")
+    return install_zip_bytes(_download(url), digest)
 
 
 def installed() -> list:
@@ -222,9 +274,17 @@ def installed() -> list:
 
 
 def uninstall(name: str) -> bool:
-    folder = os.path.join(packages_dir(), unicodedata.normalize("NFKC", name))
+    name = unicodedata.normalize("NFKC", name)
+    # নাম যাচাই না করলে `josna uninstall ..` বা পুরো পথ দিলে packages ফোল্ডারের বাইরের জিনিস মুছে যেত
+    if not _safe_name(name):
+        raise PackageError(f"'{name}' প্যাকেজের নাম নয় (শুধু অক্ষর, অঙ্ক আর _ চলে)। "
+                           "বসানো প্যাকেজের নাম দেখতে:  josna packages")
+    base = os.path.realpath(packages_dir())
+    folder = os.path.join(base, name)
     if not os.path.isdir(folder):
         return False
+    if os.path.dirname(os.path.realpath(folder)) != base:
+        raise PackageError(f"'{name}' প্যাকেজের ফোল্ডারটি অন্য জায়গার লিংক, তাই মোছা হলো না।")
     shutil.rmtree(folder)
     return True
 
@@ -295,7 +355,13 @@ def cmd_uninstall(args) -> int:
         return 2
     code = 0
     for name in args:
-        if uninstall(name):
+        try:
+            removed = uninstall(name)
+        except PackageError as e:
+            sys.stderr.write(f"ভুল: {e}\n")
+            code = 1
+            continue
+        if removed:
             print(f"সরানো হলো: {name}")
         else:
             sys.stderr.write(f"'{name}' বসানো নেই।\n")

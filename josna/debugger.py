@@ -133,6 +133,10 @@ def main(argv=None) -> int:
         sys.stderr.write("ব্যবহার:  python -m josna.debugger পোর্ট চাবি ফাইল.jn\n")
         return 2
     port, token, path = int(args[0]), args[1], os.path.abspath(args[2])
+    if token == "-":
+        # এডিটর চাবিটা পরিবেশ চলকে দেয় (কমান্ড লাইন অন্যরা দেখতে পারে)। নিয়ে মুছে ফেলা হয়,
+        # যাতে ডিবাগ করা প্রোগ্রাম বা তার চালানো অন্য প্রোগ্রাম এটা না পায়।
+        token = os.environ.pop("JOSNA_DEBUG_SECRET", "")
     for stream in (sys.stdout, sys.stderr):
         try:
             stream.reconfigure(encoding="utf-8", errors="replace")
