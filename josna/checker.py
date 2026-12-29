@@ -27,7 +27,7 @@ from .runtime import setup
 from .translator import _is_ident_part, translate_with_map
 
 _MODULE_NAMES = {
-    "__josna_parallel__",
+    "__josna_parallel__", "__josna_pipe__",
     "__name__", "__file__", "__doc__", "__builtins__", "__spec__", "__loader__",
     "__package__", "__path__", "__annotations__", "__dict__", "__debug__",
 }

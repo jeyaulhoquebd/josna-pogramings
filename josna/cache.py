@@ -42,7 +42,10 @@ def _read_source(path: str) -> str:
 def load_code(path: str):
     """path এর .jn ফাইলের code object — ক্যাশ থেকে, নাহলে কম্পাইল করে।"""
     st = os.stat(path)
-    header = _MAGIC + struct.pack("<qq", st.st_mtime_ns, st.st_size)
+    # কঠোর ধরন (josna --কঠোর / JOSNA_STRICT_TYPES) চালু থাকলে কম্পাইল করা কোডে বাড়তি যাচাই থাকে।
+    # এটা চাবিতে না থাকলে কঠোর ছাড়া বানানো ক্যাশ কঠোর অবস্থায়ও চলত — যাচাই চুপচাপ বাদ পড়ত।
+    strict = b"S" if os.environ.get("JOSNA_STRICT_TYPES") else b"-"
+    header = _MAGIC + strict + struct.pack("<qq", st.st_mtime_ns, st.st_size)
     cpath = cache_path(path)
 
     if _enabled():

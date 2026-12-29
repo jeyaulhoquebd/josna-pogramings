@@ -14,20 +14,47 @@
 
 from __future__ import annotations
 
+import ast
+
 from . import output
 from .errors import format_error
 from .runtime import setup
-from .translator import translate
 
 _BANGLA_TYPES = (int, float, complex, bool, list, tuple, dict, set, frozenset)
+_state = {"ast_hook": False, "strict": False}
 
 
 def transform_lines(lines):
     """IPython এর input transformer: একটি সেলের লাইনগুলো পাইথনে রূপান্তর।"""
     if not lines:
         return lines
+    source = "".join(lines)
+    if _state["ast_hook"]:
+        # লাইন আর মন্তব্য হুবহু থাকে (ভুলের বার্তায় সেলের ঠিক লাইন দেখায়); জোছনার নিজস্ব নিয়মগুলো
+        # (|>, সমান্তরালে, কঠোর ধরন) পরের ধাপে _AstPass গাছে বদলায়
+        from . import transform
+        from .translator import translate_marked
+        _state["strict"] = transform.wants_strict(source)
+        return translate_marked(source).splitlines(keepends=True)
     from .translator import to_python_source
-    return to_python_source("".join(lines)).splitlines(keepends=True)
+    return to_python_source(source).splitlines(keepends=True)
+
+
+class _AstPass:
+    """IPython এর AST transformer: |>, সমান্তরালে আর কঠোর ধরন কে আসল রূপ দেয়।"""
+
+    def visit(self, node):
+        from . import transform
+        try:
+            return transform.transform(node, set(), _state["strict"], "<জোছনা>")
+        except SyntaxError as e:
+            # এখান থেকে ভুল তুললে IPython এই ধাপটাকেই বাদ দিয়ে দেয়; তাই ভুলটা সেলের কোড হয়ে ওঠে
+            node.body = ast.parse(f"raise SyntaxError({e.msg!r}, ({e.filename!r}, {e.lineno!r}, "
+                                  f"{e.offset!r}, {e.text!r}))").body
+            return ast.fix_missing_locations(node)
+
+
+_ast_pass = _AstPass()
 
 
 def _pretty(obj, printer, cycle):
@@ -53,6 +80,10 @@ def load(ipython):
     transformers = ipython.input_transformers_cleanup
     if transform_lines not in transformers:
         transformers.append(transform_lines)
+    ast_passes = getattr(ipython, "ast_transformers", None)
+    if ast_passes is not None and _ast_pass not in ast_passes:
+        ast_passes.append(_ast_pass)
+    _state["ast_hook"] = ast_passes is not None
 
     formatters = getattr(getattr(ipython, "display_formatter", None), "formatters", None)
     if formatters and "text/plain" in formatters:
@@ -68,6 +99,10 @@ def unload(ipython):
     transformers = ipython.input_transformers_cleanup
     if transform_lines in transformers:
         transformers.remove(transform_lines)
+    ast_passes = getattr(ipython, "ast_transformers", None)
+    if ast_passes is not None and _ast_pass in ast_passes:
+        ast_passes.remove(_ast_pass)
+    _state["ast_hook"] = False
 
     formatters = getattr(getattr(ipython, "display_formatter", None), "formatters", None)
     if formatters and "text/plain" in formatters:

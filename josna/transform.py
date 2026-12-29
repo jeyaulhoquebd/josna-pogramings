@@ -16,6 +16,7 @@ import ast
 import os
 
 PARALLEL_MARK = "__josna_parallel__"
+PIPE_MARK = "__josna_pipe__"  # translator.PIPE_MARK এর সাথে একই
 STRICT_PRAGMAS = ("কঠোর_ধরন", "strict_types")
 
 
@@ -65,14 +66,26 @@ class _Josna(ast.NodeTransformer):
     # ── ১. পাইপলাইন ──
     def visit_BinOp(self, node):
         self.generic_visit(node)
-        if isinstance(node.op, ast.BitOr) and self._is_pipe(node):
-            right = node.right
-            if isinstance(right, ast.Call):
-                call = ast.Call(func=right.func, args=[node.left] + right.args, keywords=right.keywords)
-            else:
-                call = ast.Call(func=right, args=[node.left], keywords=[])
-            return ast.copy_location(call, node)
+        if not isinstance(node.op, ast.BitOr):
+            return node
+        if _is_pipe_mark(node.right):
+            return node  # `ক |চিহ্ন` — অর্ধেক; বাইরের `… | চ` এ গিয়ে পুরো হয়
+        left = node.left
+        if isinstance(left, ast.BinOp) and isinstance(left.op, ast.BitOr) and _is_pipe_mark(left.right):
+            return self._pipe_call(node, left.left, node.right)  # ক |চিহ্ন| চ
+        if self._is_pipe(node):
+            return self._pipe_call(node, node.left, node.right)
         return node
+
+    def _pipe_call(self, node, left, right):
+        if isinstance(right, _NOT_CALLABLE):
+            self._err(right, "|> এর ডান পাশে একটা কাজ থাকতে হবে, যেমন  ক |> দ্বিগুণ  বা  ক |> যোগ(৫)। "
+                             "ফল নিয়ে আরও হিসাব করতে বন্ধনী দিন:  (ক |> দ্বিগুণ) + ১")
+        if isinstance(right, ast.Call):
+            call = ast.Call(func=right.func, args=[left] + right.args, keywords=right.keywords)
+        else:
+            call = ast.Call(func=right, args=[left], keywords=[])
+        return ast.copy_location(call, node)
 
     def _is_pipe(self, node) -> bool:
         start = (node.left.end_lineno, node.left.end_col_offset)
@@ -105,9 +118,7 @@ class _Josna(ast.NodeTransformer):
                     self._err(sub, "সমান্তরাল লুপের ভিতর থেকে ফেরত দেওয়া যায় না")
                 if isinstance(sub, (ast.Yield, ast.YieldFrom, ast.Await)):
                     self._err(sub, "সমান্তরাল লুপে ফলন/অপেক্ষা চলে না")
-                if isinstance(sub, ast.AugAssign) and isinstance(sub.target, ast.Name):
-                    self._err(sub, f"সমান্তরাল লুপে '{sub.target.id}' এ এভাবে জমানো যায় না (সব ধাপ একসাথে চলে, "
-                                   f"তাই হিসাব গুলিয়ে যায়)। ফল রাখতে তালিকা.যোগকরো() ব্যবহার করুন, তারপর যোগফল()।")
+        self._check_parallel_names(node)
         self.counter += 1
         node.iter = node.iter.left
         self.generic_visit(node)
@@ -123,6 +134,36 @@ class _Josna(ast.NodeTransformer):
         for n in (func, run):
             ast.copy_location(n, node)
         return [func, run]
+
+    def _check_parallel_names(self, node):
+        """লুপের ভিতরে মান রাখা প্রতিটি নাম সেই ধাপের নিজস্ব চলক (লুপের ভিতরটা একটা আলাদা কাজ হয়ে চলে)।
+        তাই বাইরের চলকে জমানো (মোট += ক, মোট = মোট + ক) কাজ করে না — চলার সময়ের দুর্বোধ্য
+        UnboundLocalError এর বদলে এখানেই পরিষ্কার বার্তা। ভিতরেই শুরু করা চলক (মোট = ০ … মোট += ক) ঠিক আছে।"""
+        first = {}      # নাম → (প্রথম ব্যবহারের ধরন, নোড, ভিতরের লুপে কিনা)
+        stored = set()
+        shared = set()  # বৈশ্বিক/অস্থানীয় বলে দেওয়া নাম: সত্যিই বাইরের চলক
+        for stmt in node.body:
+            for sub, in_loop in _ordered(stmt):
+                if isinstance(sub, (ast.Global, ast.Nonlocal)):
+                    shared.update(sub.names)
+                elif isinstance(sub, ast.AugAssign) and isinstance(sub.target, ast.Name):
+                    first.setdefault(sub.target.id, ("aug", sub, in_loop))
+                elif isinstance(sub, ast.Name):
+                    kind = "store" if isinstance(sub.ctx, ast.Store) else "load" if isinstance(sub.ctx, ast.Load) else "del"
+                    first.setdefault(sub.id, (kind, sub, in_loop))
+                    if kind == "store":
+                        stored.add(sub.id)
+        loop_vars = {n.id for n in ast.walk(node.target) if isinstance(n, ast.Name)}
+        for name, (kind, sub, in_loop) in first.items():
+            if name in shared or name in loop_vars:
+                continue
+            if kind == "aug":
+                self._err(sub, f"সমান্তরাল লুপে '{name}' এ এভাবে জমানো যায় না (সব ধাপ একসাথে চলে, "
+                               f"তাই হিসাব গুলিয়ে যায়)। ফল রাখতে তালিকা.যোগকরো() ব্যবহার করুন, তারপর যোগফল()।")
+            if kind == "load" and name in stored and not in_loop:
+                self._err(sub, f"সমান্তরাল লুপের ভিতরে '{name}' এ নতুন মান রাখা হচ্ছে, তাই প্রতিটি ধাপে এটা আলাদা, "
+                               f"নিজস্ব চলক: বাইরের '{name}' এর মান ভিতরে পাওয়া যায় না, ভিতরের বদলও বাইরে যায় না। "
+                               f"ফল রাখতে তালিকা.যোগকরো() ব্যবহার করুন।")
 
     # ── ৩. কঠোর ধরন ──
     def visit_FunctionDef(self, node):
@@ -162,6 +203,37 @@ class _Josna(ast.NodeTransformer):
             node.value = ast.copy_location(
                 _check_call("__josna_check_var__", "", node.target.id, node.value, node.annotation), node.value)
         return node
+
+
+# |> এর ডান পাশে এগুলো থাকলে তা কাজ হতে পারে না (৫, "লেখা", [১, ২], ক + ১ …)
+_NOT_CALLABLE = (ast.Constant, ast.JoinedStr, ast.List, ast.Tuple, ast.Set, ast.Dict, ast.ListComp,
+                 ast.SetComp, ast.DictComp, ast.GeneratorExp, ast.BinOp, ast.UnaryOp, ast.BoolOp, ast.Compare)
+_OWN_SCOPE = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda, ast.ListComp, ast.SetComp,
+              ast.DictComp, ast.GeneratorExp)
+
+
+def _is_pipe_mark(node) -> bool:
+    return isinstance(node, ast.Name) and node.id == PIPE_MARK
+
+
+def _ordered(node, in_loop=False):
+    """(নোড, ভিতরের লুপে কিনা) — চলার ক্রমে: আগে মান, তারপর যেখানে সেটা রাখা হয়।
+    ভিতরের কাজ/শ্রেণী/কম্প্রিহেনশন বাদ (ওদের নামগুলো ওদের নিজস্ব)।"""
+    if isinstance(node, _OWN_SCOPE):
+        return
+    yield node, in_loop
+    if isinstance(node, ast.Assign):
+        parts = [(node.value, in_loop)] + [(t, in_loop) for t in node.targets]
+    elif isinstance(node, (ast.AnnAssign, ast.AugAssign, ast.NamedExpr)):
+        parts = [(n, in_loop) for n in (node.value, node.target) if n is not None]
+    elif isinstance(node, (ast.For, ast.AsyncFor)):
+        parts = [(node.iter, in_loop)] + [(n, True) for n in [node.target] + node.body + node.orelse]
+    elif isinstance(node, ast.While):
+        parts = [(n, True) for n in ast.iter_child_nodes(node)]
+    else:
+        parts = [(n, in_loop) for n in ast.iter_child_nodes(node)]
+    for child, inner in parts:
+        yield from _ordered(child, inner)
 
 
 def _walk_same_scope(node, in_loop=False):

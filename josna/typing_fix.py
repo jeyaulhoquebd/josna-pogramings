@@ -21,13 +21,46 @@ _SIMPLE = {"×": "*", "÷": "/", "–": "-", "—": "-", "−": "-", " ": " ", 
 VISARGA = "ঃ"
 
 
+_block_words = None
+
+
+def _block_starters() -> frozenset:
+    """যেসব শব্দে শুরু হওয়া লাইনের শেষে কোলন বসে (যদি, নাহলে, প্রতিটি, কাজ, শ্রেণী …)।"""
+    global _block_words
+    if _block_words is None:
+        from .keywords import KEYWORDS, PHRASES
+        english = {"if", "elif", "else", "for", "while", "def", "class", "try", "except", "finally",
+                   "with", "match", "case", "async"}
+        words = set(english)
+        words.update(bn for bn, en in KEYWORDS.items() if en in english)
+        words.update(phrase[0] for phrase, en in PHRASES.items() if en in english)  # "না হলে" এর "না"
+        _block_words = frozenset(words)
+    return _block_words
+
+
 def _visarga_is_colon(src: str, i: int) -> bool:
-    """লাইনের শেষের বিসর্গ (পরে শুধু ফাঁকা বা মন্তব্য) — যেমন "যদি ক > ৫ঃ"।"""
+    """লাইনের শেষের বিসর্গ (পরে শুধু ফাঁকা বা মন্তব্য) যা আসলে কোলন — যেমন "যদি ক > ৫ঃ", "নাহলেঃ"।
+
+    বিসর্গ বাংলা শব্দেরও শেষ অক্ষর হতে পারে (ক্রমশঃ, প্রায়শঃ)। তাই নামের গায়ে লাগা বিসর্গ শুধু তখনই
+    কোলন, যখন লাইনটা ব্লক শুরু করে (যদি/নাহলে/প্রতিটি/কাজ …); নইলে `ফল = ক্রমশঃ` নষ্ট হয়ে যেত।
+    """
     j = i + 1
     n = len(src)
     while j < n and src[j] in " \t":
         j += 1
-    return j >= n or src[j] in "\n\r#"
+    if not (j >= n or src[j] in "\n\r#"):
+        return False
+    from .translator import _clean, _is_ident_part, _is_ident_start
+    k = i
+    while k > 0 and _is_ident_part(src[k - 1]):
+        k -= 1
+    if k == i or not _is_ident_start(src[k]):
+        return True  # বন্ধনী, সংখ্যা বা ফাঁকার পরে: নামের অংশ হতে পারে না
+    head = src[src.rfind("\n", 0, i) + 1:i].lstrip(" \t")
+    m = 0
+    while m < len(head) and _is_ident_part(head[m]):
+        m += 1
+    return _clean(head[:m]) in _block_starters()
 
 
 def normalize(src: str):

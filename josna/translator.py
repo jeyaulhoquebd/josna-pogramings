@@ -108,7 +108,7 @@ def _scan_string(src: str, i: int, prefix: str):
                 j += 2
                 continue
             end = _fexpr_end(src, j + 1)
-            parts.append("{" + translate(src[j + 1:end]))
+            parts.append("{" + _Translator(src[j + 1:end], fexpr=True).run())
             j = end  # '}' টি পরের ধাপে সাধারণভাবে কপি হবে
             continue
         parts.append(c)
@@ -116,8 +116,14 @@ def _scan_string(src: str, i: int, prefix: str):
     return "".join(parts), j
 
 
+# |> এর জায়গায় বসা নাম-চিহ্ন: `ক |> চ` → `ক |__josna_pipe__| চ` (transform.py এটাকে চ(ক) বানায়)।
+# সাধারণ কোডে |> কে অবস্থান দিয়ে চেনা হয়; f-লেখার {…} এর ভিতরে আর নোটবুকের সেলে অবস্থান মেলানো
+# যায় না, তাই সেখানে এই চিহ্ন।
+PIPE_MARK = "__josna_pipe__"
+
+
 class _Translator:
-    def __init__(self, src: str, track: bool = False):
+    def __init__(self, src: str, track: bool = False, fexpr: bool = False, mark_pipes: bool = False):
         # বাংলা কিবোর্ডের বাঁকা উদ্ধৃতিচিহ্ন, লাইনের শেষের বিসর্গ, ×, ÷ … (এক অক্ষরে এক অক্ষর, তাই অবস্থান একই)
         from .typing_fix import normalize
         src, self.typing_fixes = normalize(src)
@@ -130,6 +136,10 @@ class _Translator:
         self.spans: list[tuple[int, int]] | None = [] if track else None
         self.out_len = 0
         self.pipes: list[int] = []  # |> এর জায়গায় বসানো | এর অবস্থান (আউটপুটে)
+        self.fexpr = fexpr            # f-লেখার {…} এর ভিতরের কোড
+        self.mark_pipes = mark_pipes  # সব |> কে নাম-চিহ্ন দিয়ে লেখা (নোটবুক)
+        self._depth = 0               # fexpr: বন্ধনীর গভীরতা
+        self._in_spec = False         # fexpr: `:` এর পরের ফরম্যাট-অংশে আছি ({ক:|>১০})
         # track=True হলে: উপনামের ব্যবহার (বাংলা শব্দ, পাইথন নাম, অবস্থান, ডটের পরে কিনা) আর
         # একই পাইথন নাম সরাসরি ইংরেজিতে লেখা হয়েছে কোথায় — দুটো একসাথে থাকলে সংঘর্ষ হয়
         self.alias_uses: list[tuple[str, str, int, bool]] = []
@@ -160,8 +170,13 @@ class _Translator:
                 self._word()
             elif ch == "|" and src.startswith("|>", self.i):
                 # পাইপলাইন: ক |> চ  →  চ(ক)   (transform.py তে আসল রূপ)
-                self.pipes.append(self.out_len)
-                self.emit("|", start, start + 2)
+                if self._in_spec:
+                    self.emit("|>", start, start + 2)  # {ক:|>১০} — ফরম্যাটের অংশ, পাইপলাইন নয়
+                elif self.fexpr or self.mark_pipes:
+                    self.emit("|" + PIPE_MARK + "|", start, start + 2)
+                else:
+                    self.pipes.append(self.out_len)
+                    self.emit("|", start, start + 2)
                 self.i += 2
             elif ch == "।":
                 self.emit(";", start, start + 1)
@@ -169,6 +184,13 @@ class _Translator:
             elif ch in _ZERO_WIDTH or ch == "﻿":  # BOM: পাইপ করা ইনপুটে আসতে পারে
                 self.i += 1
             else:
+                if self.fexpr:
+                    if ch in "([{":
+                        self._depth += 1
+                    elif ch in ")]}":
+                        self._depth -= 1
+                    elif ch == ":" and self._depth == 0:
+                        self._in_spec = True
                 self.emit(ch, start, start + 1)
                 self.i += 1
         return "".join(self.out)
@@ -346,11 +368,19 @@ def to_python_tree(source: str, filename: str = "<জোছনা>", mode: str =
     from . import transform
     t = _Translator(source)
     python = t.run()
-    if not transform.needs_transform(source, t.pipes):
+    if not transform.needs_transform(source, t.pipes) and PIPE_MARK not in python:
         return python, None
     tree = ast.parse(python, filename, mode)
     pipes = transform._pipe_positions(python, t.pipes)
     return python, transform.transform(tree, pipes, transform.wants_strict(source), filename)
+
+
+def translate_marked(source: str) -> str:
+    """পাইথন লেখা, যেখানে প্রতিটি |> নাম-চিহ্ন (PIPE_MARK) দিয়ে লেখা। লাইন আর মন্তব্য হুবহু থাকে;
+    পরে গাছে transform.transform(tree, set(), …) চালালে আসল রূপ হয় (নোটবুকের জন্য)।"""
+    if source.startswith("\ufeff"):
+        source = source[1:]
+    return _Translator(source, mark_pipes=True).run()
 
 
 def to_python_source(source: str) -> str:

@@ -97,6 +97,10 @@ def python_to_josna(source: str, bangla_digits: bool = False, methods: bool = Tr
         raise ConvertError(f"পাইথন কোডে বাক্যগঠনের ভুল আছে (লাইন {e.lineno}): {e.msg}") from e
     bound = _bound_names(tree)
     kwarg_spots = _keyword_arg_positions(tree)
+    # `from numpy import *` এর পরে sum, max, print … আর বিল্ট-ইন নাও হতে পারে; বাংলা নাম দিলে সেটা
+    # সবসময় বিল্ট-ইনটাকেই বোঝাত — প্রোগ্রামের অর্থ চুপচাপ বদলে যেত। তাই তখন নামগুলো যেমন আছে থাকে।
+    if any(isinstance(n, ast.ImportFrom) and any(a.name == "*" for a in n.names) for n in ast.walk(tree)):
+        builtin_names = False
 
     tokens = list(tokenize.generate_tokens(io.StringIO(source).readline))
     replacements = []  # (লাইন, শুরু, শেষ, নতুন লেখা)

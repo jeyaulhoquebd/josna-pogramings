@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import ast
 import os
 import shutil
 import unicodedata
@@ -21,14 +22,24 @@ HEADER = "import josna.auto  # জোছনা রানটাইম: বাং�
 def to_python(source: str) -> str:
     """জোছনা সোর্স থেকে একা চলতে পারে এমন পাইথন সোর্স।"""
     from .translator import to_python_source
-    lines = to_python_source(source).splitlines(keepends=True)
-    insert_at = 0
-    for i, line in enumerate(lines):
-        stripped = line.strip()
-        if i == 0 and stripped.startswith("#!"):
-            insert_at = 1
-        elif stripped.startswith("from __future__"):
-            insert_at = i + 1
+    text = to_python_source(source)
+    lines = text.splitlines(keepends=True)
+    insert_at = 1 if lines and lines[0].startswith("#!") else 0
+    # ফাইলের শুরুর ব্যাখ্যা-লেখা (docstring) আর `from __future__` এর পরে বসে। আগে বসালে docstring আর
+    # docstring থাকে না (__doc__ হারিয়ে যায়), আর __future__ সবার আগে না থাকলে পাইথন ফাইলটা চালায়ই না।
+    try:
+        body = ast.parse(text).body
+    except SyntaxError:
+        body = []
+    for i, node in enumerate(body):
+        is_doc = (i == 0 and isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant)
+                  and isinstance(node.value.value, str))
+        is_future = isinstance(node, ast.ImportFrom) and node.module == "__future__"
+        if not (is_doc or is_future):
+            break
+        insert_at = max(insert_at, node.end_lineno)
+    if 0 < insert_at <= len(lines) and not lines[insert_at - 1].endswith("\n"):
+        lines[insert_at - 1] += "\n"
     lines.insert(insert_at, HEADER)
     return "".join(lines)
 

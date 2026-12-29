@@ -168,6 +168,11 @@ def ask(mode: str, code: str, error: str = "", question: str = "", name: str = "
         return {"text": _fallback(mode, error, name), "ai": False, "note": _setup_note(st)}
     except anthropic.APIError as e:
         return {"text": _fallback(mode, error, name), "ai": False, "note": _bangla_error(e)}
+    except anthropic.AnthropicError as e:  # চাবি বা সাইন-ইন খুঁজে পাওয়া যায়নি ইত্যাদি (APIError নয়)
+        return {"text": _fallback(mode, error, name), "ai": False, "note": _bangla_error(e)}
+    except TypeError:  # পুরনো anthropic প্যাকেজ output_config / fallbacks চেনে না
+        return {"text": _fallback(mode, error, name), "ai": False,
+                "note": "anthropic প্যাকেজটি পুরনো। হালনাগাদ করুন:  pip install -U anthropic"}
     if msg.stop_reason == "refusal":
         return {"text": "দুঃখিত, এই প্রশ্নের উত্তর দেওয়া যাচ্ছে না।", "ai": True}
     text = "".join(b.text for b in msg.content if b.type == "text").strip()
