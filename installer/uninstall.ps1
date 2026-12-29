@@ -13,6 +13,13 @@ $infoPath = Join-Path $Dir 'install.json'
 $info = $null
 if (Test-Path $infoPath) { $info = Get-Content $infoPath -Raw -Encoding UTF8 | ConvertFrom-Json }
 $testMode = $info -and $info.test_mode
+# এই স্ক্রিপ্ট যে ফোল্ডারে আছে সেটা আসলেই জোছনার ইনস্টল-ফোল্ডার কিনা। শেষে পুরো ফোল্ডারটা মোছা হয়,
+# তাই স্ক্রিপ্টের একটা কপি অন্য কোথাও (Downloads, জোছনার সোর্স ফোল্ডার …) থেকে চালালে সেই ফোল্ডার
+# মুছে যেত। install.json শুধু ইনস্টল-ফোল্ডারেই থাকে, আর তাতে সেই ফোল্ডারের পথ লেখা থাকে।
+$isInstallDir = $false
+if ($info -and $info.install_dir) {
+    $isInstallDir = ([string]$Dir).TrimEnd('\') -ieq ([string]$info.install_dir).TrimEnd('\')
+}
 
 if (-not $Silent) {
     Add-Type -AssemblyName System.Windows.Forms
@@ -64,7 +71,10 @@ public static extern void SHChangeNotify(int wEventId, uint uFlags, IntPtr dwIte
 }
 
 # ৫. ইনস্টলের ফোল্ডার (এই স্ক্রিপ্ট নিজেও এখানে, তাই একটু পরে মোছা হয়)
-if (-not $KeepFiles) {
+if (-not $KeepFiles -and -not $isInstallDir) {
+    $messages.Add("ফোল্ডারটি মোছা হয়নি (এটা জোছনার ইনস্টল-ফোল্ডার নয়): $Dir")
+}
+if (-not $KeepFiles -and $isInstallDir) {
     Set-Location $env:TEMP
     $cmd = 'ping -n 3 127.0.0.1 >nul & rmdir /s /q "' + $Dir + '"'
     Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\cmd.exe') -ArgumentList ('/d /c "' + $cmd + '"') -WindowStyle Hidden

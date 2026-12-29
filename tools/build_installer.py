@@ -178,8 +178,10 @@ def set_exe_icon(exe: str, ico: str) -> None:
 
 def build() -> str:
     ver = version()
-    stage = os.path.join(tempfile.gettempdir(), "josna-installer")
-    shutil.rmtree(stage, ignore_errors=True)
+    # প্রতিবার নতুন, শুধু নিজের পড়া-লেখার ফোল্ডার (সবার জানা নামের ফোল্ডারে অন্য কেউ আগে থেকে
+    # ফাইল রেখে দিলে সেটা ইনস্টলারের ভিতরে ঢুকে যেতে পারত)
+    work = tempfile.mkdtemp(prefix="josna-installer-")
+    stage = os.path.join(work, "stage")
     os.makedirs(stage)
     print("১. জোছনার প্যাকেজ বানানো হচ্ছে…")
     wheel = build_wheel(stage)
@@ -203,7 +205,7 @@ def build() -> str:
         file_strings="\n".join(f'FILE{i}="{name}"' for i, name in enumerate(files)),
         file_list="\n".join(f"%FILE{i}%=" for i in range(len(files))),
     )
-    sed_path = os.path.join(tempfile.gettempdir(), "josna-installer.sed")
+    sed_path = os.path.join(work, "josna-installer.sed")
     with open(sed_path, "w", encoding="mbcs") as fh:
         fh.write(sed)
     print("৪. IExpress দিয়ে .exe বানানো হচ্ছে…")
@@ -224,6 +226,7 @@ def build() -> str:
     print(f"তৈরি হয়েছে: {final} ({size:.1f} MB)")
     print(f"ভিতরে: {', '.join(files)}")
     print(f"(জোছনা {ver}, প্যাকেজ {os.path.basename(wheel)})")
+    shutil.rmtree(work, ignore_errors=True)
     return final
 
 

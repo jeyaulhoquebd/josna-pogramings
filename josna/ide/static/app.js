@@ -10,13 +10,33 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   // ───────────── গোপন চাবি আর সার্ভারের সাথে কথা ─────────────
+  // ঠিকানায় আসল চাবি থাকে না — থাকে একবার-ব্যবহারের একটা কোড (#b=…)। সেটা সার্ভারকে দিয়ে
+  // আসল চাবি নেওয়া হয়, আর কোডটা তখনই বাতিল হয়। তাই ঠিকানা বা ব্রাউজারের কমান্ড লাইন
+  // অন্য কেউ দেখে ফেললেও সেটা দিয়ে আর কিছু করা যায় না।
   let TOKEN = "";
-  const tm = /[#&]t=([^&]+)/.exec(location.hash);
-  if (tm) {
-    TOKEN = tm[1];
-    try { sessionStorage.setItem("josna-ide-token", TOKEN); } catch (e) { /* ব্যক্তিগত মোড */ }
+  let bootCode = "";
+  const bm = /[#&]b=([^&]+)/.exec(location.hash);
+  if (bm) {
+    bootCode = bm[1];
     history.replaceState(null, "", location.pathname);
-  } else {
+  }
+  async function exchangeBootCode() {
+    if (bootCode) {
+      const code = bootCode;
+      bootCode = "";
+      try {
+        const r = await fetch("/api/boot", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code }),
+        });
+        if (r.ok) TOKEN = String((await r.json()).token || "");
+      } catch (e) { /* নিচে চাবি না থাকলে বার্তা দেখানো হয় */ }
+      if (TOKEN) {
+        try { sessionStorage.setItem("josna-ide-token", TOKEN); } catch (e) { /* ব্যক্তিগত মোড */ }
+        return;
+      }
+    }
     try { TOKEN = sessionStorage.getItem("josna-ide-token") || ""; } catch (e) { /* ব্যক্তিগত মোড */ }
   }
   let offline = false;
@@ -195,6 +215,7 @@
   // ───────────── শুরু ─────────────
   async function boot() {
     document.body.dataset.theme = prefs.theme;
+    await exchangeBootCode();
     if (!TOKEN) {
       $("boot-msg").innerHTML = "এই পাতাটি সরাসরি খোলা যায় না।<br>টার্মিনালে লিখুন: <b>josna ide</b>";
       return;
@@ -1298,11 +1319,37 @@
 
   // ───────────── বই: এআই এর যুগে জোছনা প্রোগ্রামিং ─────────────
   const Book = { B: null, loading: false, slots: [], raw: new Map(), waiting: new Map(), key: null, current: 1, zoom: prefs.bookZoom || 1 };
-  window.JB = function (n, data) {
-    Book.raw.set(n, data);
-    const w = Book.waiting.get(n);
-    if (w) { Book.waiting.delete(n); w.resolve(data); }
-  };
+  // বইয়ের ফাইলগুলো ওয়েবসাইটে .js হিসেবে রাখা (ওয়েবসাইটের নিজের পাতা সেভাবেই নেয়)। কিন্তু এডিটরে
+  // সেগুলো স্ক্রিপ্ট হিসেবে *চালানো হয় না*: এই পাতার হাতে এডিটরের চাবি থাকে, তাই বাইরের কোড এখানে
+  // চললে সে কম্পিউটারের ফাইল পড়তে-লিখতে আর প্রোগ্রাম চালাতে পারত। তার বদলে ফাইলটা লেখা হিসেবে
+  // এনে শুধু ডেটাটুকু বের করে যাচাই করা হয়।
+  async function bookText(url) {
+    const r = await fetch(url, { credentials: "omit", referrerPolicy: "no-referrer" });
+    if (!r.ok) throw new Error("http " + r.status);
+    return r.text();
+  }
+  function parseBookData(text) {
+    const m = /^\s*window\.JOSNA_BOOK\s*=\s*(\{[\s\S]*\})\s*;?\s*$/.exec(text);
+    if (!m) return null;
+    let B;
+    try { B = JSON.parse(m[1]); } catch (e) { return null; }
+    const pos = (v) => Number.isInteger(v) && v > 0;
+    if (!B || typeof B !== "object" || !pos(B.pages) || B.pages > 5000 || !pos(B.w) || !pos(B.h)) return null;
+    if (typeof B.dir !== "string" || !/^[A-Za-z0-9_-]+(\/[A-Za-z0-9_-]+)*$/.test(B.dir)) return null;
+    if (typeof B.k !== "string" || !/^[A-Za-z0-9+/]+={0,2}$/.test(B.k)) return null;
+    try { if (atob(B.k).length !== 32) return null; } catch (e) { return null; }
+    const toc = (Array.isArray(B.toc) ? B.toc : []).filter((t) => t && typeof t === "object").map((t) => ({
+      kind: t.kind === "part" ? "part" : "chapter",
+      num: Number.isInteger(t.num) ? t.num : null,
+      title: String(t.title == null ? "" : t.title).slice(0, 300),
+      page: pos(t.page) && t.page <= B.pages ? t.page : 0,
+    }));
+    return { pages: B.pages, w: B.w, h: B.h, dir: B.dir, k: B.k, toc };
+  }
+  function parseBookPage(text, n) {
+    const m = /^\s*JB\(\s*(\d+)\s*,\s*"([A-Za-z0-9+/]+={0,2})"\s*\)\s*;?\s*$/.exec(text);
+    return m && Number(m[1]) === n ? m[2] : null;
+  }
   function toggleBook() { if ($("book-group").hidden) openBook(); else closeBook(); }
   function closeBook() {
     prefs.bookOpen = false; savePrefs();
@@ -1327,23 +1374,21 @@
     box.innerHTML = `<div class="book-msg"><b>${esc(title)}</b>${esc(text)}${retry ? '<br><br><button class="btn" id="b-retry" type="button">আবার চেষ্টা করুন</button>' : ""}</div>`;
     if (retry) $("b-retry").addEventListener("click", loadBook);
   }
-  function loadBook() {
+  async function loadBook() {
     Book.loading = true;
     bookMessage("বই আসছে…", "জোছনার ওয়েবসাইট থেকে বইয়ের পাতাগুলো আনা হচ্ছে।");
-    const s = document.createElement("script");
-    s.src = BOOK_BASE + "assets/book-data.js?d=" + new Date().toISOString().slice(0, 10);
-    s.onload = () => {
+    let text;
+    try {
+      text = await bookText(BOOK_BASE + "assets/book-data.js?d=" + new Date().toISOString().slice(0, 10));
+    } catch (e) {
       Book.loading = false;
-      s.remove();
-      if (!window.JOSNA_BOOK) { bookMessage("বই পাওয়া যায়নি", "ওয়েবসাইটে বইটি এখনও যোগ হয়নি।", true); return; }
-      setupBook(window.JOSNA_BOOK);
-    };
-    s.onerror = () => {
-      Book.loading = false;
-      s.remove();
       bookMessage("বই আনা যায়নি", "বইটি শুধু অনলাইনে পড়া যায়, তাই ইন্টারনেট সংযোগ লাগে। সংযোগ দেখে আবার চেষ্টা করুন।", true);
-    };
-    document.head.appendChild(s);
+      return;
+    }
+    Book.loading = false;
+    const B = parseBookData(text);
+    if (!B) { bookMessage("বই পাওয়া যায়নি", "ওয়েবসাইটে বইটি এখনও যোগ হয়নি।", true); return; }
+    setupBook(B);
   }
   function setupBook(B) {
     Book.B = B;
@@ -1378,15 +1423,15 @@
   function bookFetch(n, fresh) {
     if (fresh) Book.raw.delete(n);
     if (Book.raw.has(n)) return Promise.resolve(Book.raw.get(n));
-    if (Book.waiting.has(n)) return Book.waiting.get(n).promise;
-    let resolve, reject;
-    const promise = new Promise((a, b) => { resolve = a; reject = b; });
-    Book.waiting.set(n, { promise, resolve });
-    const s = document.createElement("script");
-    s.src = `${BOOK_BASE}${Book.B.dir}/p${String(n).padStart(3, "0")}.js` + (fresh ? `?r=${Date.now()}` : "");
-    s.onload = () => s.remove();
-    s.onerror = () => { s.remove(); Book.waiting.delete(n); reject(new Error("load")); };
-    document.head.appendChild(s);
+    if (Book.waiting.has(n)) return Book.waiting.get(n);
+    const url = `${BOOK_BASE}${Book.B.dir}/p${String(n).padStart(3, "0")}.js` + (fresh ? `?r=${Date.now()}` : "");
+    const promise = bookText(url).then((text) => {
+      const data = parseBookPage(text, n);
+      if (data == null) throw new Error("format");
+      Book.raw.set(n, data);
+      return data;
+    }).finally(() => { Book.waiting.delete(n); });
+    Book.waiting.set(n, promise);
     return promise;
   }
   async function bookDecode(data) {

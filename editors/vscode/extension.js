@@ -434,12 +434,26 @@ async function runCurrentFile(uri) {
   panel.run(file);
 }
 
+/**
+ * টার্মিনালে লেখা কমান্ডে ফাইলের পথ "…" এর ভিতরে বসে। পথে " ` $ % ! থাকলে শেল সেটাকে আদেশ হিসেবে
+ * চালাতে পারে — যেমন কারও পাঠানো ফোল্ডারে `"; rm -rf ~; ".jn` নামের ফাইল। তেমন পথ টার্মিনালে পাঠানো হয় না।
+ */
+function terminalSafePath(file) {
+  if (/["`$%!\r\n]/.test(file) || (process.platform !== "win32" && file.includes("\\"))) {
+    vscode.window.showWarningMessage(
+      "ফাইল বা ফোল্ডারের নামে এমন চিহ্ন আছে (\" ` $ % ! বা \\) যা টার্মিনালে নিরাপদ নয়। নাম বদলে আবার চেষ্টা করুন, অথবা F5 দিয়ে চালান।");
+    return false;
+  }
+  return true;
+}
+
 async function runInTerminal(uri) {
   const file = uri && uri.fsPath ? uri.fsPath : vscode.window.activeTextEditor && vscode.window.activeTextEditor.document.fileName;
   if (!file || !file.endsWith(".jn")) {
     vscode.window.showWarningMessage("একটি .jn ফাইল খুলে তারপর চালান।");
     return;
   }
+  if (!terminalSafePath(file)) return;
   const doc = vscode.workspace.textDocuments.find((d) => d.fileName === file);
   if (doc && doc.isDirty) await doc.save();
   let terminal = vscode.window.terminals.find((t) => t.name === "জোছনা");

@@ -25,6 +25,8 @@ _DIGITS = set("0123456789০১২৩৪৫৬৭৮৯")
 _BN_TO_ASCII = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
 _STRING_PREFIXES = {"r", "u", "b", "f", "br", "rb", "fr", "rf"}
 _QUOTES = "'\""
+# উপনামের পাইথন নামগুলো (index, copy, get …) — `josna check` এ নামের সংঘর্ষ ধরার জন্য
+_ALIAS_TARGETS = frozenset(ALIASES.values())
 
 
 def _is_ident_start(ch: str) -> bool:
@@ -128,6 +130,10 @@ class _Translator:
         self.spans: list[tuple[int, int]] | None = [] if track else None
         self.out_len = 0
         self.pipes: list[int] = []  # |> এর জায়গায় বসানো | এর অবস্থান (আউটপুটে)
+        # track=True হলে: উপনামের ব্যবহার (বাংলা শব্দ, পাইথন নাম, অবস্থান, ডটের পরে কিনা) আর
+        # একই পাইথন নাম সরাসরি ইংরেজিতে লেখা হয়েছে কোথায় — দুটো একসাথে থাকলে সংঘর্ষ হয়
+        self.alias_uses: list[tuple[str, str, int, bool]] = []
+        self.plain_uses: dict[str, int] = {}
 
     def emit(self, text: str, start: int, end: int):
         self.out.append(text)
@@ -198,6 +204,8 @@ class _Translator:
         self.i = end
 
         if word in ALIASES:
+            if self.spans is not None:
+                self.alias_uses.append((word, ALIASES[word], start, start > 0 and src[start - 1] == "."))
             self.emit(ALIASES[word], start, end)
             return
 
@@ -211,6 +219,8 @@ class _Translator:
             if matched:
                 return
 
+        if self.spans is not None and word in _ALIAS_TARGETS:
+            self.plain_uses.setdefault(word, start)
         self.emit(KEYWORDS.get(word, word), start, end)
 
     def _phrase(self, first: str, start: int, end: int) -> bool:
@@ -275,6 +285,12 @@ class SourceMap:
         lines = self.source.splitlines()
         return lines[line - 1] if 0 < line <= len(lines) else ""
 
+    def source_pos(self, offset: int):
+        """মূল কোডের অক্ষর-অবস্থান → (লাইন, কলাম)।"""
+        import bisect
+        lo = max(0, bisect.bisect_right(self._src_starts, offset) - 1)
+        return lo + 1, offset - self._src_starts[lo]
+
     def python_line(self, line: int) -> str:
         lines = self.python.splitlines()
         return lines[line - 1] if 0 < line <= len(lines) else ""
@@ -319,7 +335,9 @@ def translate_with_map(source: str):
         source = source[1:]
     t = _Translator(source, track=True)
     python = t.run()
-    return python, SourceMap(source, python, t.spans, t.out)
+    smap = SourceMap(source, python, t.spans, t.out)
+    smap.alias_uses, smap.plain_uses = t.alias_uses, t.plain_uses
+    return python, smap
 
 
 def to_python_tree(source: str, filename: str = "<জোছনা>", mode: str = "exec"):

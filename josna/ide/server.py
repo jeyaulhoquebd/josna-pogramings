@@ -9,14 +9,21 @@
 (X-Josna-Token) লাগে, যা শুধু এডিটরের জানালা জানে, আর Host মিলিয়ে দেখা হয় —
 তাই অন্য কোনো ওয়েবসাইট এই সার্ভার দিয়ে ফাইল পড়তে বা কোড চালাতে পারে না।
 ফাইলের সব কাজ খোলা ফোল্ডারের (ওয়ার্কস্পেস) ভিতরেই সীমাবদ্ধ।
+
+আসল চাবিটা কখনো ঠিকানায় বা কমান্ড লাইনে যায় না: ঠিকানায় থাকে একবার-ব্যবহারের একটা
+কোড (#b=…), পাতা সেটা /api/boot এ দিয়ে আসল চাবি নেয়, আর কোডটা সাথে সাথে বাতিল হয়।
+পাতাটি Content-Security-Policy সহ আসে, তাই বাইরের কোনো স্ক্রিপ্ট এখানে চলতে পারে না।
 """
 
 from __future__ import annotations
 
+import base64
 import codecs
+import hashlib
 import json
 import mimetypes
 import os
+import re
 import secrets
 import shutil
 import subprocess
@@ -32,6 +39,10 @@ STATIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
 LESSONS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "lessons")
 HIDDEN = {"__pycache__", ".git", ".hg", ".svn", "node_modules", ".venv", "venv", ".mypy_cache", ".pytest_cache"}
 MAX_READ = 5 * 1024 * 1024
+MAX_BODY = 64 * 1024 * 1024     # চাবি মিললে তবেই এত বড় অনুরোধ পড়া হয়
+MAX_UNAUTH_BODY = 64 * 1024     # চাবি ছাড়া অনুরোধের এর বেশি পড়া হয় না
+MAX_OUTPUT_CHARS = 16 * 1024 * 1024  # একটি প্রোগ্রামের আউটপুট এর বেশি জমা রাখা হয় না
+BOOK_ORIGIN = "https://josna.pages.dev"
 IDLE_EXIT = 90  # এতক্ষণ কোনো জানালা না থাকলে (আর কিছু না চললে) সার্ভার নিজে বন্ধ হয়
 NO_WINDOW = 0x08000000 if os.name == "nt" else 0  # Windows এ চালানো প্রোগ্রামের কালো জানালা না দেখানো
 
@@ -66,6 +77,40 @@ class ApiError(Exception):
     """ব্যবহারকারীকে দেখানোর মতো বাংলা ভুল।"""
 
 
+def _same(a: str, b: str) -> bool:
+    """গোপন মান তুলনা। str এ ASCII ছাড়া অক্ষর থাকলে compare_digest ভুল তোলে, তাই বাইটে।"""
+    return secrets.compare_digest(a.encode("utf-8", "replace"), b.encode("utf-8", "replace"))
+
+
+def content_security_policy() -> str:
+    """পাতায় শুধু এই সার্ভারের নিজের স্ক্রিপ্ট চলবে; বাইরের ঠিকানা থেকে শুধু বইয়ের ডেটা পড়া যাবে।
+
+    index.html এর ভিতরে লেখা ছোট স্ক্রিপ্টগুলোর SHA-256 হিসাব করে অনুমতি দেওয়া হয়
+    (ব্রাউজার CRLF কে LF ধরে হিসাব করে — এখানেও টেক্সট মোডে পড়ায় তা-ই হয়)।
+    """
+    hashes = []
+    try:
+        with open(os.path.join(STATIC, "index.html"), encoding="utf-8") as fh:
+            html = fh.read()
+        for m in re.finditer(r"<script>(.*?)</script>", html, re.S):
+            digest = base64.b64encode(hashlib.sha256(m.group(1).encode("utf-8")).digest()).decode("ascii")
+            hashes.append(f"'sha256-{digest}'")
+    except OSError:
+        pass
+    return "; ".join([
+        "default-src 'none'",
+        "script-src 'self' " + " ".join(hashes),
+        "worker-src 'self' blob:",
+        "style-src 'self' 'unsafe-inline'",
+        "img-src 'self' data: blob:",
+        "font-src 'self' data:",
+        f"connect-src 'self' {BOOK_ORIGIN}",
+        "base-uri 'none'",
+        "form-action 'none'",
+        "frame-ancestors 'none'",
+    ])
+
+
 def default_workspace() -> str:
     docs = os.path.join(os.path.expanduser("~"), "Documents")
     if not os.path.isdir(docs):
@@ -89,6 +134,9 @@ class State:
     def __init__(self, root: str):
         self.root = ""
         self.token = secrets.token_urlsafe(24)
+        # ঠিকানায় (আর ব্রাউজারের কমান্ড লাইনে) শুধু এই কোডটা যায়; একবার ব্যবহারেই বাতিল
+        self.boot_code: str | None = secrets.token_urlsafe(24)
+        self._boot_lock = threading.Lock()
         self.lang_lock = threading.Lock()
         self.runs: dict[str, Run] = {}
         self.last_seen = time.time()
@@ -99,6 +147,15 @@ class State:
         if not os.path.isdir(path):
             raise ApiError(f"ফোল্ডারটি পাওয়া যায়নি: {path}")
         self.root = path
+
+    def redeem(self, code: str) -> str | None:
+        """একবার-ব্যবহারের কোডের বদলে আসল চাবি। কোড ভুল হলে বা আগেই ব্যবহার হয়ে গেলে None।"""
+        with self._boot_lock:
+            current = self.boot_code
+            if not current or not code or not _same(code, current):
+                return None
+            self.boot_code = None
+            return self.token
 
     def inside(self, path: str, allow_root: bool = True) -> str:
         """ওয়ার্কস্পেসের ভিতরের পূর্ণ পথ; বাইরে গেলে ভুল।"""
@@ -120,12 +177,14 @@ class State:
 class Run:
     """একটি চলমান প্রোগ্রাম: আউটপুট টুকরো টুকরো জমা হয়, ব্রাউজার নিয়ে যায়।"""
 
-    def __init__(self, args: list[str], cwd: str):
-        env = child_env(JOSNA_PANEL="1")
+    def __init__(self, args: list[str], cwd: str, extra_env: dict | None = None):
+        env = child_env(JOSNA_PANEL="1", **(extra_env or {}))
         flags = (subprocess.CREATE_NEW_PROCESS_GROUP | NO_WINDOW) if os.name == "nt" else 0
         self.proc = subprocess.Popen(args, cwd=cwd, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                      stderr=subprocess.PIPE, creationflags=flags)
         self.chunks: list[dict] = []
+        self.size = 0
+        self._capped = False
         self.cond = threading.Condition()
         self.code: int | None = None
         self.started = time.time()
@@ -153,12 +212,15 @@ class Run:
         if not text:
             return
         with self.cond:
-            if len(self.chunks) >= 20000:  # অসীম লুপে মেমরি না ভরে: এরপরের আউটপুট আর রাখা হয় না
-                if not getattr(self, "_capped", False):
+            # অসীম লুপে মেমরি না ভরে: টুকরোর সংখ্যা আর মোট আকার — দুটোরই সীমা আছে।
+            # (শুধু সংখ্যা গুনলে ৬৪ KB এর ২০,০০০ টুকরো মানে ১ GB এর বেশি।)
+            if len(self.chunks) >= 20000 or self.size + len(text) > MAX_OUTPUT_CHARS:
+                if not self._capped:
                     self._capped = True
                     self.chunks.append({"stream": "err", "text": "\n… আউটপুট অনেক বেশি, বাকিটা দেখানো হচ্ছে না …\n"})
                     self.cond.notify_all()
                 return
+            self.size += len(text)
             self.chunks.append({"stream": name, "text": text})
             self.cond.notify_all()
 
@@ -204,7 +266,9 @@ class DebugRun(Run):
         self.wlock = threading.Lock()
         self.pending = [{"cmd": "breakpoints", "bps": breakpoints}, {"cmd": first}]
         port = self.listener.getsockname()[1]
-        super().__init__([console_python(), "-u", "-m", "josna.debugger", str(port), self.secret, path], cwd)
+        # গোপন চাবি কমান্ড লাইনে নয় (অন্য ব্যবহারকারী প্রসেসের তালিকায় দেখে ফেলত) — পরিবেশ চলকে যায়
+        super().__init__([console_python(), "-u", "-m", "josna.debugger", str(port), "-", path], cwd,
+                         {"JOSNA_DEBUG_SECRET": self.secret})
         threading.Thread(target=self._accept, daemon=True).start()
 
     def _accept(self) -> None:
@@ -213,7 +277,7 @@ class DebugRun(Run):
             conn.settimeout(None)
             reader = conn.makefile("r", encoding="utf-8")
             hello = json.loads(reader.readline() or "{}")
-            if not secrets.compare_digest(str(hello.get("hello", "")), self.secret):
+            if not _same(str(hello.get("hello", "")), self.secret):
                 conn.close()
                 return
         except (OSError, ValueError):
@@ -498,13 +562,17 @@ def run_start(state: State, req: dict) -> dict:
         cwd = state.root
     else:
         raise ApiError("অজানা ধরন")
-    # আগের শেষ হয়ে যাওয়া প্রোগ্রামগুলো সরানো
-    for rid in [k for k, r in state.runs.items() if r.code is not None and time.time() - r.started > 600]:
-        state.runs.pop(rid, None)
+    _forget_finished(state)
     run = Run(args, cwd)
     rid = secrets.token_hex(6)
     state.runs[rid] = run
     return {"id": rid}
+
+
+def _forget_finished(state: State) -> None:
+    """আগের শেষ হয়ে যাওয়া প্রোগ্রামগুলো (আর তাদের জমানো আউটপুট) সরানো।"""
+    for rid in [k for k, r in list(state.runs.items()) if r.code is not None and time.time() - r.started > 600]:
+        state.runs.pop(rid, None)
 
 
 def _run(state: State, req: dict) -> Run:
@@ -543,6 +611,7 @@ def debug_start(state: State, req: dict) -> dict:
     if not os.path.isfile(full) or not full.endswith(".jn"):
         raise ApiError("ডিবাগ করা যায় শুধু সংরক্ষিত জোছনা (.jn) ফাইল")
     first = "step" if req.get("stopAtStart") else "continue"
+    _forget_finished(state)
     run = DebugRun(full, os.path.dirname(full), _abs_breakpoints(state, req.get("breakpoints")), first)
     rid = secrets.token_hex(6)
     state.runs[rid] = run
@@ -673,6 +742,8 @@ ROUTES = {
 
 # ─────────────────────────── HTTP ───────────────────────────
 def make_handler(state: State, port_box: list):
+    csp = content_security_policy()
+
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
         server_version = "Josna-IDE"
@@ -713,15 +784,45 @@ def make_handler(state: State, port_box: list):
             if ctype.startswith("text/") or ctype.endswith("javascript"):
                 ctype += "; charset=utf-8"
             cache = "no-cache" if rel.endswith(".html") or rel.startswith("app.") else "max-age=86400"
-            self._send(200, body, ctype, {"Cache-Control": cache})
+            self._send(200, body, ctype, {"Cache-Control": cache, "Content-Security-Policy": csp})
+
+        def _refuse(self, length: int, code: int = 403) -> None:
+            """চাবি ছাড়া অনুরোধ: ছোট হলে পড়ে ফেলে দেওয়া, বড় হলে না পড়েই সংযোগ বন্ধ।"""
+            if 0 < length <= MAX_UNAUTH_BODY:
+                self.rfile.read(length)
+            elif length != 0:
+                self.close_connection = True
+            self._json(code, {"error_bn": "অনুমতি নেই"})
 
         def do_POST(self):
-            # আগে পুরো অনুরোধটা পড়ে নেওয়া, যাতে একই সংযোগের পরের অনুরোধ গুলিয়ে না যায়
-            length = int(self.headers.get("Content-Length") or 0)
-            body = self.rfile.read(length) if 0 < length <= 64 * 1024 * 1024 else b""
-            if not self._host_ok() or not secrets.compare_digest(self.headers.get("X-Josna-Token") or "", state.token):
-                return self._json(403, {"error_bn": "অনুমতি নেই"})
+            try:
+                length = int(self.headers.get("Content-Length") or 0)
+            except ValueError:
+                length = -1
+            if length < 0 or length > MAX_BODY:
+                self.close_connection = True
+                return self._json(400, {"error_bn": "অনুরোধটি ঠিক নয়"})
+            if not self._host_ok():
+                return self._refuse(length)
             name = urlparse(self.path).path[len("/api/"):] if self.path.startswith("/api/") else ""
+            if name == "boot":
+                # একবার-ব্যবহারের কোডের বদলে আসল চাবি (চাবি ছাড়া এই একটাই কাজ করা যায়)
+                if length > 4096:
+                    return self._refuse(length)
+                raw = self.rfile.read(length) if length else b""
+                try:
+                    code = json.loads(raw or b"{}").get("code", "")
+                except (ValueError, AttributeError):
+                    code = ""
+                token = state.redeem(code if isinstance(code, str) else "")
+                if not token:
+                    return self._json(403, {"error_bn": "অনুমতি নেই"})
+                return self._json(200, {"token": token})
+            # চাবি মিলিয়ে তবেই অনুরোধের মূল অংশ পড়া — নইলে যে-কেউ ৬৪ MB করে মেমরি ভরাতে পারত
+            if not _same(self.headers.get("X-Josna-Token") or "", state.token):
+                return self._refuse(length)
+            # পুরো অনুরোধটা পড়ে নেওয়া, যাতে একই সংযোগের পরের অনুরোধ গুলিয়ে না যায়
+            body = self.rfile.read(length) if length else b""
             route = ROUTES.get(name)
             if not route:
                 return self._json(404, {"error_bn": "অজানা কাজ"})
@@ -806,7 +907,7 @@ def main(args: list[str] | None = None) -> int:
     server = ThreadingHTTPServer(("127.0.0.1", port), make_handler(state, port_box))
     server.daemon_threads = True
     port_box[0] = server.server_address[1]
-    url = f"http://127.0.0.1:{port_box[0]}/#t={state.token}"
+    url = f"http://127.0.0.1:{port_box[0]}/#b={state.boot_code}"
     threading.Thread(target=_warm, args=(state,), daemon=True).start()
 
     print(f"জোছনা এডিটর চলছে: http://127.0.0.1:{port_box[0]}/   (ফোল্ডার: {root})", flush=True)
