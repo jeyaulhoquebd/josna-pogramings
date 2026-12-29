@@ -69,12 +69,17 @@ def save_key(key: str) -> dict:
     else:
         data.pop("anthropic_api_key", None)
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as fh:
+    # ফাইলটা তৈরিই হয় শুধু-নিজের-জন্য (0600) অনুমতিতে। আগে সাধারণ অনুমতিতে লিখে পরে chmod করা
+    # হতো — মাঝের মুহূর্তে একই কম্পিউটারের অন্য ব্যবহারকারী চাবিটা পড়ে ফেলতে পারত।
+    tmp = path + ".tmp"
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
         json.dump(data, fh, ensure_ascii=False, indent=2)
     try:
-        os.chmod(path, 0o600)
+        os.chmod(tmp, 0o600)  # ফাইলটা আগে থেকে থাকলে তার পুরনো অনুমতি ঠিক করা
     except OSError:
         pass
+    os.replace(tmp, path)
     return status()
 
 

@@ -76,6 +76,21 @@ def page_html(svg: str, title: str) -> str:
     )
 
 
+_chart_dir = None
+
+
+def _chart_folder() -> str:
+    """চার্টের ফাইল রাখার ফোল্ডার: প্রতি প্রোগ্রামে একটাই, শুধু নিজের পড়া-লেখার (mkdtemp → 0700)।
+
+    সবার জানা নামের ফোল্ডার (/tmp/josna-charts) হলে অন্য ব্যবহারকারী সেটা আগে বানিয়ে রেখে
+    ব্রাউজারে খোলার আগেই ফাইল বদলে দিতে পারত।
+    """
+    global _chart_dir
+    if _chart_dir is None or not os.path.isdir(_chart_dir):
+        _chart_dir = tempfile.mkdtemp(prefix="josna-charts-")
+    return _chart_dir
+
+
 def show_svg(svg: str, title: str = "") -> str:
     """ছবি (SVG) দেখাও। ফেরত দেয় কোথায় দেখানো হলো: "panel", "notebook" বা ফাইলের পথ।"""
     if in_panel():
@@ -85,9 +100,7 @@ def show_svg(svg: str, title: str = "") -> str:
         from IPython.display import SVG, display
         display(SVG(svg))
         return "notebook"
-    folder = os.path.join(tempfile.gettempdir(), "josna-charts")
-    os.makedirs(folder, exist_ok=True)
-    fd, path = tempfile.mkstemp(suffix=".html", prefix="chart-", dir=folder)
+    fd, path = tempfile.mkstemp(suffix=".html", prefix="chart-", dir=_chart_folder())
     with os.fdopen(fd, "w", encoding="utf-8") as fh:
         fh.write(page_html(svg, title))
     if not os.environ.get("JOSNA_NO_BROWSER"):

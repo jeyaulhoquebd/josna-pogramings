@@ -10,8 +10,10 @@ Windows আর macOS এ নতুন প্রক্রিয়া শুর�
 from __future__ import annotations
 
 import ast
+import atexit
 import builtins
 import os
+import shutil
 import sys
 import tempfile
 
@@ -81,9 +83,12 @@ def prepare_process_pool(fn=None) -> None:
         return
     import multiprocessing.spawn as spawn
 
-    shim_dir = os.path.join(tempfile.gettempdir(), "josna-mp")
-    os.makedirs(shim_dir, exist_ok=True)
-    shim = os.path.join(shim_dir, f"main_{abs(hash(path))}.py")
+    # প্রতিবার নতুন, শুধু নিজের পড়া-লেখার ফোল্ডার (mkdtemp → 0700)। আগে সবার জানা নামের
+    # /tmp/josna-mp ব্যবহার হতো — একই কম্পিউটারের অন্য ব্যবহারকারী সেখানে নিজের ফাইল বসিয়ে
+    # রাখলে নতুন প্রক্রিয়াগুলো সেটাই চালাত।
+    shim_dir = tempfile.mkdtemp(prefix="josna-mp-")
+    atexit.register(shutil.rmtree, shim_dir, ignore_errors=True)
+    shim = os.path.join(shim_dir, "main.py")
     with open(shim, "w", encoding="utf-8") as fh:
         fh.write(_SHIM.format(parent=_PKG_PARENT, path=path))
     original = spawn.get_preparation_data

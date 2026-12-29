@@ -186,6 +186,9 @@ def build_other_downloads(ver: str, downloads: str) -> dict:
     # ৩. Linux / macOS:  curl -fsSL https://josna.pages.dev/install.sh | bash
     with open(os.path.join(ROOT, "installer", "install.sh"), encoding="utf-8") as fh:
         script = fh.read().replace("__JOSNA_WHEEL_URL__", site + "downloads/" + os.path.basename(wheel))
+    # install.sh নামানো প্যাকেজের SHA-256 মিলিয়ে তবে বসায়
+    with open(wheel, "rb") as fh:
+        script = script.replace("__JOSNA_WHEEL_SHA256__", hashlib.sha256(fh.read()).hexdigest())
     with open(os.path.join(HERE, "install.sh"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write(script)
     return {

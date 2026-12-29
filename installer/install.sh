@@ -13,6 +13,7 @@
 #   ৫. VS Code থাকলে জোছনার এক্সটেনশন
 #
 # পরিবেশ চলক:  JOSNA_YES=1 (সব প্রশ্নে হ্যাঁ)   JOSNA_EXTRAS=ai,fast (বাড়তি লাইব্রেরি)
+#              JOSNA_WHEEL_URL আর JOSNA_WHEEL_SHA256 (অন্য জায়গার প্যাকেজ, হ্যাশ মিলিয়ে)
 # সরাতে:       bash installer/uninstall.sh
 set -euo pipefail
 
@@ -72,10 +73,34 @@ if [ -n "$SRC" ]; then
   "$VENV/bin/python" -m pip install --quiet "$SRC$EXTRAS"
 else
   # ওয়েবসাইট থেকে নামানো install.sh এ এখানে জোছনার প্যাকেজের ঠিকানা বসানো থাকে (website/build.py)
+  # আর সেই প্যাকেজের SHA-256 — নামানো ফাইল পথে বদলে গেলে বা নষ্ট হলে বসানো হয় না
   WHEEL="${JOSNA_WHEEL_URL:-__JOSNA_WHEEL_URL__}"
+  WHEEL_SHA="${JOSNA_WHEEL_SHA256:-__JOSNA_WHEEL_SHA256__}"
   case "$WHEEL" in
     __*) say "PyPI থেকে জোছনা নামানো হচ্ছে…"; "$VENV/bin/python" -m pip install --quiet "josna$EXTRAS" ;;
-    *)   say "জোছনা নামানো হচ্ছে: $WHEEL"; "$VENV/bin/python" -m pip install --quiet "josna$EXTRAS @ $WHEEL" ;;
+    *)
+      say "জোছনা নামানো হচ্ছে: $WHEEL"
+      case "$WHEEL_SHA" in
+        __*|"")
+          "$VENV/bin/python" -m pip install --quiet "josna$EXTRAS @ $WHEEL" ;;
+        *)
+          WHEEL_DIR="$(mktemp -d)"
+          WHEEL_FILE="$WHEEL_DIR/${WHEEL##*/}"
+          "$VENV/bin/python" - "$WHEEL" "$WHEEL_SHA" "$WHEEL_FILE" <<'PYEOF' || fail "নামানো প্যাকেজের SHA-256 মিলছে না (বা নামানো যায়নি) — বসানো হলো না।"
+import hashlib, sys, urllib.request
+url, want, dest = sys.argv[1:4]
+data = urllib.request.urlopen(url, timeout=120).read()
+if hashlib.sha256(data).hexdigest().lower() != want.strip().lower():
+    sys.exit(1)
+with open(dest, "wb") as fh:
+    fh.write(data)
+PYEOF
+          ok "প্যাকেজের SHA-256 মিলেছে"
+          "$VENV/bin/python" -m pip install --quiet "$WHEEL_FILE$EXTRAS"
+          rm -rf "$WHEEL_DIR"
+          ;;
+      esac
+      ;;
   esac
 fi
 ok "জোছনা $("$VENV/bin/josna" --version | head -1)"

@@ -383,6 +383,52 @@ def _static_members(path: str, josna: bool):
     return members
 
 
+_trusted = None
+
+
+def _trusted_dirs() -> tuple:
+    """যেসব ফোল্ডারের মডিউল সাজেশনের জন্য আমদানি (মানে চালানো) করা নিরাপদ: পাইথনের নিজের
+    লাইব্রেরি, pip দিয়ে বসানো লাইব্রেরি (site-packages) আর জোছনা নিজে।"""
+    global _trusted
+    if _trusted is None:
+        import site
+        import sysconfig
+        dirs = {os.path.dirname(os.path.abspath(__file__))}
+        paths = sysconfig.get_paths()
+        dirs.update(paths.get(k) for k in ("stdlib", "platstdlib", "purelib", "platlib"))
+        for getter in (site.getsitepackages, lambda: [site.getusersitepackages()]):
+            try:
+                dirs.update(getter())
+            except Exception:  # noqa: BLE001 — কিছু পরিবেশে site এর এই কাজগুলো থাকে না
+                pass
+        _trusted = tuple(sorted(os.path.normcase(os.path.realpath(d)) + os.sep for d in dirs if d))
+    return _trusted
+
+
+def _spec_trusted(spec) -> bool:
+    origin = spec.origin
+    if origin in ("built-in", "frozen"):
+        return True
+    paths = [origin] if origin else list(spec.submodule_search_locations or [])
+    if not paths:
+        return False
+    dirs = _trusted_dirs()
+    return all((os.path.normcase(os.path.realpath(p)) + os.sep).startswith(dirs) for p in paths)
+
+
+def _source_file(spec, name: str):
+    """আমদানি না করেই `ক.খ.গ` মডিউলের .py ফাইল খোঁজা (spec হলো প্রথম অংশ `ক` এর)।"""
+    parts = name.split(".")[1:]
+    if not parts:
+        return spec.origin if (spec.origin or "").endswith(".py") else None
+    for base in spec.submodule_search_locations or []:
+        stem = os.path.join(base, *parts)
+        for candidate in (stem + ".py", os.path.join(stem, "__init__.py")):
+            if os.path.isfile(candidate):
+                return candidate
+    return None
+
+
 def _imported_members(name: str):
     """ইনস্টল করা পাইথন লাইব্রেরির জিনিস (আমদানি করে দেখা)।"""
     if name in _module_cache:
@@ -441,16 +487,24 @@ def module_members(name: str, doc_path: str | None):
                 detail = f"{key}({', '.join(rparams)})" if rparams is not None else rdetail
                 merged[key] = (rkind, detail, doc or rdoc, rparams)
         return merged
+    # আগে শুধু প্রথম অংশটা (`ক.খ` এর `ক`) খোঁজা: পুরো নাম দিয়ে find_spec ডাকলে পাইথন `ক` কে
+    # আমদানি করে ফেলে — মানে তার কোড চলে যায়, সেটা কার লেখা তা যাচাইয়ের আগেই।
     try:
-        spec = importlib.util.find_spec(name)
+        spec = importlib.util.find_spec(name.split(".")[0])
     except (ImportError, ValueError, AttributeError):
         spec = None
     if spec is None:
         return None
     origin = spec.origin or ""
     user_dir = os.path.dirname(os.path.abspath(doc_path)) if doc_path and not doc_path.startswith("<") else None
-    if origin.endswith(".py") and user_dir and os.path.abspath(origin).startswith(user_dir + os.sep):
-        return _static_members(origin, josna=False)  # ব্যবহারকারীর নিজের ফাইল: চালানো নয়, শুধু পড়া
+    in_user_dir = (origin.endswith(".py") and user_dir
+                   and os.path.abspath(origin).startswith(user_dir + os.sep))
+    if in_user_dir or not _spec_trusted(spec):
+        # ব্যবহারকারীর নিজের ফাইল, বা ইনস্টল করা লাইব্রেরি নয় এমন যেকোনো .py (খোলা ফোল্ডারে,
+        # PYTHONPATH এ …): চালানো নয়, শুধু পড়া। নইলে কারও পাঠানো ফোল্ডার খুলে `আমদানি x`
+        # টাইপ করলেই সেই ফোল্ডারের x.py এডিটরের ভিতরে চলে যেত।
+        source = _source_file(spec, name)
+        return _static_members(source, josna=False) if source else None
     try:
         return _imported_members(name)
     except BaseException:  # noqa: BLE001

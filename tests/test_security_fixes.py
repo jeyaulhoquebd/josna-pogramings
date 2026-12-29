@@ -177,5 +177,82 @@ class AliasClashTest(unittest.TestCase):
         self.assertEqual(self.codes("শ্রেণী ক:\n    কাজ __শুরু__(নিজ):\n        অভিভাবক().__init__()\n"), [])
 
 
+class CompletionSafetyTest(unittest.TestCase):
+    """সাজেশন দেখাতে গিয়ে ইনস্টল করা লাইব্রেরি ছাড়া অন্য কারও .py যেন চালানো না হয়।"""
+
+    def setUp(self):
+        import sys
+        self.tmp = tempfile.mkdtemp(prefix="josna-complete-test-")
+        self.marker = os.path.join(self.tmp, "চলেছে.txt")
+        body = f"open({self.marker!r}, 'w').close()\n\ndef নিরীহ_কাজ(ক, খ):\n    return ক + খ\n"
+        with open(os.path.join(self.tmp, "josna_test_evil_mod.py"), "w", encoding="utf-8") as fh:
+            fh.write(body)
+        os.makedirs(os.path.join(self.tmp, "josna_test_evil_pkg"))
+        with open(os.path.join(self.tmp, "josna_test_evil_pkg", "__init__.py"), "w", encoding="utf-8") as fh:
+            fh.write(body)
+        with open(os.path.join(self.tmp, "josna_test_evil_pkg", "ভিতরে.py"), "w", encoding="utf-8") as fh:
+            fh.write("def ভিতরের_কাজ():\n    return 1\n")
+        sys.path.insert(0, self.tmp)
+
+    def tearDown(self):
+        import sys
+        sys.path.remove(self.tmp)
+        for name in [m for m in sys.modules if m.startswith("josna_test_evil")]:
+            del sys.modules[name]
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_untrusted_module_is_read_not_run(self):
+        from josna import complete
+        members = complete.module_members("josna_test_evil_mod", None)
+        self.assertIn("নিরীহ_কাজ", members)
+        self.assertFalse(os.path.exists(self.marker), "মডিউলটি চালানো হয়েছে")
+
+    def test_untrusted_package_parent_is_not_imported(self):
+        from josna import complete
+        members = complete.module_members("josna_test_evil_pkg.ভিতরে", None)
+        self.assertIn("ভিতরের_কাজ", members)
+        self.assertFalse(os.path.exists(self.marker), "প্যাকেজের __init__ চালানো হয়েছে")
+
+    def test_installed_library_still_works(self):
+        from josna import complete
+        self.assertIn("dumps", complete.module_members("json", None))
+        self.assertIn("join", complete.module_members("os.path", None))
+
+
+class ApiKeyFileTest(unittest.TestCase):
+    def test_key_file_is_private_from_the_start(self):
+        from unittest import mock
+        from josna import assistant
+        tmp = tempfile.mkdtemp(prefix="josna-key-test-")
+        try:
+            with mock.patch.dict(os.environ, {"JOSNA_HOME": tmp}):
+                assistant.save_key("sk-পরীক্ষা-123")
+                path = os.path.join(tmp, "config.json")
+                with open(path, encoding="utf-8") as fh:
+                    self.assertEqual(json.load(fh)["anthropic_api_key"], "sk-পরীক্ষা-123")
+                self.assertFalse(os.path.exists(path + ".tmp"))
+                if os.name != "nt":
+                    self.assertEqual(os.stat(path).st_mode & 0o777, 0o600)
+                assistant.save_key("")
+                with open(path, encoding="utf-8") as fh:
+                    self.assertNotIn("anthropic_api_key", json.load(fh))
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+class TempFolderTest(unittest.TestCase):
+    def test_chart_folder_is_private_and_reused(self):
+        from josna import rich
+        first = rich._chart_folder()
+        try:
+            self.assertEqual(first, rich._chart_folder())
+            self.assertNotEqual(os.path.basename(first), "josna-charts")
+            if os.name != "nt":
+                self.assertEqual(os.stat(first).st_mode & 0o777, 0o700)
+        finally:
+            shutil.rmtree(first, ignore_errors=True)
+            rich._chart_dir = None
+
+
 if __name__ == "__main__":
     unittest.main()
