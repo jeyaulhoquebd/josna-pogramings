@@ -15,6 +15,7 @@ import builtins
 import difflib
 import io
 import json
+import os
 import re
 import sys
 from dataclasses import asdict, dataclass
@@ -29,7 +30,7 @@ from .translator import _is_ident_part, translate_with_map
 
 _MODULE_NAMES = {
     "__josna_parallel__", "__josna_pipe__",
-    "__name__", "__file__", "__doc__", "__builtins__", "__spec__", "__loader__",
+    "__name__", "__class__", "__file__", "__doc__", "__builtins__", "__spec__", "__loader__",
     "__package__", "__path__", "__annotations__", "__dict__", "__debug__",
 }
 
@@ -109,6 +110,8 @@ def _bound_names(tree) -> set:
             names.add(node.name)
         elif isinstance(node, (ast.Global, ast.Nonlocal)):
             names.update(node.names)
+        elif type(node).__name__ in ("TypeVar", "ParamSpec", "TypeVarTuple"):  # কাজ প্রথম[T](…)
+            names.add(node.name)
         else:
             for attr in ("name", "rest"):  # match/case এর ধরন
                 value = getattr(node, attr, None)
@@ -190,6 +193,18 @@ def _type_problems(tree, smap, path) -> list:
         if want and got and not _fits(want, got):
             add(node or value, f"{what} {_TYPE_BN[want]} হওয়ার কথা, কিন্তু এখানে {_TYPE_BN[got]} দেওয়া হয়েছে")
 
+    # কোনো কাজের ভিতরে একই নামে নিজস্ব চলক বা কাজ থাকলে সেটা প্রধান অংশেরটা নয়, তাই মেলানো হয় না
+    local = set()
+    for scope in ast.walk(tree):
+        if isinstance(scope, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
+            inner = scope.body if isinstance(scope.body, list) else [scope.body]
+            a = scope.args
+            local.update(x.arg for x in a.posonlyargs + a.args + a.kwonlyargs + [v for v in (a.vararg, a.kwarg) if v])
+            local.update(n for stmt in inner for n in _bound_names(stmt))
+    for scope in ast.walk(tree):
+        if isinstance(scope, ast.Global):
+            local.difference_update(scope.names)
+
     funcs, var_types = {}, {}
     for node in tree.body:
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -204,7 +219,7 @@ def _type_problems(tree, smap, path) -> list:
             mismatch(_ann_type(node.annotation), node.value, f"'{node.target.id}' এর মান")
         elif isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
             name = node.targets[0].id
-            if name in var_types:
+            if name in var_types and name not in local:
                 mismatch(var_types[name], node.value, f"'{name}' এর মান")
         elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.returns is not None:
             want = _ann_type(node.returns)
@@ -213,7 +228,8 @@ def _type_problems(tree, smap, path) -> list:
                     if isinstance(sub, ast.Return) and sub.value is not None and \
                             _innermost_func(node, sub) is node:
                         mismatch(want, sub.value, f"'{node.name}' কাজের ফেরত মান")
-        elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in funcs:
+        elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in funcs \
+                and node.func.id not in local:
             fn = funcs[node.func.id]
             params = fn.args.posonlyargs + fn.args.args
             if params and params[0].arg in ("নিজ", "self"):
@@ -265,6 +281,29 @@ def _scope_bindings(scope, smap):
                 yield (alias.asname or alias.name).split(".")[0], lineno, col
             continue
         stack.extend(ast.iter_child_nodes(node))
+
+
+def _shadowed_modules(tree, smap, path) -> list:
+    """পাশের `queue.jn` আমদানি করতে গিয়ে পাইথনের নিজের queue চলে আসে (.py আগে খোঁজা হয়) — আগেই বলে দেওয়া।"""
+    standard = getattr(sys, "stdlib_module_names", ())
+    folder = os.path.dirname(os.path.abspath(path))
+    problems = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            names = [a.name for a in node.names]
+        elif isinstance(node, ast.ImportFrom) and not node.level and node.module:
+            names = [node.module]
+        else:
+            continue
+        for name in names:
+            top = name.split(".")[0]
+            if top in standard and os.path.isfile(os.path.join(folder, top + ".jn")):
+                line, col = smap.to_source(node.lineno, smap.byte_col_to_char(node.lineno, node.col_offset))
+                msg = (f"'{top}' পাইথনের নিজের একটি লাইব্রেরিরও নাম, তাই এখানে আপনার {top}.jn নয়, সেটাই আমদানি হবে। "
+                       f"আপনার ফাইলের নাম বদলান।")
+                problems.append(Problem(path, line, "warning", msg, col, line, _word_end(smap.source_line(line), col),
+                                        "shadowed-module"))
+    return problems
 
 
 def _alias_clashes(smap, tree, path) -> list:
@@ -339,7 +378,7 @@ def check_source(source: str, path: str) -> list:
     except Exception:  # noqa: BLE001 — ধরনের পরীক্ষা না পারলেও বাকি পরীক্ষা চলবে
         typed = []
     try:
-        typed += _alias_clashes(smap, tree, path)
+        typed += _alias_clashes(smap, tree, path) + _shadowed_modules(tree, smap, path)
     except Exception:  # noqa: BLE001 — এই সতর্কতা না পারলেও বাকি পরীক্ষা চলবে
         pass
     if _has_star_import(tree):

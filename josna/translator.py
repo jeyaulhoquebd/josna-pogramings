@@ -168,7 +168,11 @@ class _Translator:
         while self.i < n:
             ch = src[self.i]
             start = self.i
-            if ch == "#":
+            if self._in_spec and self._depth == 0 and ch != "{":
+                # {এখন:%d তারিখ এবং %m মাস} — ফরম্যাটের লেখা, কোড নয়: শুধু অঙ্ক বদলায় ({ক:>১০})
+                self.emit(ch.translate(_BN_TO_ASCII), start, start + 1)
+                self.i += 1
+            elif ch == "#":
                 end = src.find("\n", self.i)
                 end = n if end == -1 else end
                 self.emit(src[self.i:end], start, end)
@@ -182,9 +186,7 @@ class _Translator:
                 self._word()
             elif ch == "|" and src.startswith("|>", self.i):
                 # পাইপলাইন: ক |> চ  →  চ(ক)   (transform.py তে আসল রূপ)
-                if self._in_spec:
-                    self.emit("|>", start, start + 2)  # {ক:|>১০} — ফরম্যাটের অংশ, পাইপলাইন নয়
-                elif self.fexpr or self.mark_pipes:
+                if self.fexpr or self.mark_pipes:
                     self.marked = True
                     self.emit("|" + PIPE_MARK + "|", start, start + 2)
                 else:

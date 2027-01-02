@@ -259,13 +259,28 @@ def _attr_hint(exc):
     return None
 
 
+def _safe_str(exc) -> str:
+    """str(exc), তবে নিজের লেখা ত্রুটি-শ্রেণীর __লেখা__ এ ভুল থাকলেও বার্তা দেখানো থামে না।"""
+    try:
+        return str(exc)
+    except Exception:  # noqa: BLE001
+        return f"({type(exc).__name__} এর বার্তা পড়া যায়নি)"
+
+
+def _lacks(mapping, key) -> bool:
+    try:
+        return key not in mapping
+    except TypeError:  # তালিকা বা অভিধান চাবি হতে পারে না
+        return False
+
+
 def _key_hint(exc, tb):
     hit = _user_frame(tb)
     if hit is None or not exc.args:
         return None
     key = exc.args[0]
     dicts = [v for k, v in hit.tb_frame.f_locals.items()
-             if isinstance(v, dict) and not k.startswith("__") and key not in v and 0 < len(v) <= 50]
+             if isinstance(v, dict) and not k.startswith("__") and _lacks(v, key) and 0 < len(v) <= 50]
     if len(dicts) == 1:
         keys = [repr(k) for k in list(dicts[0])[:8]]
         keys = ", ".join(keys) + (", …" if len(dicts[0]) > 8 else "")
@@ -277,6 +292,13 @@ def _key_hint(exc, tb):
 
 
 def _hint(exc, tb):
+    try:
+        return _find_hint(exc, tb)
+    except Exception:  # noqa: BLE001 — পরামর্শ না পেলেও আসল ত্রুটিটা দেখাতেই হবে
+        return None
+
+
+def _find_hint(exc, tb):
     if isinstance(exc, UnboundLocalError):
         m = re.search(r"'(.+?)'", str(exc))
         name = m.group(1) if m else "চলক"
@@ -372,7 +394,7 @@ def format_error(exc, tb=None, debug: bool = False) -> str:
             if f.line:
                 lines.append(f"      {f.line.strip()}")
 
-    raw = str(exc)
+    raw = _safe_str(exc)
     if isinstance(exc, KeyError) and exc.args:
         bn = f"চাবি {raw} পাওয়া যায়নি"
     else:
@@ -420,7 +442,7 @@ def _example_lines(exc) -> list:
         return []
     from .explain import EXPLAIN, short_example
     name = type(exc).__name__
-    if name not in EXPLAIN or (name == "AttributeError" and str(exc).startswith("module ")):
+    if name not in EXPLAIN or (name == "AttributeError" and _safe_str(exc).startswith("module ")):
         return []
     out = []
     example = short_example(name)
@@ -433,7 +455,7 @@ def _example_lines(exc) -> list:
 
 def _summary(exc, tb) -> str:
     """এক লাইনে ত্রুটির বাংলা বার্তা (এডিটরে লাল দাগের উপর দেখানোর জন্য)।"""
-    raw = exc.msg if isinstance(exc, SyntaxError) else str(exc)
+    raw = exc.msg if isinstance(exc, SyntaxError) else _safe_str(exc)
     raw = raw or ""
     if isinstance(exc, SyntaxError):
         bn = _match(raw, _SYNTAX_MESSAGES)

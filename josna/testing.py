@@ -102,5 +102,8 @@ def run_tests(paths, verbose: bool = True) -> int:
         f"মোট {bn_num(total)}টি পরীক্ষা: {bn_num(passed)}টি সফল, {bn_num(failed)}টি ব্যর্থ, "
         f"{bn_num(errored)}টি ত্রুটি ({bn_num(f'{elapsed:.2f}')} সেকেন্ড)"
     )
-    print(colors.paint(summary, "ok" if failed == 0 and errored == 0 else "error"))
+    print(colors.paint(summary, "ok" if total and failed == 0 and errored == 0 else "error"))
+    if not total:
+        print("ফাইলে কোনো পরীক্ষা নেই। কাজের নাম test_ বা পরীক্ষা_ দিয়ে শুরু করুন।")
+        return 5  # "সব ঠিক" নয়: কিছুই পরীক্ষা হয়নি
     return 0 if failed == 0 and errored == 0 else 1

@@ -57,7 +57,27 @@ def _logical_lines(python: str):
             for row in range(tok.start[0], tok.end[0] + 1):
                 if row not in starts:
                     continuation.add(row)
+    # বন্ধনীর ভিতরের শুধু-মন্তব্য লাইনও আগের বাক্যেরই অংশ
+    depth, first = 0, 0
+    for tok in toks:
+        if tok.type == tokenize.OP and tok.string in "([{":
+            depth += 1
+            if depth == 1:
+                first = tok.start[0]
+        elif tok.type == tokenize.OP and tok.string in ")]}":
+            depth -= 1
+        elif tok.type == tokenize.COMMENT and depth > 0 and tok.start[0] != first and tok.start[0] not in starts:
+            continuation.add(tok.start[0])
+            levels.pop(tok.start[0], None)
     return levels, inside_string, continuation - inside_string
+
+
+class _Text(str):
+    """লম্বা লেখার (string) ভিতরের লাইন — সাজানোর নিয়ম এতে খাটে না।"""
+
+
+def _blank(line) -> bool:
+    return line == "" and not isinstance(line, _Text)
 
 
 def _space_code(segment: str, depth: int):
@@ -144,6 +164,11 @@ def _format_line_spacing(line: str, depth: int):
 
 def format_source(source: str) -> str:
     """জোছনা কোড সাজিয়ে ফেরত দেয়। ভুল থাকলে (পার্স না হলে) যেমন আছে তেমন ফেরত দেয়।"""
+    return format_checked(source)[0]
+
+
+def format_checked(source: str):
+    """(সাজানো কোড, সত্যিই সাজানো গেছে কিনা)। না গেলে কোড যেমন ছিল তেমন।"""
     if source.startswith("﻿"):
         source = source[1:]
     source = source.replace("\r\n", "\n").replace("\r", "\n")
@@ -154,14 +179,16 @@ def format_source(source: str) -> str:
         original_ast = ast.dump(ast.parse(python))
         levels, inside_string, continuation = _logical_lines(python)
     except (SyntaxError, tokenize.TokenError, IndentationError):
-        return source
+        return source, False
 
     lines = source.split("\n")
     out = []
+    text_rows = set()  # out এর কোন লাইনগুলো লম্বা লেখার ভিতরে: ওগুলোর ফাঁকা লাইন বা শুরুর অক্ষর কোড নয়
     depth = 0
     shift = 0
     for row, line in enumerate(lines, start=1):
         if row in inside_string:
+            text_rows.add(len(out))
             out.append(line)
             continue
         stripped = line.strip()
@@ -181,21 +208,29 @@ def format_source(source: str) -> str:
             new_indent = level * 4
             shift = new_indent - old_indent
         body, depth = _format_line_spacing(stripped.rstrip(), depth if row in continuation else 0)
-        out.append(" " * new_indent + body.rstrip())
+        # এই লাইনে শুরু হওয়া লেখা পরের লাইনেও চললে শেষের ফাঁকা অংশটুকু লেখারই
+        tail = line[len(line.rstrip()):] if row + 1 in inside_string else ""
+        out.append(" " * new_indent + body.rstrip() + tail)
 
     # ফাঁকা লাইন: সর্বোচ্চ দুটি; প্রধান কাজ/শ্রেণীর আগে ঠিক দুটি, ভিতরে সর্বোচ্চ একটি
-    result = []
-    for line in out:
-        if not line and len(result) >= 2 and result[-1] == "" and result[-2] == "":
+    result = []  # লেখার ভিতরের লাইন _Text হিসেবে, যাতে "" এর সাথে না মেলে
+    for idx, line in enumerate(out):
+        if idx in text_rows:
+            result.append(_Text(line))
+            continue
+        if not line and len(result) >= 2 and _blank(result[-1]) and _blank(result[-2]):
             continue
         result.append(line)
     final = []
     in_block = False  # এইমাত্র একটি প্রধান কাজ/শ্রেণী শেষ হলো কিনা
     for idx, line in enumerate(result):
+        if isinstance(line, _Text):
+            final.append(line)
+            continue
         top_level = bool(line) and not line[0].isspace()
         top_level_block = top_level and _BLOCK_START.match(line)
         if top_level and not top_level_block and in_block and not line.startswith(("#", ")", "]", "}")):
-            while final and final[-1] == "":
+            while final and _blank(final[-1]):
                 final.pop()
             final.extend(["", ""])
         if top_level:
@@ -203,19 +238,20 @@ def format_source(source: str) -> str:
         if top_level_block and final:
             prev_code = next((l for l in reversed(final) if l.strip()), "")
             if not prev_code.startswith("@") and not prev_code.lstrip().startswith("#"):
-                while final and final[-1] == "":
+                while final and _blank(final[-1]):
                     final.pop()
                 if final:
                     final.extend(["", ""])
-        elif line and line[0].isspace() and final and final[-1] == "" and len(final) >= 2 and final[-2] == "":
+        elif line and line[0].isspace() and final and _blank(final[-1]) and len(final) >= 2 and _blank(final[-2]):
             final.pop()  # ব্লকের ভিতরে পরপর দুটি ফাঁকা লাইন নয়
         final.append(line)
-    while final and final[-1] == "":
+    while final and _blank(final[-1]):
         final.pop()
     formatted = "\n".join(final) + "\n"
 
+    from .transform import wants_strict
     try:
-        same = ast.dump(ast.parse(translate(formatted))) == original_ast
+        same = ast.dump(ast.parse(translate(formatted))) == original_ast and wants_strict(formatted) == wants_strict(source)
     except SyntaxError:
         same = False
-    return formatted if same else source
+    return (formatted, True) if same else (source, False)

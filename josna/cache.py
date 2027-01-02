@@ -41,6 +41,19 @@ def _read_source(path: str) -> str:
         return f.read()
 
 
+def _with_path(code, path: str):
+    """ফোল্ডার সরালে বা কপি করলে ক্যাশের ভিতরে পুরনো পথ থেকে যায় — ত্রুটির বার্তা আর ডিবাগার ভুল ফাইল দেখাত।"""
+    old = code.co_filename
+    if old == path:
+        return code
+
+    def fix(c):
+        if c.co_filename != old:
+            return c
+        return c.replace(co_filename=path, co_consts=tuple(fix(k) if isinstance(k, type(c)) else k for k in c.co_consts))
+    return fix(code)
+
+
 def load_code(path: str):
     """path এর .jn ফাইলের code object — ক্যাশ থেকে, নাহলে কম্পাইল করে।"""
     st = os.stat(path)
@@ -55,7 +68,7 @@ def load_code(path: str):
             with open(cpath, "rb") as f:
                 data = f.read()
             if data.startswith(header):
-                return marshal.loads(data[len(header):])
+                return _with_path(marshal.loads(data[len(header):]), path)
         except (OSError, ValueError, EOFError, TypeError):
             pass
 

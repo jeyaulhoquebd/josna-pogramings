@@ -82,7 +82,12 @@ def _guard(fn, debug: bool) -> int:
         _eprint("\nথামানো হয়েছে।")
         return 130
     except BaseException as e:  # noqa: BLE001
-        sys.stderr.write(color_error(format_error(e, e.__traceback__, debug=debug), sys.stderr))
+        try:
+            text = color_error(format_error(e, e.__traceback__, debug=debug), sys.stderr)
+        except Exception:  # noqa: BLE001 — বাংলা বার্তা বানাতে না পারলে অন্তত পাইথনেরটা
+            import traceback
+            text = "".join(traceback.format_exception(type(e), e, e.__traceback__))
+        sys.stderr.write(text)
         write_error_file(e, e.__traceback__)
         return 1
 
@@ -177,13 +182,19 @@ def _cmd_learn(args):
 def _cmd_fmt(args):
     from .errors import bn_num
     from .files import display_path, iter_jn_files, read_source
-    from .formatter import format_source
+    from .formatter import format_checked
     flags, paths = _split_flags(args, {"--check", "--stdout"})
     files = iter_jn_files(paths or ["."])
-    changed = []
+    changed, skipped = [], []
     for path in files:
-        source = read_source(path)
-        formatted = format_source(source)
+        try:
+            source = read_source(path)
+        except (OSError, UnicodeDecodeError):
+            skipped.append((path, "পড়া যায়নি (ফাইলটি UTF-8 এ লেখা কিনা দেখুন)"))
+            continue
+        formatted, done = format_checked(source)
+        if not done:
+            skipped.append((path, "কোডে বাক্যগঠনের ভুল আছে বা নিরাপদে সাজানো যায়নি, তাই বদলানো হয়নি"))
         if "--stdout" in flags:
             sys.stdout.write(formatted)
             continue
@@ -192,16 +203,18 @@ def _cmd_fmt(args):
             if "--check" not in flags:
                 with open(path, "w", encoding="utf-8", newline="\n") as fh:
                     fh.write(formatted)
+    for path, why in skipped:
+        _eprint(f"সাজানো যায়নি: {display_path(path)} — {why}")
     if "--stdout" in flags:
-        return 0
+        return 1 if skipped else 0
     for path in changed:
         print(("সাজানো দরকার: " if "--check" in flags else "সাজানো হলো: ") + display_path(path))
     if "--check" in flags:
         print(f"{bn_num(len(files))}টি ফাইলের {bn_num(len(changed))}টি সাজানো দরকার।" if changed
-              else f"{bn_num(len(files))}টি ফাইলই সাজানো আছে।")
-        return 1 if changed else 0
+              else f"{bn_num(len(files) - len(skipped))}টি ফাইলই সাজানো আছে।")
+        return 1 if changed or skipped else 0
     print(f"{bn_num(len(files))}টি ফাইল দেখা হলো, {bn_num(len(changed))}টি সাজানো হলো।")
-    return 0
+    return 1 if skipped else 0
 
 
 def _cmd_convert(args):
@@ -385,7 +398,15 @@ def main(argv=None):
             return 2
         from .files import read_source
         from .translator import to_python_source
-        sys.stdout.write(to_python_source(read_source(args[1])))
+        try:
+            source = read_source(args[1])
+        except OSError:
+            _eprint(f"ত্রুটি: '{args[1]}' ফাইলটি পাওয়া যায়নি বা পড়া যায়নি।")
+            return 2
+        except UnicodeDecodeError:
+            _eprint(f"ত্রুটি: '{args[1]}' ফাইলটি UTF-8 এ লেখা নয়।")
+            return 2
+        sys.stdout.write(to_python_source(source))
         return 0
 
     if args and args[0] in COMMANDS and not os.path.isfile(args[0]):

@@ -20,6 +20,7 @@ import ast
 import builtins
 import io
 import keyword
+import re
 import tokenize
 
 from .builtins_bn import BN_BUILTINS
@@ -76,6 +77,10 @@ def _bound_names(tree) -> set:
                 names.add(alias.asname or alias.name.split(".")[0])
         elif isinstance(node, ast.ExceptHandler) and node.name:
             names.add(node.name)
+        elif type(node).__name__ in ("MatchAs", "MatchStar", "TypeVar", "ParamSpec", "TypeVarTuple") and node.name:
+            names.add(node.name)
+        elif type(node).__name__ == "MatchMapping" and node.rest:
+            names.add(node.rest)
     return names
 
 
@@ -100,6 +105,9 @@ def python_to_josna(source: str, bangla_digits: bool = False, methods: bool = Tr
     # `from numpy import *` এর পরে sum, max, print … আর বিল্ট-ইন নাও হতে পারে; বাংলা নাম দিলে সেটা
     # সবসময় বিল্ট-ইনটাকেই বোঝাত — প্রোগ্রামের অর্থ চুপচাপ বদলে যেত। তাই তখন নামগুলো যেমন আছে থাকে।
     if any(isinstance(n, ast.ImportFrom) and any(a.name == "*" for a in n.names) for n in ast.walk(tree)):
+        builtin_names = False
+    # `builtins.len = …` বা patch("builtins.open", …) এ বিল্ট-ইনটাই বদলায়; বাংলা নামটা আসলটাকেই ধরে রাখত
+    if re.search(r"\bbuiltins\b", source):
         builtin_names = False
 
     tokens = list(tokenize.generate_tokens(io.StringIO(source).readline))
@@ -144,7 +152,7 @@ def python_to_josna(source: str, bangla_digits: bool = False, methods: bool = Tr
         if new is not None and new != tok.string:
             replacements.append((tok.start, tok.end, new))
 
-    lines = source.splitlines(True)
+    lines = re.split(r"(?<=\n)", source)  # টোকেনাইজারের মতো শুধু \n এ (splitlines \x0c, U+2028 এও ভাগ করে)
     for (srow, scol), (erow, ecol), new in sorted(replacements, reverse=True):
         if srow != erow:
             continue
@@ -154,6 +162,9 @@ def python_to_josna(source: str, bangla_digits: bool = False, methods: bool = Tr
 
     if verify:
         problem = check_equivalent(source, result)
+        if problem and builtin_names:
+            # যেমন f"{len(x)=}" নিজের লেখাটাও দেখায়: নাম বদলালে আউটপুট বদলাত। ইংরেজি নাম রেখে আবার চেষ্টা
+            return python_to_josna(source, bangla_digits, methods, False, verify)
         if problem:
             raise ConvertError(f"রূপান্তর যাচাইয়ে মেলেনি, তাই বাতিল করা হলো: {problem}")
     return result

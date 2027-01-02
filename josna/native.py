@@ -50,15 +50,18 @@ def build_exe(main: str, out: str = "dist", windowed: bool = False) -> int:
         with open(os.path.join(project, _py_name(os.path.basename(main))), encoding="utf-8") as fh:
             code = fh.read()
         with open(entry, "w", encoding="utf-8") as fh:
-            # বানানো .exe এ বাংলা আউটপুট যেন ঠিকমতো আসে
+            fh.write(code)
+        # বানানো .exe এ বাংলা আউটপুট যেন ঠিকমতো আসে। প্রোগ্রামের আগে আলাদা ফাইলে: প্রোগ্রামের মাথায় বসালে
+        # শুরুর ব্যাখ্যা-লেখা আর `from __future__` আর "শুরুতে" থাকত না — .exe চালুই হতো না
+        hook = os.path.join(work, "josna_utf8_hook.py")
+        with open(hook, "w", encoding="utf-8") as fh:
             fh.write("import sys\nfor _s in (sys.stdout, sys.stderr):\n    try:\n        _s.reconfigure(encoding='utf-8')\n"
                      "    except Exception:\n        pass\n")
-            fh.write(code)
         print("২. PyInstaller দিয়ে একটি ফাইলে ভরা হচ্ছে (প্রথমবার ১-২ মিনিট লাগতে পারে)…")
         icon = os.path.join(os.path.dirname(PKG_DIR), "installer", "josna.ico")
         cmd = [sys.executable, "-m", "PyInstaller", "--onefile", "--noconfirm", "--clean", "--name", name,
                "--distpath", out, "--workpath", os.path.join(work, "build"), "--specpath", work,
-               "--paths", project, "--paths", os.path.dirname(PKG_DIR),
+               "--runtime-hook", hook, "--paths", project, "--paths", os.path.dirname(PKG_DIR),
                "--collect-data", "josna", "--hidden-import", "josna.auto", "--log-level", "WARN"]
         for module in _project_modules(project):
             cmd += ["--hidden-import", module]

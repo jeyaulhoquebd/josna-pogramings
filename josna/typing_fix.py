@@ -97,8 +97,10 @@ def normalize(src: str):
                 fixes.append((i, ch, straight))
             # তিন-উদ্ধৃতি (শুধু সোজা চিহ্নে)
             if ch == straight and src.startswith(straight * 3, i):
-                end = src.find(straight * 3, i + 3)
-                i = n if end < 0 else end + 3
+                end = i + 3
+                while end < n and not src.startswith(straight * 3, end):
+                    end += 2 if src[end] == "\\" else 1  # \\""" লেখার শেষ নয়
+                i = min(n, end + 3)
                 continue
             j = i + 1
             while j < n:

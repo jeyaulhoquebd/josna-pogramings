@@ -27,10 +27,18 @@ class JosnaSyntaxError(SyntaxError):
 def wants_strict(source: str) -> bool:
     if os.environ.get("JOSNA_STRICT_TYPES"):
         return True
-    for line in source.splitlines()[:5]:
-        s = line.strip()
-        if s.startswith("#") and any(p in s for p in STRICT_PRAGMAS):
+    def pragma(line):
+        s = line.strip().lstrip("\ufeff")
+        return s.startswith("#") and any(p in s for p in STRICT_PRAGMAS)
+    lines = source.splitlines()
+    if any(pragma(line) for line in lines[:5]):
+        return True
+    # প্রথম কোডের আগে যত নিচেই থাকুক: josna fmt ফাঁকা লাইন বাড়ালে-কমালে যেন অর্থ না বদলায়
+    for line in lines[5:] if all(not ln.strip() or ln.lstrip().startswith("#") for ln in lines[:5]) else ():
+        if pragma(line):
             return True
+        if line.strip() and not line.lstrip().startswith("#"):
+            break
     return False
 
 
@@ -208,16 +216,24 @@ class _Josna(ast.NodeTransformer):
         if not self.strict:
             return node
         checks = []
-        all_args = node.args.posonlyargs + node.args.args + node.args.kwonlyargs
-        for a in all_args:
+        positional = node.args.posonlyargs + node.args.args
+        defaults = dict(zip([a.arg for a in reversed(positional)], reversed(node.args.defaults)))
+        defaults.update((a.arg, d) for a, d in zip(node.args.kwonlyargs, node.args.kw_defaults) if d is not None)
+        for a in positional + node.args.kwonlyargs:
             if a.annotation is not None and _type_name(a.annotation):
-                checks.append(_check_call("__josna_check_arg__", node.name, a.arg, ast.Name(a.arg, ast.Load()),
-                                          a.annotation))
+                check = ast.Expr(_check_call("__josna_check_arg__", node.name, a.arg, ast.Name(a.arg, ast.Load()),
+                                             a.annotation))
+                default = defaults.get(a.arg)
+                if isinstance(default, ast.Constant) and default.value is None:
+                    # `ক: পূর্ণসংখ্যা = কিছুনা` মানে "না দিলেও চলে": তখন কিছুনা ঠিক আছে
+                    check = ast.If(ast.Compare(ast.Name(a.arg, ast.Load()), [ast.IsNot()], [ast.Constant(None)]),
+                                   [check], [])
+                checks.append(check)
         if checks:
             pos = 1 if node.body and isinstance(node.body[0], ast.Expr) and \
                 isinstance(getattr(node.body[0], "value", None), ast.Constant) and \
                 isinstance(node.body[0].value.value, str) else 0
-            stmts = [ast.copy_location(ast.Expr(c), node) for c in checks]
+            stmts = [ast.copy_location(c, node) for c in checks]
             node.body[pos:pos] = stmts
         return node
 
