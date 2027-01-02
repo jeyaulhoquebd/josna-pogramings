@@ -303,5 +303,142 @@ class ToolsTest(TempDirTest):
                                  want.getvalue().strip())
 
 
+class LibraryTest(TempDirTest):
+    def test_priority_queue_of_text(self):
+        import ডেটাকাঠামো as d
+        q = d.অগ্রাধিকার_কিউ(বড়_আগে=True)
+        for name, rank in (("ক", "a"), ("খ", "c"), ("গ", "b"), ("ঘ", "c")):
+            q.রাখো(name, rank)
+        str(q)
+        self.assertEqual([q.বেরকরো() for _ in range(4)], ["খ", "ঘ", "গ", "ক"])
+
+    def test_segment_tree_order_and_bounds(self):
+        import ডেটাকাঠামো as d
+        for n in range(1, 10):
+            text = "abcdefghij"[:n]
+            tree = d.সেগমেন্ট_ট্রি(text, lambda a, b: a + b)
+            for i in range(n):
+                for j in range(i, n):
+                    self.assertEqual(tree.পরিসরের_ফল(i, j), text[i:j + 1])
+            for bad in (-1, n):
+                with self.assertRaises(IndexError):
+                    tree.update(bad, "x")
+
+    def test_trie_with_a_dollar(self):
+        import ডেটাকাঠামো as d
+        t = d.ট্রাই(["ক$খ"])
+        self.assertNotIn("ক", t)
+        self.assertIn("ক$খ", t)
+        self.assertEqual(t.শুরু_হয়("ক"), ["ক$খ"])
+
+    def test_long_tensor_chain(self):
+        import টেনসর
+        x = টেনসর.মান(2.0)
+        total = x
+        for _ in range(5000):
+            total = total + x
+        total.পিছনে()
+        self.assertEqual(x.ঢাল, 5001)
+        y = টেনসর.মান(3.0)
+        z = y * y + y
+        z.পিছনে()
+        self.assertEqual(y.ঢাল, 7)
+
+    def test_test_helpers(self):
+        import পরীক্ষা
+        with self.assertRaises(AssertionError):
+            পরীক্ষা.প্রায়_সমান(float("nan"), 1.0)
+        পরীক্ষা.প্রায়_সমান(float("inf"), float("inf"))
+        পরীক্ষা.প্রায়_সমান(0.1 + 0.2, 0.3)
+        with self.assertRaisesRegex(AssertionError, "ValueError বা TypeError"):
+            with পরীক্ষা.ত্রুটি_ঘটবে((ValueError, TypeError)):
+                pass
+
+    def test_power(self):
+        import অ্যালগরিদম as a
+        for args in ((5, 0, 1), (2, 10), (3, 200, 13), (3, -1, 7), (2, -2)):
+            self.assertEqual(a.দ্রুত_ঘাত(*args), pow(*args))
+
+    def test_bangla_text(self):
+        import বাংলা
+        self.assertEqual(বাংলা.কমা_দাও(1e16), "১০,০০,০০,০০,০০,০০,০০,০০০")
+        self.assertEqual(বাংলা.কমা_দাও(-0.001, 2), "০.০০")
+        self.assertEqual(বাংলা.কমা_দাও(-1234567), "-১২,৩৪,৫৬৭")
+        self.assertEqual(বাংলা.কমা_দাও(float("-inf")), "-inf")
+        self.assertEqual(বাংলা.বাক্যগুলো("আমি যাই।তুমি যাও। সে?"), ["আমি যাই।", "তুমি যাও।", "সে?"])
+
+    def test_both_spellings_of_dotted_letters(self):
+        import পঞ্জিকা
+        import বাংলা
+        import বাংলাদেশ
+        one, two = "\u09df", "\u09af\u09bc"
+        for ya in (one, two):
+            self.assertTrue(বাংলা.ব্যঞ্জনবর্ণ_কিনা(ya))
+            self.assertEqual(len(বাংলাদেশ.জেলাগুলো(f"ম{ya}মনসিংহ")), 4)
+            self.assertEqual(বাংলাদেশ.কোন_বিভাগ(f"জ{ya}পুরহাট"), "রাজশাহী")
+            self.assertEqual(পঞ্জিকা.ইংরেজি_তারিখ(1433, f"অগ্রহা{ya}ণ", 1).month, 11)
+        with self.assertRaisesRegex(ValueError, "বাংলা মাস নেই"):
+            পঞ্জিকা.ইংরেজি_তারিখ(1433, "জানুয়ারি", 1)
+        with self.assertRaises(ValueError):
+            পঞ্জিকা.ইংরেজি_তারিখ(1433, 13, 1)
+
+    def test_zip_keeps_files_with_the_same_name(self):
+        import সংকোচন
+        a, b = self.write("ক/t.txt", "১"), self.write("খ/t.txt", "২")
+        target = os.path.join(self.tmp, "ক", "out.zip")
+        সংকোচন.জিপ_বানাও(target, [a, b])
+        self.assertEqual([n for n, _ in সংকোচন.জিপের_ভিতরে(target)], ["t.txt", "t (2).txt"])
+        সংকোচন.জিপ_বানাও(target, os.path.join(self.tmp, "ক"))
+        self.assertEqual([n for n, _ in সংকোচন.জিপের_ভিতরে(target)], ["ক/t.txt"])
+
+    def test_query_goes_before_the_fragment(self):
+        import ওয়েব
+        self.assertEqual(ওয়েব._ঠিকানা_বানাও("http://x/a?b=1#c", {"d": 2}), "http://x/a?b=1&d=2#c")
+
+    def test_site_redirect_in_a_tuple_and_static_names(self):
+        import ওয়েবসাইট
+        site = ওয়েবসাইট.সাইট()
+        site.পাতা("/")(lambda r: (ওয়েবসাইট.ফেরত_পাঠাও("/x"), 303))
+        answer = site.সামলাও("GET", "/")
+        self.assertEqual((answer.অবস্থা, answer.শিরোনাম), (303, {"Location": "/x"}))
+        name = "ছ\u09df ½.txt"
+        self.write("s/" + name, "ভিতরে")
+        self.write("গোপন.txt", "গোপন")
+        site.স্থির_ফোল্ডার(os.path.join(self.tmp, "s"))
+        from urllib.parse import quote
+        self.assertEqual(site.সামলাও("GET", "/static/" + quote(name)).অবস্থা, 200)
+        for bad in ("../গোপন.txt", "..\\গোপন.txt", "\0", ""):
+            self.assertEqual(site.সামলাও("GET", "/static/" + quote(bad, safe="")).অবস্থা, 404)
+
+    def test_struct_text(self):
+        import struct
+        import নিম্নস্তর
+        with mock.patch.object(নিম্নস্তর, "_বিন্যাস", return_value="<3sB"):
+            self.assertEqual(নিম্নস্তর.বাঁধো("", "ক", 7), struct.pack("<3sB", "ক".encode("utf-8"), 7))
+
+    def test_table_text_and_tsv(self):
+        try:
+            import pandas  # noqa: F401
+        except ImportError:
+            self.skipTest("pandas নেই")
+        import ডেটা
+        t = ডেটা.টেবিল({"নাম": ["NaNo", "খ"], "মান": [1.5, float("nan")]})
+        self.assertIn("NaNo", str(t))
+        self.assertIn("—", str(t))
+        path = os.path.join(self.tmp, "a.tsv")
+        t.সংরক্ষণ(path)
+        self.assertEqual(ডেটা.খোলো(path).কলাম_সংখ্যা, 2)
+
+    def test_package_zip_leaves_secrets_out(self):
+        import zipfile
+        self.write("p/josna.json", json.dumps({"নাম": "প", "সংস্করণ": "1.0"}))
+        self.write("p/প.jn", "ক = ১\n")
+        self.write("p/.env", "TOKEN=x")
+        with contextlib.redirect_stdout(io.StringIO()):
+            target = packages.build_zip(os.path.join(self.tmp, "p"), os.path.join(self.tmp, "out"))
+        with zipfile.ZipFile(target) as zf:
+            self.assertEqual(sorted(os.path.basename(n) for n in zf.namelist()), ["josna.json", "প.jn"])
+
+
 if __name__ == "__main__":
     unittest.main()

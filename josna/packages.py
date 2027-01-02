@@ -323,6 +323,9 @@ def build_zip(folder: str = ".", out_dir: str = "dist") -> str:
             dirs[:] = [d for d in dirs if d not in skip_dirs and not d.startswith(".")
                        and os.path.abspath(os.path.join(base, d)) != out_abs]
             for f in files:
+                if f.startswith("."):
+                    print(f"বাদ দেওয়া হলো: {f} (গোপন ফাইল — .env এর মতো পাসওয়ার্ড যেন শেয়ার না হয়)")
+                    continue
                 if f.endswith(".pyc"):
                     continue
                 full = os.path.join(base, f)

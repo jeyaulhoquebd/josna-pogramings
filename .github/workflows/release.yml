@@ -8,6 +8,9 @@ on:
     tags: ["v*"]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 # অ্যাকশনগুলো ট্যাগের বদলে কমিট-হ্যাশে বাঁধা: ট্যাগ পরে অন্য কোডে সরিয়ে দেওয়া যায়, হ্যাশ যায় না।
 jobs:
   test:
@@ -50,6 +53,8 @@ jobs:
           path: dist/
 
   publish:
+    # হাতে চালালে (workflow_dispatch) শুধু পরীক্ষা আর বিল্ড: ট্যাগ ছাড়া কোনো ব্রাঞ্চের কোড PyPI তে যায় না
+    if: startsWith(github.ref, 'refs/tags/v')
     needs: build
     runs-on: ubuntu-latest
     environment: pypi
