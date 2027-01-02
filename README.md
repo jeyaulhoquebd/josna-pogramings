@@ -54,6 +54,13 @@ curl -fsSL https://josna.pages.dev/install.sh | bash
 
 এটা নিজের ফোল্ডারেই আলাদা পরিবেশে জোছনা বসায় (sudo লাগে না), `josna` কমান্ড বানায়, Linux এ অ্যাপের তালিকায় "জোছনা এডিটর" আর `.jn` ফাইলের আইকন দেয়, আর macOS এ `~/Applications` এ "Josna Editor" অ্যাপ বানায়। সরাতে: `bash installer/uninstall.sh`
 
+### পাইথন আগে থেকেই থাকলে (সব সিস্টেম)
+```bash
+pip install josna
+```
+
+এআই আর @দ্রুত এর লাইব্রেরিসহ: `pip install "josna[ai,fast]"`
+
 ### হাতে হাতে: ধাপ ১, পাইথন ইনস্টল করুন (একবারই করতে হবে)
 জোছনা চালাতে **পাইথন ৩.৯ বা তার নতুন সংস্করণ** লাগে (৩.১২ বা তার পরের সংস্করণ ভালো)।
 <https://www.python.org/downloads/> থেকে ডাউনলোড করুন। ইনস্টলের সময় **"Add python.exe to PATH"** টিক দিতে ভুলবেন না।

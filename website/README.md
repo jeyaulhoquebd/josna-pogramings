@@ -50,7 +50,7 @@ python website/build.py --no-installer --installer পথ/JosnaSetup-1.2.0.exe
 
 `build.py` এর দুটি সুইচ:
 - `MARKET = False`: VS Code Marketplace এ এখনকার এক্সটেনশন উঠলে `True` করুন। তার আগে পাতা থেকে `.vsix` ফাইলটি নামে।
-- `PYPI = False`: PyPI তে প্রকাশ হলে `True` করুন, তখন পাতায় `pip install "josna[ai,fast]"` দেখাবে।
+- `PYPI = True`: `josna` PyPI তে আছে, তাই পাতায় `pip install "josna[ai,fast]"` দেখাবে।
 - `APK = False`: সই করা APK আসল ফোনে পরীক্ষা করে `downloads/josna-<সংস্করণ>.apk` রাখলে `True` করুন।
 
 `build.py` যা করে:

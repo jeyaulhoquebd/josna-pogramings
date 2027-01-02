@@ -107,7 +107,7 @@ def collect():
                  for bn, (params, desc, ex) in BUILTIN_DOCS.items()]
     methods = [{"bn": bn, "en": ALIASES.get(bn, ""), "desc": desc} for bn, desc in METHOD_DOCS.items()]
     modules = [module_info(p) for p in sorted(glob.glob(os.path.join(ROOT, "josna", "stdlib", "*.jn")))]
-    highlight_words = sorted(set(KEYWORDS) | {"নাহলে যদি"}, key=len, reverse=True)
+    highlight_words = sorted(set(KEYWORDS) | {"নাহলে যদি"}, key=lambda w: (-len(w), w))  # ক্রম স্থির, যাতে অকারণে ফাইল না বদলায়
     builtin_words = sorted(BUILTIN_DOCS, key=len, reverse=True)
     with open(os.path.join(ROOT, "docs", "logo.svg"), encoding="utf-8") as fh:
         logo = fh.read().split("?>")[-1]

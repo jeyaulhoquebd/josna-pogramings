@@ -42,7 +42,7 @@ MONTHS = ["জানুয়ারি", "ফেব্রুয়ারি", "�
 SITE = "https://josna.pages.dev/"
 
 # প্রকাশের সুইচ। পাতায় <!--if NAME--> … <!--else--> … <!--endif--> দিয়ে লেখা দুই রকম রূপের একটি বসে।
-PYPI = False  # PyPI তে `josna` তোলা হয়ে গেলে True: পাতায় `pip install josna` দেখাবে
+PYPI = True   # PyPI তে `josna` তোলা হয়ে গেলে True: পাতায় `pip install josna` দেখাবে
 MARKET = False  # Marketplace এ এখনকার এক্সটেনশন উঠলে True: তার আগে .vsix ফাইলটি সাইট থেকেই নামে
 APK = False   # downloads/josna-<সংস্করণ>.apk রাখা হলে True: ডাউনলোড পাতায় APK বোতাম আসবে
 
