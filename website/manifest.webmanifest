@@ -10,6 +10,11 @@
   "background_color": "#0f1b38",
   "theme_color": "#0f1b38",
   "categories": ["education", "developer"],
+  "shortcuts": [
+    { "name": "খেলার মাঠ", "description": "কোড লিখে চালান", "url": "playground.html" },
+    { "name": "ব্লক দিয়ে কোড", "description": "ব্লক টেনে প্রোগ্রাম বানান", "url": "playground.html#blocks" },
+    { "name": "শিখুন", "description": "কোর্স, কিওয়ার্ড আর লাইব্রেরি", "url": "learn.html" }
+  ],
   "icons": [
     { "src": "assets/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
     { "src": "assets/logo.png", "sizes": "256x256", "type": "image/png", "purpose": "any" }

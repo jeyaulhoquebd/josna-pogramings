@@ -2,12 +2,13 @@
 //   * পাতা আর assets: আগে নেটওয়ার্ক, না পেলে জমানো কপি (তাই নতুন সংস্করণ সাথে সাথে আসে)
 //   * ব্রাউজারের পাইথন (Pyodide, CDN থেকে) আর ফন্ট: আগে জমানো কপি — এগুলো বদলায় না, তাই একবার নামালেই হয়
 //   * বই (book/) আর ইনস্টলার (downloads/) জমানো হয় না
-const VERSION = "josna-v3";
+const VERSION = "josna-v4";
 const SHELL = `${VERSION}-shell`;
 const RUNTIME = `${VERSION}-runtime`;
 const PRECACHE = [
-  "./", "index.html", "download.html", "playground.html", "learn.html", "manifest.webmanifest",
-  "assets/styles.css", "assets/script.js", "assets/i18n.js", "assets/editor.js", "assets/josna-words.js", "assets/josna-files.js",
+  "./", "index.html", "download.html", "playground.html", "learn.html", "share.html", "manifest.webmanifest",
+  "assets/styles.css", "assets/extra.css", "assets/script.js", "assets/i18n.js", "assets/editor.js", "assets/josna-words.js", "assets/josna-files.js",
+  "assets/blocks.js", "assets/blocks.css", "assets/share.js", "assets/video.js", "packages/index.json", "projects/index.json",
   "assets/logo.svg", "assets/logo.png", "assets/favicon.ico",
 ];
 const IMMUTABLE = [/^https:\/\/cdn\.jsdelivr\.net\/npm\/pyodide@/, /^https:\/\/fonts\.(googleapis|gstatic)\.com\//];

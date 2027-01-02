@@ -25,7 +25,7 @@
 
   // অন্য ভাষায় বাংলা অঙ্ক (১.১.০, ৪০) ইংরেজি অঙ্কে; কোড (pre, code, খেলার মাঠ) যেমন আছে তেমনই
   const textOrig = new WeakMap();
-  const SKIP = "pre, code, textarea, script, style, .jn, .ro, .vsc, [data-keep-digits]";
+  const SKIP = "pre, code, textarea, script, style, .jn, .ro, .vsc, .jb, [data-keep-digits]";
   function digits(lang) {
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
       acceptNode: (n) => (n.parentElement && !n.parentElement.closest(SKIP) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT),
@@ -134,7 +134,7 @@
   function startMachineTranslation() {
     const root = document.documentElement;
     // কোড, কিওয়ার্ড আর নাম অনুবাদ হবে না
-    document.querySelectorAll("pre, code, textarea, .vsc, .jn, .ro, .py, .brand, .lib b, .cmd, .try-steps, #ex-title, #ex-desc, #knobs, #explain, #lang, [data-setlang], .vchapters .vt")
+    document.querySelectorAll("pre, code, textarea, .vsc, .jb, .jn, .ro, .py, .brand, .lib b, .cmd, .try-steps, #ex-title, #ex-desc, #knobs, #explain, #lang, [data-setlang], .vchapters .vt")
       .forEach((el) => { el.setAttribute("translate", "no"); el.classList.add("notranslate"); });
     // সাবধান: classList.remove নিজেও "class বদলেছে" ঘটনা তোলে — তাই একবারই, আর তারপর নজর বন্ধ
     // Google অনূদিত লেখা <font> এ মুড়ে বসায় — প্রথমটা বসলেই পাতা দেখানো (সর্বোচ্চ ১.৫ সেকেন্ড, _head.html)

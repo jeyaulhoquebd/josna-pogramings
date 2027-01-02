@@ -2,14 +2,21 @@
 
 চালান (জোছনার মূল ফোল্ডার থেকে):  python website/build.py
 
+  --no-installer    ঝটপট দেখার জন্য: ইনস্টলার আর wheel বানায় না, downloads/ আর install.sh ছোঁয় না,
+                    ইন্টারনেট থেকে কিছু নামায় না। ডাউনলোডের নাম-মাপ আগের বিল্ডের (src/release.json)
+  --course ফাইল     কোর্সের রূপরেখা কোথা থেকে পড়া হবে (সাধারণত josna/course.json; পাশে ict.json থাকতে হয়)
+
+প্রকাশের সুইচ নিচে: PYPI আর APK
+
 যা হয়:
   ১. installer/dist থেকে সর্বশেষ JosnaSetup-<সংস্করণ>.exe নিয়ে website/downloads এ রাখা
      (না থাকলে আগে tools/build_installer.py চালিয়ে বানানো)
   ২. ফাইলের মাপ আর SHA-256 (নিরাপত্তা যাচাইয়ের জন্য) বের করা
-  ৩. src/ এর পাতাগুলো (index, download, playground, learn, book) এ মাথা/পা জুড়ে, {{...}} ভরে,
+  ৩. src/ এর পাতাগুলো (index, download, playground, learn, share, book) এ মাথা/পা জুড়ে, {{...}} ভরে,
      অনুবাদ (src/i18n/*.json) মিলিয়ে website/ এ রাখা
   ৪. লোগো আর আইকন assets এ কপি
   ৫. Tailwind দিয়ে assets/styles.css বানানো (Node.js এর npx লাগে)
+  ৬. "ব্লক দিয়ে কোড" এর blocks.js আর তার CSS, আর uninstall.sh কপি
 
 ফল: website/ ফোল্ডারটি যেকোনো স্ট্যাটিক হোস্টে (Cloudflare Pages, Netlify)
 সরাসরি তুলে দেওয়া যায়। বিস্তারিত: website/README.md
@@ -17,6 +24,7 @@
 
 from __future__ import annotations
 
+import argparse
 import datetime
 import glob
 import hashlib
@@ -31,6 +39,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 BN_DIGITS = str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯")
 MONTHS = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"]
+SITE = "https://josna.pages.dev/"
+
+# প্রকাশের সুইচ। পাতায় <!--if NAME--> … <!--else--> … <!--endif--> দিয়ে লেখা দুই রকম রূপের একটি বসে।
+PYPI = False  # PyPI তে `josna` তোলা হয়ে গেলে True: পাতায় `pip install josna` দেখাবে
+APK = False   # downloads/josna-<সংস্করণ>.apk রাখা হলে True: ডাউনলোড পাতায় APK বোতাম আসবে
 
 
 def version() -> str:
@@ -111,8 +124,8 @@ def build_book() -> tuple[int, str]:
     import tempfile
 
     if not (os.path.isfile(BOOK_PDF) and os.path.isfile(BOOK_TOC)):
-        print("সতর্কতা: বইয়ের PDF/সূচিপত্র নেই, আগে চালান: python book/build_book.py")
-        return 0, "none"
+        print("সতর্কতা: বইয়ের PDF/সূচিপত্র নেই, তাই আগের বইয়ের পাতাই থাকল (নতুন করতে: python book/build_book.py)")
+        return present_book()
     with open(BOOK_TOC, encoding="utf-8") as fh:
         meta = json.load(fh)
     with open(BOOK_PDF, "rb") as fh:
@@ -156,13 +169,28 @@ def build_book() -> tuple[int, str]:
     return len(files), stamp
 
 
-def build_css() -> None:
+def present_book() -> tuple[int, str]:
+    """আগের বিল্ডের assets/book-data.js থেকে বইয়ের পৃষ্ঠা সংখ্যা আর ছাপ।"""
+    try:
+        with open(os.path.join(HERE, "assets", "book-data.js"), encoding="utf-8") as fh:
+            info = json.loads(fh.read().split("=", 1)[1].strip().rstrip(";"))
+    except (OSError, ValueError, IndexError):
+        return 0, "none"
+    return info["pages"], info["dir"].rsplit("/", 1)[-1]
+
+
+def build_css(offline: bool = False) -> None:
+    """offline: আগে থেকে জমা Tailwind থাকলে তবেই বানানো, নাহলে আগের styles.css থাকে।"""
     npx = shutil.which("npx") or shutil.which("npx.cmd")
     if not npx:
         print("সতর্কতা: Node.js (npx) পাওয়া যায়নি, তাই assets/styles.css নতুন করে বানানো হলো না।")
         return
-    subprocess.run([npx, "--yes", "tailwindcss@3.4.17", "-c", "tailwind.config.js", "-i", "src/input.css",
-                    "-o", "assets/styles.css", "--minify"], check=True, cwd=HERE)
+    cmd = [npx, "--yes", "tailwindcss@3.4.17", "-c", "tailwind.config.js", "-i", "src/input.css",
+           "-o", "assets/styles.css", "--minify"]
+    if not offline:
+        subprocess.run(cmd, check=True, cwd=HERE)
+    elif subprocess.run(cmd[:1] + ["--offline"] + cmd[1:], cwd=HERE, capture_output=True).returncode:
+        print("সতর্কতা: Tailwind জমা নেই, তাই আগের assets/styles.css থাকল। পুরো বিল্ডে এটি নতুন করে হবে।")
 
 
 def _mb(path: str) -> str:
@@ -170,39 +198,135 @@ def _mb(path: str) -> str:
             else f"{os.path.getsize(path) / 1024:.0f} KB").translate(BN_DIGITS)
 
 
-def build_other_downloads(ver: str, downloads: str) -> dict:
-    """Windows ছাড়া বাকি সবার জন্য: পাইথন প্যাকেজ (wheel), VS Code এক্সটেনশন আর Linux/macOS এর install.sh।"""
-    site = "https://josna.pages.dev/"
-    # ১. পাইথন প্যাকেজ — pip install আর install.sh দুটোই এটা নামায়
+def extension_values() -> dict:
+    """VS Code এক্সটেনশন ওয়েবসাইট থেকে নামানো হয় না — Marketplace থেকে বসে; শুধু সংস্করণটা দেখানো।"""
+    with open(os.path.join(ROOT, "editors", "vscode", "package.json"), encoding="utf-8") as fh:
+        ext_ver = json.load(fh)["version"]
+    return {"EXT_VERSION": ext_ver.translate(BN_DIGITS),
+            "MARKETPLACE": "https://marketplace.visualstudio.com/items?itemName=josna.josna-language"}
+
+
+def build_release(ver: str) -> dict:
+    """ইনস্টলার, wheel আর install.sh নতুন করে বানানো; যা দাঁড়াল তা src/release.json এ টোকা থাকে।"""
+    exe = find_installer(ver)
+    downloads = os.path.join(HERE, "downloads")
+    os.makedirs(downloads, exist_ok=True)
+    for old in glob.glob(os.path.join(downloads, "JosnaSetup-*.exe")):
+        if os.path.basename(old) != os.path.basename(exe):
+            os.remove(old)  # পুরনো সংস্করণ সরানো, যাতে ভুল ফাইল না নামে
+    target = os.path.join(downloads, os.path.basename(exe))
+    shutil.copy2(exe, target)
+    with open(target, "rb") as fh:
+        sha = hashlib.sha256(fh.read()).hexdigest()
+    # পাইথন প্যাকেজ — pip install আর install.sh দুটোই এটা নামায়
     for old in glob.glob(os.path.join(downloads, "josna-*.whl")):
         os.remove(old)
     subprocess.run([sys.executable, "-m", "pip", "wheel", "--no-deps", "-q", "-w", downloads, ROOT], check=True)
     wheel = glob.glob(os.path.join(downloads, f"josna-{ver}-*.whl"))[0]
-    # ২. VS Code এক্সটেনশন: ওয়েবসাইট থেকে আর নামানো হয় না — Marketplace থেকে বসে (শুধু সংস্করণটা দেখানো)
-    with open(os.path.join(ROOT, "editors", "vscode", "package.json"), encoding="utf-8") as fh:
-        ext_ver = json.load(fh)["version"]
     for old in glob.glob(os.path.join(downloads, "josna-language-*.vsix")):
         os.remove(old)
-    # ৩. Linux / macOS:  curl -fsSL https://josna.pages.dev/install.sh | bash
+    # Linux / macOS:  curl -fsSL https://josna.pages.dev/install.sh | bash
     with open(os.path.join(ROOT, "installer", "install.sh"), encoding="utf-8") as fh:
-        script = fh.read().replace("__JOSNA_WHEEL_URL__", site + "downloads/" + os.path.basename(wheel))
+        script = fh.read().replace("__JOSNA_WHEEL_URL__", SITE + "downloads/" + os.path.basename(wheel))
     # install.sh নামানো প্যাকেজের SHA-256 মিলিয়ে তবে বসায়
     with open(wheel, "rb") as fh:
         script = script.replace("__JOSNA_WHEEL_SHA256__", hashlib.sha256(fh.read()).hexdigest())
     with open(os.path.join(HERE, "install.sh"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write(script)
+    release = {"ver": ver, "file": os.path.basename(target), "size": _mb(target), "sha256": sha.upper(),
+               "date": datetime.date.fromtimestamp(os.path.getmtime(exe)).isoformat(),
+               "wheel": os.path.basename(wheel), "wheel_size": _mb(wheel)}
+    with open(os.path.join(HERE, "src", "release.json"), "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps(release, ensure_ascii=False, indent=2) + "\n")
+    return release
+
+
+def present_release(ver: str) -> dict:
+    with open(os.path.join(HERE, "src", "release.json"), encoding="utf-8") as fh:
+        release = json.load(fh)
+    if release["ver"] != ver:
+        print(f"সতর্কতা: ডাউনলোডের তথ্য {release['ver']} সংস্করণের, অথচ এখন {ver}। প্রকাশের আগে পুরো বিল্ড চালান।")
+    return release
+
+
+def release_values(release: dict) -> dict:
+    built = datetime.date.fromisoformat(release["date"])
+    wheel_url = SITE + "downloads/" + release["wheel"]
     return {
-        "WHEEL": os.path.basename(wheel), "WHEEL_SIZE": _mb(wheel),
-        "EXT_VERSION": ext_ver.translate(BN_DIGITS),
-        "MARKETPLACE": "https://marketplace.visualstudio.com/items?itemName=josna.josna-language",
+        "FILE": release["file"], "SIZE": release["size"], "SHA256": release["sha256"],
+        "WHEEL": release["wheel"], "WHEEL_SIZE": release["wheel_size"],
+        # "কপি" বোতামের অ্যাট্রিবিউটেও বসে, তাই উদ্ধৃতিচিহ্ন &quot; হয়ে থাকে
+        "PIP_CMD": _esc('pip install "josna[ai,fast]"' if PYPI else f'pip install "josna[ai,fast] @ {wheel_url}"'),
+        "DATE": bangla_date(built),
+        "DATE_EN": built.strftime("%d %B %Y").lstrip("0"),
+        "YEAR": str(built.year).translate(BN_DIGITS),
     }
 
 
+def copy_shared() -> None:
+    """অন্য জায়গার ফাইল ওয়েবসাইটে কপি: এডিটরের ব্লক-সম্পাদক (একই ফাইল, তাই দুই জায়গায় একই আচরণ)
+    আর Linux/macOS থেকে সরানোর স্ক্রিপ্ট।"""
+    static = os.path.join(ROOT, "josna", "ide", "static")
+    for source, target in ((os.path.join(static, "blocks.js"), os.path.join("assets", "blocks.js")),
+                           (os.path.join(static, "app.blocks.css"), os.path.join("assets", "blocks.css")),
+                           (os.path.join(ROOT, "installer", "uninstall.sh"), "uninstall.sh")):
+        with open(source, encoding="utf-8") as fh:
+            text = fh.read()
+        with open(os.path.join(HERE, target), "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(text)
+
+
+STEP_KINDS = {"read": "পড়া", "code": "কোড লেখা", "quiz": "প্রশ্ন"}
+ICT_CLASSES = ("এসএসসি", "এইচএসসি")
+
+
+def build_course(path: str) -> dict:
+    """শেখার পাতার কোর্স-রূপরেখা আর আইসিটি অধ্যায়: course.json আর পাশের ict.json থেকে।"""
+    folder = os.path.dirname(os.path.abspath(path))
+    loaded = []
+    for name in (os.path.abspath(path), os.path.join(folder, "ict.json")):
+        if not os.path.isfile(name):
+            raise SystemExit(f"{name} নেই। --course দিয়ে course.json দেখিয়ে দিন (পাশে ict.json থাকতে হবে)।")
+        with open(name, encoding="utf-8") as fh:
+            loaded.append(json.load(fh))
+    course, ict = loaded
+    units, total = [], 0
+    for number, unit in enumerate(course["units"], start=1):
+        steps = []
+        for step in unit["steps"]:
+            total += 1
+            kind = step["kind"]
+            steps.append(f'<li><span class="kind kind-{kind}" data-i18n="course.kind.{kind}">{STEP_KINDS[kind]}</span>'
+                         f'<span class="notranslate" lang="bn">{_esc(step["title"])}</span></li>')
+        count = str(len(steps)).translate(BN_DIGITS)
+        units.append(f'<li><details><summary><span class="num">{str(number).translate(BN_DIGITS)}</span>'
+                     f'<span class="t notranslate" lang="bn">{_esc(unit["title"])}</span>'
+                     f'<span class="n"><span>{count}</span> <span data-i18n="course.steps">ধাপ</span></span></summary>'
+                     f'<ol start="{total - len(steps) + 1}">{"".join(steps)}</ol></details></li>')
+    chapters = []
+    for name in ICT_CLASSES:
+        found = {}
+        for question in ict["questions"]:
+            if question["class"] == name:
+                found[question["chapter"]] = found.get(question["chapter"], 0) + 1
+        chips = "".join(f'<li><span class="notranslate" lang="bn">{_esc(chapter)}</span> <b>{str(n).translate(BN_DIGITS)}</b></li>'
+                        for chapter, n in found.items())
+        chapters.append(f'<div class="card"><h3 class="font-semibold notranslate" lang="bn">{_esc(name)}</h3><ul class="chapters">{chips}</ul></div>')
+    return {"COURSE_UNITS": "\n".join(units), "N_UNITS": str(len(course["units"])).translate(BN_DIGITS),
+            "N_STEPS": str(total).translate(BN_DIGITS), "ICT_CHAPTERS": "\n".join(chapters),
+            "N_ICT": str(len(ict["questions"])).translate(BN_DIGITS)}
+
+
+def template_values() -> dict:
+    with open(os.path.join(ROOT, "josna", "templates", "list.json"), encoding="utf-8") as fh:
+        return {"N_TEMPLATES": str(len(json.load(fh))).translate(BN_DIGITS)}
+
+
 # ───────── বহু-পাতার সাইট: মাথা/পা জুড়ে দেওয়া, শেখার পাতার টেবিল, অনুবাদ ─────────
-PAGES = ("index.html", "download.html", "playground.html", "learn.html", "book.html")
+PAGES = ("index.html", "download.html", "playground.html", "learn.html", "share.html", "book.html")
 LANGS = ("en", "hi", "es")
 NAV = {"index.html": "home", "download.html": "download", "playground.html": "playground",
-       "learn.html": "learn", "book.html": "book"}
+       "learn.html": "learn", "share.html": "share", "book.html": "book"}
 
 # কিওয়ার্ডের ইংরেজি অর্থ (অন্য ভাষার পাঠকের জন্য; হিন্দি/স্প্যানিশেও এটাই দেখায়)
 KW_EN = {
@@ -326,14 +450,28 @@ def build_i18n(values: dict) -> dict:
 
 
 def check_i18n(name: str, page: str, dicts: dict) -> None:
-    """পাতার প্রতিটি data-i18n চাবির অনুবাদ সব ভাষায় আছে কিনা।"""
-    keys = set(re.findall(r'data-i18n(?:-html)?="([^"]+)"', page))
+    """পাতা বা স্ক্রিপ্টের প্রতিটি অনুবাদ-চাবি সব ভাষায় আছে কিনা।"""
+    keys = set(re.findall(r'data-i18n(?:-html)?="([^"{]+)"', page))
     for attr in re.findall(r'data-i18n-attr="([^"]+)"', page):
         keys |= {p.split(":", 1)[1].strip() for p in attr.split(";") if ":" in p}
+    keys |= set(re.findall(r"""\b(?:josnaT|T)\(\s*["']([a-z][\w.]*)["']""", page))
+    # তালিকা বা শর্তের ভিতরে থাকা চাবিও: ["sh.fail", "..."]
+    keys |= set(re.findall(r"""["']((?:pg|sh)\.[a-z][\w.]*)["']\s*,""", page))
     for lang, d in dicts.items():
         lost = sorted(keys - set(d))
         if lost:
             raise SystemExit(f"{name}: {lang}.json এ অনুবাদ নেই: " + ", ".join(lost))
+
+
+def pick_switches(page: str) -> str:
+    """<!--if PYPI--> এক রূপ <!--else--> অন্য রূপ <!--endif--> থেকে সুইচ দেখে একটি রাখা।"""
+    flags = {"PYPI": PYPI, "APK": APK}
+
+    def pick(found):
+        yes, _, no = found.group(2).partition("<!--else-->")
+        return yes if flags[found.group(1)] else no
+
+    return re.sub(r"<!--if (\w+)-->(.*?)<!--endif-->", pick, page, flags=re.DOTALL)
 
 
 def render_pages(values: dict, dicts: dict) -> None:
@@ -343,6 +481,9 @@ def render_pages(values: dict, dicts: dict) -> None:
             parts[part] = fh.read().rstrip("\n")
     parts["scripts"] = (f'  <script src="assets/i18n.js?v={values["I18N_STAMP"]}"></script>\n'
                         f'  <script src="assets/script.js?v={values["SCRIPT_STAMP"]}" defer></script>')
+    for script in ("src/editor-shell.js", "assets/script.js", "assets/share.js"):
+        with open(os.path.join(HERE, script), encoding="utf-8") as fh:
+            check_i18n(script, fh.read(), dicts)
     for name in PAGES:
         with open(os.path.join(HERE, "src", name), encoding="utf-8") as fh:
             page = fh.read()
@@ -351,68 +492,60 @@ def render_pages(values: dict, dicts: dict) -> None:
                 nav = NAV[name]
                 html = html.replace(f'data-nav="{nav}"', f'data-nav="{nav}" aria-current="page"')
             page = page.replace(f"<!--include:{part}-->", html)
+        check_i18n(name, page, dicts)  # সুইচ বদলালে যে রূপ দেখা যাবে, তার অনুবাদও আগেই থাকা চাই
+        page = pick_switches(page)
         for key, value in values.items():
             page = page.replace("{{" + key + "}}", value)
+        check_i18n(name, page, dicts)  # build.py র বানানো অংশের (কোর্স, লাইব্রেরি) চাবিও
         if "{{" in page or "<!--include:" in page:
             raise SystemExit(f"{name} এ ভরা হয়নি এমন {{...}} বা include রয়ে গেছে")
-        check_i18n(name, page, dicts)
         with open(os.path.join(HERE, name), "w", encoding="utf-8", newline="\n") as fh:
             fh.write(page)
 
 
-def build() -> None:
+def build(installer: bool = True, course: str = "") -> None:
     ver = version()
-    exe = find_installer(ver)
-    downloads = os.path.join(HERE, "downloads")
-    os.makedirs(downloads, exist_ok=True)
-    for old in glob.glob(os.path.join(downloads, "JosnaSetup-*.exe")):
-        if os.path.basename(old) != os.path.basename(exe):
-            os.remove(old)  # পুরনো সংস্করণ সরানো, যাতে ভুল ফাইল না নামে
-    target = os.path.join(downloads, os.path.basename(exe))
-    shutil.copy2(exe, target)
-
-    with open(target, "rb") as fh:
-        sha = hashlib.sha256(fh.read()).hexdigest().upper()
-    size_mb = os.path.getsize(target) / 1024 / 1024
-    size = (f"{size_mb:.1f} MB").translate(BN_DIGITS)
-    built = datetime.date.fromtimestamp(os.path.getmtime(exe))
+    release = build_release(ver) if installer else present_release(ver)
+    apk = f"josna-{ver}.apk"
+    if APK and not os.path.isfile(os.path.join(HERE, "downloads", apk)):
+        raise SystemExit(f"APK = True, কিন্তু downloads/{apk} নেই।")
 
     assets = os.path.join(HERE, "assets")
     shutil.copy(os.path.join(ROOT, "docs", "logo.svg"), os.path.join(assets, "logo.svg"))
     shutil.copy(os.path.join(ROOT, "docs", "logo.png"), os.path.join(assets, "logo.png"))
     shutil.copy(os.path.join(ROOT, "installer", "josna.ico"), os.path.join(assets, "favicon.ico"))
+    copy_shared()
 
-    extra = build_other_downloads(ver, downloads)
-
-    values = {
-        **extra,
-        "VERSION": ver.translate(BN_DIGITS),
-        "FILE": os.path.basename(target),
-        "SIZE": size,
-        "SHA256": sha,
-        "DATE": bangla_date(built),
-        "DATE_EN": built.strftime("%d %B %Y").lstrip("0"),
-        "YEAR": str(built.year).translate(BN_DIGITS),
-    }
+    values = {"VERSION": ver.translate(BN_DIGITS), "APK_FILE": apk}
+    values.update(release_values(release))
+    values.update(extension_values())
+    values.update(template_values())
+    values.update(build_course(course or os.path.join(ROOT, "josna", "course.json")))
     pages, stamp = build_book()
     values["BOOK_PAGES"] = str(pages).translate(BN_DIGITS)
-    with open(os.path.join(HERE, "assets", "reader.js"), "rb") as fh:
-        reader_stamp = hashlib.sha256(fh.read()).hexdigest()[:8]
     values["BOOK_STAMP"] = stamp            # বই বদলালে book-data.js এর ঠিকানাও বদলায়
-    values["READER_STAMP"] = reader_stamp   # reader.js বদলালে ব্রাউজার পুরনোটা রাখে না
+    values["READER_STAMP"] = _stamp(os.path.join(assets, "reader.js"))   # reader.js বদলালে ব্রাউজার পুরনোটা রাখে না
     values.update(reference_tables())
     build_editor(ver)
     dicts = build_i18n(values)
-    build_css()
-    values["CSS_STAMP"] = _stamp(os.path.join(HERE, "assets", "styles.css"))
-    values["EDITOR_STAMP"] = _stamp(os.path.join(HERE, "assets", "editor.js"))
-    values["I18N_STAMP"] = _stamp(os.path.join(HERE, "assets", "i18n.js"))
-    values["SCRIPT_STAMP"] = _stamp(os.path.join(HERE, "assets", "script.js"))
+    build_css(offline=not installer)
+    for key, name in (("CSS_STAMP", "styles.css"), ("EXTRA_STAMP", "extra.css"), ("EDITOR_STAMP", "editor.js"),
+                      ("I18N_STAMP", "i18n.js"), ("SCRIPT_STAMP", "script.js"), ("BLOCKS_STAMP", "blocks.js"),
+                      ("BLOCKS_CSS_STAMP", "blocks.css"), ("SHARE_STAMP", "share.js")):
+        values[key] = _stamp(os.path.join(assets, name))
     render_pages(values, dicts)
     print(f"ওয়েবসাইট তৈরি: {os.path.join(HERE, 'index.html')}")
-    print(f"ডাউনলোড: downloads/{os.path.basename(target)} ({size_mb:.2f} MB)")
-    print(f"SHA-256: {sha}")
+    print(f"ডাউনলোড: downloads/{release['file']} ({release['size']})" + ("" if installer else " — আগের বিল্ডের তথ্য"))
+    print(f"SHA-256: {release['sha256']}")
+
+
+def main(argv: list | None = None) -> None:
+    parser = argparse.ArgumentParser(description="জোছনার ওয়েবসাইট বানানো")
+    parser.add_argument("--no-installer", action="store_true", help="ইনস্টলার আর wheel না বানিয়ে শুধু পাতা")
+    parser.add_argument("--course", default="", help="course.json এর ঠিকানা (পাশে ict.json থাকবে)")
+    args = parser.parse_args(argv)
+    build(installer=not args.no_installer, course=args.course)
 
 
 if __name__ == "__main__":
-    build()
+    main()
