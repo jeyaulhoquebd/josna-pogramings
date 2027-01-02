@@ -497,13 +497,28 @@ window.JosnaTools = (function () {
   }
 
   // ───────────────────── এআই সহকারী ─────────────────────
+  // history: এই কথোপকথনের আগের প্রশ্ন-উত্তর (শুধু সাদা লেখা); job: যে উত্তরটা এখন আসছে; image: পরের প্রশ্নের সাথে যাবে
+  const AI = { history: [], job: null, image: null };
+  const HISTORY_TURNS = 12, HISTORY_CHARS = 40000, IMAGE_LIMIT = 5 * 1024 * 1024;
+  const IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
+  const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+  function button(cls, text, label, onClick) {
+    const b = el("button", cls, text);
+    b.type = "button";
+    if (label) { b.title = label; b.setAttribute("aria-label", label); }
+    b.addEventListener("click", onClick);
+    return b;
+  }
+
   function setupAssistant() {
     $("ai-send").addEventListener("click", () => T.askAI("ask"));
     $("ai-q").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); T.askAI("ask"); } });
     $("ai-hint").addEventListener("click", () => T.askAI("hint"));
     $("ai-explain").addEventListener("click", () => T.askAI("explain"));
-    $("ai-clear").addEventListener("click", () => { $("ai-log").innerHTML = ""; });
+    $("ai-clear").addEventListener("click", newConversation);
     $("ai-set").addEventListener("click", T.aiSettings);
+    setupPicture();
+    setupMic();
     C.api("ai/status").then(showProvider).catch(() => { /* পরে সেটিংস খুললে আবার দেখা হবে */ });
   }
   // প্যানেলের বোতামে এখনকার সেবার নাম
@@ -516,64 +531,283 @@ window.JosnaTools = (function () {
     const box = document.querySelector(".ai-settings");
     if (box) { box.scrollIntoView({ block: "start" }); box.querySelector("select").focus(); }
   };
+  function newConversation() {
+    stopAnswer();
+    AI.job = null;
+    AI.history = [];
+    stopSpeaking();
+    $("ai-log").textContent = "";
+    $("ai-q").focus();
+  }
+  function remember(question, answer) {
+    AI.history.push({ role: "user", text: question }, { role: "assistant", text: answer });
+    const size = () => AI.history.reduce((n, m) => n + m.text.length, 0);
+    while (AI.history.length > HISTORY_TURNS || size() > HISTORY_CHARS) AI.history.shift();
+  }
+
+  // ── উত্তর আঁকা ──
+  // লেখা আর ```কোড``` অংশ আলাদা করা। শেষের ব্লক বন্ধ না হলেও (উত্তর আসছে) সেটা কোডই থাকে
+  function splitAnswer(text) {
+    const parts = [{ code: false, lines: [] }];
+    for (const line of String(text).split("\n")) {
+      if (/^\s*```/.test(line)) parts.push({ code: !parts[parts.length - 1].code, lines: [] });
+      else parts[parts.length - 1].lines.push(line);
+    }
+    return parts.map((p) => ({ code: p.code, text: p.lines.join("\n") }));
+  }
+  function codeBox(code) {
+    const wrap = el("div", "ai-codewrap");
+    const bar = el("div", "ai-codebar");
+    bar.append(button("ai-act", "কপি", "", () => C.copyText(code)),
+      button("ai-act", "ফাইলে বসাও", "", () => insertCode(code)));
+    wrap.append(el("pre", "ai-code", code), bar);
+    return wrap;
+  }
+  // সব লেখা textContent হয়ে বসে (HTML হিসেবে নয়), তাই নিরাপদ
+  function renderAnswer(box, text, streaming) {
+    box.textContent = "";
+    if (streaming) text = text.replace(/(^|\n)[ \t]*`{1,2}$/, "$1");  // অর্ধেক আসা ``` যেন লেখা হয়ে না দেখায়
+    for (const part of splitAnswer(text)) {
+      if (part.code) {
+        const code = part.text.replace(/\n$/, "");
+        if (code) box.appendChild(codeBox(code));
+      } else {
+        part.text.replace(/\*\*/g, "").split(/\n{2,}/).forEach((para) => { if (para.trim()) box.appendChild(el("p", null, para.trim())); });
+      }
+    }
+  }
+  function insertCode(code) {
+    const tab = C.active(), editor = C.editor();
+    if (!tab || !editor || editor.getModel() !== tab.model) { C.toast("আগে যে ফাইলে বসাবেন সেটা খুলুন", true); return; }
+    if (tab.readOnly) { C.toast("এই ফাইলটি শুধু পড়ার জন্য", true); return; }
+    const range = editor.getSelection();
+    const before = tab.model.getLineContent(range.startLineNumber).slice(0, range.startColumn - 1);
+    const after = tab.model.getLineContent(range.endLineNumber).slice(range.endColumn - 1);
+    const indent = /^[ \t]*/.exec(before)[0];
+    // ফাঁকা ঘরের পরে বসালে পরের লাইনগুলোও একই ইনডেন্ট পায়
+    let text = before.trim() ? code : code.replace(/\n(?=.)/g, "\n" + indent);
+    if (range.isEmpty()) {  // আগের লেখার সাথে একই লাইনে জুড়ে গিয়ে কোড যেন না ভাঙে
+      if (before.trim() && !after.trim()) text = "\n" + indent + code.replace(/\n(?=.)/g, "\n" + indent);
+      else if (!before.trim() && after.trim()) text += "\n" + indent;
+    }
+    editor.pushUndoStop();
+    editor.executeEdits("josna-ai", [{ range, text, forceMoveMarkers: true }]);
+    editor.pushUndoStop();
+    editor.focus();
+    C.toast("ফাইলে বসানো হলো (ফেরাতে Ctrl+Z)");
+  }
+  const atBottom = () => { const p = $("pane-ai"); return p.scrollHeight - p.scrollTop - p.clientHeight < 40; };
+  const toBottom = () => { const p = $("pane-ai"); p.scrollTop = p.scrollHeight; };
   function bubble(cls, text) {
     const b = el("div", "ai-msg " + cls);
-    renderAnswer(b, text);
+    if (text) renderAnswer(b, text);
     $("ai-log").appendChild(b);
-    $("ai-log").scrollTop = $("ai-log").scrollHeight;
+    toBottom();
     return b;
   }
-  // উত্তরের ```কোড``` অংশ আলাদা বাক্সে; বাকিটা সাধারণ লেখা (HTML হিসেবে নয়, তাই নিরাপদ)
-  function renderAnswer(box, text) {
-    box.innerHTML = "";
-    const parts = String(text).split(/```[a-zA-Z]*\n?/);
-    parts.forEach((p, i) => {
-      if (!p) return;
-      if (i % 2) {
-        const pre = el("pre", "ai-code", p.replace(/\n$/, ""));
-        const copy = el("button", "ibtn ai-copy", "কপি");
-        copy.type = "button";
-        copy.addEventListener("click", () => { C.copyText(p.replace(/\n$/, "")); C.toast("কপি হলো"); });
-        const wrap = el("div", "ai-codewrap"); wrap.append(pre, copy);
-        box.appendChild(wrap);
-      } else {
-        p.replace(/\*\*/g, "").split(/\n{2,}/).forEach((para) => { if (para.trim()) box.appendChild(el("p", null, para.trim())); });
-      }
-    });
+
+  // ── প্রশ্ন পাঠানো, উত্তর আসতে থাকা ──
+  function stopAnswer() {
+    const job = AI.job;
+    if (!job || job.stopped) return;
+    job.stopped = true;
+    if (job.id) C.api("ai/stop", { id: job.id }).catch(() => { /* সার্ভার বন্ধ থাকলে থামানোর কিছু নেই */ });
   }
   T.askAI = async function (mode, extra) {
     extra = extra || {};
+    C.showPanel("ai");
+    if (AI.job) { C.toast("আগের উত্তরটা এখনও আসছে। অপেক্ষা করুন, অথবা \"থামাও\" চাপুন।", true); return; }
     const tab = C.active();
     const code = extra.code != null ? extra.code : (tab ? tab.model.getValue() : "");
+    const picture = extra.label ? null : AI.image;  // অন্য জায়গার বোতাম থেকে এলে জোড়া ছবি থেকে যায়
     let question = extra.question || "";
     if (mode === "ask") {
-      question = $("ai-q").value.trim();
+      question = $("ai-q").value.trim() || (picture ? "ছবিটা দেখে বুঝিয়ে বলো।" : "");
       if (!question) { $("ai-q").focus(); return; }
-      $("ai-q").value = "";
     }
-    C.showPanel("ai");
-    const label = { hint: "একটা ইঙ্গিত দাও", explain: "কোডটা বুঝিয়ে বলো", error: "ভুলটা বুঝিয়ে বলো" }[mode] || question;
-    bubble("me", extra.label || label);
-    const wait = bubble("bot wait", "ভাবছে…");
+    const label = extra.label || { hint: "একটা ইঙ্গিত দাও", explain: "কোডটা বুঝিয়ে বলো", error: "ভুলটা বুঝিয়ে বলো" }[mode] || question;
+    const body = { mode, code, error: extra.error || "", question, name: extra.name || "", messages: AI.history.slice() };
+    if (picture) body.image = picture.data;
+    const job = AI.job = { id: "", stopped: false };
+    const mine = bubble("me", label);
+    if (picture) {
+      const img = el("img", "ai-shot"); img.src = picture.url; img.alt = "প্রশ্নের সাথে দেওয়া ছবি";
+      mine.appendChild(img);
+    }
+    const box = bubble("bot");
+    const head = el("div", "ai-badge"), out = el("div", "ai-body wait", "ভাবছে…"), foot = el("div", "ai-foot");
+    const stop = button("btn secondary ai-stop", "■ থামাও", "", () => { stopAnswer(); stop.disabled = true; });
+    head.hidden = true;
+    foot.appendChild(stop);
+    box.append(head, out, foot);
+    box.setAttribute("aria-busy", "true");
+    toBottom();
+    let text = "", r = null;
     try {
-      const r = await C.api("ai/ask", { mode, code, error: extra.error || "", question, name: extra.name || "" });
-      renderAnswer(wait, r.text);
-      wait.className = "ai-msg bot" + (r.ai ? "" : " local");
-      if (!r.ai) wait.prepend(el("div", "ai-badge", "জোছনার নিজের ব্যাখ্যা (এআই ছাড়া)"));
-      else if (r.by) wait.prepend(el("div", "ai-badge", r.by));
-      if (r.note) {
-        wait.appendChild(el("div", "ai-note", r.note));
-        const set = el("button", "btn secondary", "⚙ এআই ঠিক করো");
-        set.type = "button";
-        set.addEventListener("click", T.aiSettings);
-        wait.appendChild(set);
-      }
+      job.id = (await C.api("ai/start", body)).id;
+      if (AI.job !== job) { C.api("ai/stop", { id: job.id }).catch(() => {}); return; }
+      // প্রশ্ন পৌঁছে গেছে, এখন ঘর আর ছবি খালি করা যায়
+      if (mode === "ask") $("ai-q").value = "";
+      if (picture && AI.image === picture) setPicture(null);
+      if (job.stopped) await C.api("ai/stop", { id: job.id });
+      let pos = 0;
+      do {
+        r = await C.api("ai/poll", { id: job.id, pos });
+        if (AI.job !== job) return;  // "মোছো" চাপা হয়েছে
+        pos = r.pos;
+        if (r.text) {
+          const follow = atBottom();  // উপরে কিছু পড়তে থাকলে টেনে নিচে নামানো হয় না
+          text += r.text;
+          out.className = "ai-body";
+          renderAnswer(out, text, !r.done);
+          if (follow) toBottom();
+        }
+        if (!r.done) await sleep(80);
+      } while (!r.done);
     } catch (e) {
-      renderAnswer(wait, e.message);
-      wait.className = "ai-msg bot err";
+      r = { ai: true, by: "", note: "", error: e.message };
     }
-    wait.scrollIntoView({ block: "nearest" });  // লম্বা উত্তর প্যানেলের নিচে লুকিয়ে না থাকে
+    if (AI.job !== job) return;
+    AI.job = null;
+    const follow = atBottom();
+    box.removeAttribute("aria-busy");
+    foot.textContent = "";
+    out.className = "ai-body";
+    renderAnswer(out, text);
+    if (r.error) {
+      box.classList.add("err");
+      out.appendChild(el("p", null, (text ? "উত্তর মাঝপথে থেমে গেছে। " : "") + r.error));
+    } else if (job.stopped) {
+      foot.appendChild(el("div", "ai-badge", "আপনি থামিয়েছেন।"));
+    }
+    head.textContent = r.ai ? r.by : "জোছনার নিজের ব্যাখ্যা (এআই ছাড়া)";
+    head.hidden = !head.textContent;
+    if (!r.ai) box.classList.add("local");
+    if (r.note) {
+      foot.appendChild(el("div", "ai-note", r.note));
+      if (!r.ai) foot.appendChild(button("btn secondary", "⚙ এআই ঠিক করো", "", T.aiSettings));
+    }
+    if (text && window.speechSynthesis) foot.appendChild(speakButton(text));
+    if (text && r.ai) {
+      let asked = picture ? `${label}\n(সাথে একটি ছবি ছিল)` : label;
+      if (extra.error) asked += "\n" + extra.error.slice(0, 1500);
+      remember(asked, text);
+    }
+    if (follow) toBottom();
   };
+
+  // ── ছবি জোড়া ──
+  function setPicture(picture) {
+    AI.image = picture;
+    const chip = $("ai-pic");
+    chip.hidden = !picture;
+    if (picture) chip.querySelector("img").src = picture.url;
+    else { chip.querySelector("img").removeAttribute("src"); $("ai-file").value = ""; }
+  }
+  function takePicture(file) {
+    if (!file) return;
+    if (!IMAGE_TYPES.includes(file.type)) { C.toast("png, jpg, webp বা gif ছবি দিন", true); return; }
+    if (file.size > IMAGE_LIMIT) { C.toast("ছবিটি ৫ মেগাবাইটের চেয়ে বড়। ছোট ছবি দিন।", true); return; }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const url = String(reader.result);
+      setPicture({ url, data: url.slice(url.indexOf(",") + 1) });
+      $("ai-q").focus();
+    };
+    reader.onerror = () => C.toast("ছবিটি পড়া যায়নি", true);
+    reader.readAsDataURL(file);
+  }
+  function setupPicture() {
+    $("ai-attach").addEventListener("click", () => $("ai-file").click());
+    $("ai-file").addEventListener("change", () => takePicture($("ai-file").files[0]));
+    $("ai-pic-x").addEventListener("click", () => { setPicture(null); $("ai-q").focus(); });
+    $("ai-q").addEventListener("paste", (e) => {
+      const item = Array.from((e.clipboardData && e.clipboardData.items) || []).find((i) => i.kind === "file" && i.type.startsWith("image/"));
+      if (!item) return;
+      e.preventDefault();
+      takePicture(item.getAsFile());
+    });
+  }
+
+  // ── মুখে বলা আর পড়ে শোনানো (ব্রাউজারের নিজের ব্যবস্থায়) ──
+  function setupMic() {
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const mic = $("ai-mic");
+    if (!Recognition) return;  // এই ব্রাউজারে নেই: বোতাম লুকানোই থাকে
+    mic.hidden = false;
+    let listening = null;
+    const errors = {
+      "not-allowed": "মাইক্রোফোন ব্যবহারের অনুমতি দেওয়া হয়নি। ব্রাউজারের ঠিকানার পাশ থেকে অনুমতি দিন।",
+      "audio-capture": "কোনো মাইক্রোফোন পাওয়া যায়নি।",
+      network: "ব্রাউজারের কথা চেনার সেবায় পৌঁছানো যায়নি। ইন্টারনেট সংযোগ দেখুন।",
+      "no-speech": "কোনো কথা শোনা যায়নি। আবার চেষ্টা করুন।",
+    };
+    mic.addEventListener("click", () => {
+      if (listening) { listening.stop(); return; }
+      const rec = new Recognition();
+      const before = $("ai-q").value.trim();
+      rec.lang = "bn-BD";
+      rec.interimResults = true;
+      rec.onresult = (e) => {
+        const heard = Array.from(e.results, (r) => r[0].transcript).join("");
+        $("ai-q").value = (before ? before + " " : "") + heard;
+      };
+      rec.onerror = (e) => { if (e.error !== "aborted") C.toast(errors[e.error] || "কথা চেনা যায়নি। লিখে প্রশ্ন করুন।", true); };
+      rec.onend = () => { listening = null; mic.setAttribute("aria-pressed", "false"); $("ai-q").focus(); };
+      try {
+        rec.start();
+        listening = rec;
+        mic.setAttribute("aria-pressed", "true");
+      } catch (e) { C.toast("মাইক্রোফোন চালু করা যায়নি", true); }
+    });
+  }
+  let speaking = null;  // যে বোতামের উত্তর পড়া হচ্ছে
+  function stopSpeaking() {
+    if (speaking) { speaking.setAttribute("aria-pressed", "false"); speaking = null; }
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+  }
+  // কণ্ঠের তালিকা ব্রাউজার একটু দেরিতে আনে
+  function bengaliVoice() {
+    const synth = window.speechSynthesis;
+    // কম্পিউটারের নিজের কণ্ঠ আগে: অনলাইন কণ্ঠে লেখাটি বাইরে পাঠাতে হয়
+    const find = () => {
+      const bn = synth.getVoices().filter((v) => /^bn([-_]|$)/i.test(v.lang));
+      return bn.find((v) => v.localService) || bn[0];
+    };
+    if (synth.getVoices().length) return Promise.resolve(find());
+    return new Promise((done) => {
+      const ready = () => { synth.removeEventListener("voiceschanged", ready); done(find()); };
+      synth.addEventListener("voiceschanged", ready);
+      setTimeout(ready, 1500);
+    });
+  }
+  // লম্বা লেখা একবারে দিলে কিছু ব্রাউজার মাঝপথে থেমে যায়, তাই বাক্য ধরে ছোট টুকরো
+  function sentences(answer) {
+    const plain = splitAnswer(answer).map((p) => (p.code ? "কোডটি পর্দায় দেখুন।" : p.text)).join("\n").replace(/[*`#_>]/g, "");
+    return (plain.match(/[^।!?\n]{1,180}[।!?]?/g) || []).map((s) => s.trim()).filter(Boolean);
+  }
+  function speakButton(answer) {
+    const b = button("ai-act ai-say", "🔊", "উত্তরটি পড়ে শোনাও (আবার চাপলে থামে)", async () => {
+      const same = speaking === b;
+      stopSpeaking();
+      if (same) return;
+      const voice = await bengaliVoice();
+      if (!voice) { C.toast("এই কম্পিউটারে বা ব্রাউজারে বাংলা কণ্ঠ নেই। কম্পিউটারের ভাষার সেটিংসে বাংলা কণ্ঠ যোগ করুন, অথবা অন্য ব্রাউজারে চেষ্টা করুন।", true); return; }
+      speaking = b;
+      b.setAttribute("aria-pressed", "true");
+      const list = sentences(answer);
+      list.forEach((sentence, i) => {
+        const u = new SpeechSynthesisUtterance(sentence);
+        u.voice = voice;
+        u.lang = voice.lang;
+        if (i === list.length - 1) u.onend = () => { if (speaking === b) stopSpeaking(); };
+        window.speechSynthesis.speak(u);
+      });
+    });
+    b.setAttribute("aria-pressed", "false");
+    return b;
+  }
+
   function offerExplain(run) {
     const err = (run.errText || "").trim();
     if (!err) return;

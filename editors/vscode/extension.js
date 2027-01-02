@@ -16,6 +16,10 @@ const { activateDiagnostics, registerTerminalLinks, openLocation } = require("./
 const { activateIntellisense } = require("./intellisense");
 const { activateTools } = require("./tools");
 const { runInProgramTerminal } = require("./terminal");
+const { createCli, bn } = require("./josnaCli");
+const { activateAssistant, josnaEditor } = require("./assistant");
+const { activateQuickFix } = require("./quickfix");
+const { activateProjects } = require("./projects");
 
 const RICH_START = "\u001eJOSNA:";
 const RICH_END = "\u001f";
@@ -26,13 +30,23 @@ let panel;
 /** @type {ReturnType<typeof activateDiagnostics> | undefined} */
 let diagnostics;
 let tools;
+let cli;
+let assistant;
+let quickFix;
 
 function config() {
   return vscode.workspace.getConfiguration("josna");
 }
 
+/** অবিশ্বস্ত ফোল্ডারে সেই ফোল্ডারের নিজের মান নয় — VS Code ও এটা করে, তবু এখানেও নিশ্চিত করা */
+function trustedSetting(key) {
+  if (vscode.workspace.isTrusted !== false) return config().get(key);
+  const found = config().inspect(key);
+  return found && found.globalValue;
+}
+
 function pythonCommand() {
-  const configured = config().get("pythonPath");
+  const configured = trustedSetting("pythonPath");
   if (configured) return configured;
   return process.platform === "win32" ? "python" : "python3";
 }
@@ -43,7 +57,7 @@ function josnaVars(extra) {
     PYTHONIOENCODING: "utf-8",
     PYTHONUNBUFFERED: "1", // আউটপুট সাথে সাথে আসুক
   }, extra || {});
-  const extraPath = config().get("extraPythonPath");
+  const extraPath = trustedSetting("extraPythonPath");
   if (extraPath) {
     // ফাঁকা অংশ রাখা যাবে না: PYTHONPATH এ ফাঁকা মানে "এখনকার ফোল্ডার" — খোলা প্রকল্পের .py চলে যেত
     vars.PYTHONPATH = [extraPath, process.env.PYTHONPATH].filter(Boolean).join(path.delimiter);
@@ -215,6 +229,11 @@ class JosnaRunPanel {
     this.pendingRich = "";
     if (diagnostics) diagnostics.clearRuntime();
 
+    // সহকারীর "ভুল বোঝাও" এর জন্য: কোন কোড চালিয়ে কী ভুল এলো
+    const doc = vscode.workspace.textDocuments.find((d) => d.fileName === file);
+    const lastRun = { file, source: doc && doc.getText(), stderr: "" };
+    this.lastRun = lastRun;
+
     this.post({ type: "start", file: path.basename(file) });
     this.webview.reveal(undefined, true);
 
@@ -234,6 +253,7 @@ class JosnaRunPanel {
     proc.stderr.on("data", (text) => {
       if (!this.isCurrent(proc)) return;
       this.post({ type: "stderr", text });
+      lastRun.stderr = (lastRun.stderr + text).slice(-4000);
       if (text.includes("No module named josna")) {
         this.post({
           type: "hint",
@@ -439,12 +459,33 @@ class JosnaRunPanel {
   }
 }
 
+/**
+ * ফাইলটার এখনকার ভুল: শেষ চালানোর বার্তা (কোড না বদলালে), নইলে লাল দাগগুলো।
+ * @returns {{text: string, name: string} | undefined}
+ */
+function findError(doc) {
+  const run = panel && panel.lastRun;
+  const same = (text) => String(text).replace(/\r\n/g, "\n");
+  if (run && run.stderr.trim() && run.file === doc.fileName && run.source !== undefined &&
+      same(run.source) === same(doc.getText())) {
+    const name = /\(([A-Za-z]+(?:Error|Exception))\)/.exec(run.stderr);
+    return { text: run.stderr.trim(), name: name ? name[1] : "" };
+  }
+  const problems = vscode.languages.getDiagnostics(doc.uri)
+    .filter((d) => String(d.source || "").startsWith("জোছনা"))
+    .sort((a, b) => a.severity - b.severity)
+    .slice(0, 10);
+  if (!problems.length) return undefined;
+  return { text: problems.map((d) => `লাইন ${bn(d.range.start.line + 1)}: ${d.message}`).join("\n"), name: "" };
+}
+
 async function runCurrentFile(uri) {
   let file;
   if (uri && uri.fsPath) {
     file = uri.fsPath;
-  } else if (vscode.window.activeTextEditor) {
-    const doc = vscode.window.activeTextEditor.document;
+  } else if (vscode.window.activeTextEditor || josnaEditor()) {
+    // শুরুর গাইডের "চালাও" বোতামে চাপলে কোনো এডিটর সক্রিয় থাকে না — তখন শেষ .jn ফাইলটা
+    const doc = (vscode.window.activeTextEditor || josnaEditor()).document;
     if (doc.isUntitled) {
       vscode.window.showWarningMessage("আগে ফাইলটি .jn নামে সেভ করুন।");
       return;
@@ -520,11 +561,33 @@ function activate(context) {
   tools = activateTools(context, diagnostics.server, { pythonCommand, josnaEnv, josnaVars });
   // টার্মিনালের ত্রুটি-বার্তায় ক্লিক করে ফাইলের লাইনে যাওয়া
   registerTerminalLinks(context);
+  // সহকারী, দ্রুত সমাধান, নমুনা থেকে প্রজেক্ট, লিংক আর কোর্স
+  cli = createCli({ pythonCommand, josnaEnv });
+  assistant = activateAssistant(context, cli, findError);
+  quickFix = activateQuickFix(context, cli);
+  activateProjects(context, cli, { pythonCommand, josnaVars });
+  const changedPython = () => {
+    cli.reset();
+    quickFix.reset();
+    assistant.status = undefined;
+    if (assistant.view) assistant.refreshStatus();
+  };
+  context.subscriptions.push(
+    vscode.workspace.onDidChangeConfiguration((e) => {
+      if (e.affectsConfiguration("josna.pythonPath") || e.affectsConfiguration("josna.extraPythonPath")) changedPython();
+    }),
+    vscode.workspace.onDidGrantWorkspaceTrust(changedPython),
+    { dispose: () => cli.dispose() }
+  );
 }
 
 function deactivate() {
   if (panel) panel.stop();
   if (diagnostics) diagnostics.server.dispose();
+  if (cli) cli.dispose();
 }
 
-module.exports = { activate, deactivate, TERMINAL_SETTINGS, checkServerInfo, _panel: () => panel, _tools: () => tools };
+module.exports = {
+  activate, deactivate, TERMINAL_SETTINGS, checkServerInfo,
+  _panel: () => panel, _tools: () => tools, _assistant: () => assistant, _quickFix: () => quickFix, _findError: findError,
+};

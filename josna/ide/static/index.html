@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="app.easy.css">
   <link rel="stylesheet" href="app.learn.css">
   <link rel="stylesheet" href="app.share.css">
+  <link rel="stylesheet" href="app.blocks.css">
   <link rel="stylesheet" data-name="vs/editor/editor.main" href="vs/editor/editor.main.css">
   <script>
     try { document.documentElement.dataset.boot = "1"; } catch (e) {}
@@ -193,10 +194,14 @@
           <div class="ai-input" id="ai-input" hidden>
             <button class="btn secondary" id="ai-hint" type="button">ইঙ্গিত দাও</button>
             <button class="btn secondary" id="ai-explain" type="button">কোডটা বুঝিয়ে বলো</button>
-            <textarea id="ai-q" rows="1" placeholder="প্রশ্ন লিখে Enter চাপুন… যেমন: আমার লুপ কেন থামছে না?" spellcheck="false"></textarea>
+            <span class="ai-pic" id="ai-pic" hidden><img alt="জোড়া ছবি"><button class="ibtn" id="ai-pic-x" type="button" title="ছবি সরাও" aria-label="ছবি সরাও">✕</button></span>
+            <textarea id="ai-q" rows="1" placeholder="প্রশ্ন লিখে Enter চাপুন… যেমন: আমার লুপ কেন থামছে না?" aria-label="সহকারীকে প্রশ্ন" spellcheck="false"></textarea>
+            <button class="ibtn" id="ai-attach" type="button" title="ছবি জোড়ো (ছবি পেস্টও করা যায়)" aria-label="ছবি জোড়ো">📎</button>
+            <input type="file" id="ai-file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+            <button class="ibtn" id="ai-mic" type="button" title="মুখে বলুন। কথা চেনার জন্য ব্রাউজার আপনার কণ্ঠের শব্দ তার নিজের সেবায় (ইন্টারনেটে) পাঠায়।" aria-label="মুখে বলে প্রশ্ন লিখুন" aria-pressed="false" hidden>🎤</button>
             <button class="btn" id="ai-send" type="button">জিজ্ঞেস করো</button>
             <button class="btn secondary" id="ai-set" type="button" title="কোন এআই উত্তর দেবে, আর তার চাবি">⚙ এআই বাছো</button>
-            <button class="ibtn" id="ai-clear" type="button" title="কথোপকথন মুছে ফেলো"><svg class="ico"><use href="#i-trash"/></svg></button>
+            <button class="ibtn" id="ai-clear" type="button" title="মোছো: নতুন কথোপকথন শুরু" aria-label="মোছো: নতুন কথোপকথন"><svg class="ico"><use href="#i-trash"/></svg></button>
           </div>
         </div>
       </section>

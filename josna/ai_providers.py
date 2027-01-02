@@ -10,12 +10,16 @@ Claude ছাড়া সবগুলো একই নিয়মে কথা
 
 from __future__ import annotations
 
+import base64
 import http.client
+import io
 import json
 import os
 import re
 import urllib.error
 import urllib.request
+import uuid
+import wave
 from urllib.parse import urlsplit
 
 from ._version import __version__
@@ -97,11 +101,14 @@ _NAMES = {
 
 
 class AIError(Exception):
-    """এআই থেকে উত্তর আনা যায়নি (বার্তা বাংলায়)। kind: key, credit, limit, model, size, network, server, setup"""
+    """এআই থেকে উত্তর আনা যায়নি (বার্তা বাংলায়)।
+    kind: key, credit, limit, model, size, network, server, setup, image, tool, audio"""
 
-    def __init__(self, message: str, kind: str = "server"):
+    def __init__(self, message: str, kind: str = "server", status: int = 0, detail: str = ""):
         super().__init__(message)
         self.kind = kind
+        self.status = status  # সেবার HTTP উত্তর-সংখ্যা (থাকলে)
+        self.detail = detail  # সেবার নিজের বার্তা (চাবি মুছে)
 
 
 def resolve(name: str) -> str:
@@ -273,6 +280,88 @@ def describe() -> list:
             for pid, p in PROVIDERS.items()]
 
 
+# ─────────────────────────── ছবি ───────────────────────────
+# বার্তার content লেখা, অথবা অংশের তালিকা: {"type": "text", "text": …} আর {"type": "image", "source": পথ বা বাইট}
+IMAGE_LIMIT = 5 * 1024 * 1024
+_NO_VISION = ("এই মডেল ছবি নিতে পারেনি। সেটিংসে ছবি দেখতে পারে এমন মডেল বা সেবা বেছে নিন, "
+              "যেমন Google Gemini বা Claude।")
+
+
+def image_type(data: bytes) -> str:
+    """ফাইলের নাম নয়, ভিতরের প্রথম কয়েকটি বাইট দেখে ছবির ধরন; চেনা না গেলে ""।"""
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if data.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if data[:6] in (b"GIF87a", b"GIF89a"):
+        return "image/gif"
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "image/webp"
+    return ""
+
+
+def image_part(source) -> dict:
+    """ছবির ফাইলের পথ বা বাইট থেকে যাচাই করা ছবি-অংশ: {"type": "image", "mime": …, "data": base64}।"""
+    if isinstance(source, (bytes, bytearray)):
+        data = bytes(source)
+    else:
+        try:
+            with open(os.fspath(source), "rb") as fh:
+                data = fh.read(IMAGE_LIMIT + 1)
+        except (OSError, TypeError, ValueError):
+            raise AIError(f"ছবির ফাইলটি পড়া যায়নি: {source}", "image") from None
+    if len(data) > IMAGE_LIMIT:
+        raise AIError("ছবিটি ৫ মেগাবাইটের চেয়ে বড়। ছোট ছবি দিন।", "image")
+    mime = image_type(data)
+    if not mime:
+        raise AIError("ফাইলটি ছবি বলে চেনা যায়নি। png, jpg, webp বা gif ছবি দিন।", "image")
+    return {"type": "image", "mime": mime, "data": base64.b64encode(data).decode("ascii")}
+
+
+def _ready_image(part: dict) -> dict:
+    return part if "mime" in part else image_part(part.get("source"))
+
+
+def has_images(messages: list) -> bool:
+    return any(isinstance(m.get("content"), list) and any(p.get("type") == "image" for p in m["content"])
+               for m in messages)
+
+
+def openai_messages(messages: list) -> list:
+    """ছবি-অংশগুলোকে OpenAI নিয়মের image_url (data URL) করে।"""
+    def part_of(part):
+        if part.get("type") != "image":
+            return part
+        image = _ready_image(part)
+        return {"type": "image_url", "image_url": {"url": f"data:{image['mime']};base64,{image['data']}"}}
+
+    return [dict(m, content=[part_of(p) for p in m["content"]]) if isinstance(m.get("content"), list) else m
+            for m in messages]
+
+
+def claude_content(content):
+    """একটি বার্তার content কে Claude এর নিয়মে (ছবি হলে image ব্লক)।"""
+    if not isinstance(content, list):
+        return content
+
+    def part_of(part):
+        if part.get("type") != "image":
+            return part
+        image = _ready_image(part)
+        return {"type": "image", "source": {"type": "base64", "media_type": image["mime"], "data": image["data"]}}
+
+    return [part_of(p) for p in content]
+
+
+def _vision_error(e: AIError) -> AIError:
+    """ছবিসহ অনুরোধ ফিরিয়ে দিলে সাধারণ বার্তার বদলে ছবি-দেখা মডেলের পরামর্শ।"""
+    refused = e.status in (400, 404, 415, 422) and (
+        e.kind == "server" or (e.kind == "model" and any(w in e.detail.lower() for w in ("image", "vision", "modal"))))
+    if not refused:
+        return e
+    return AIError(_NO_VISION + (f" (সেবার বার্তা: {e.detail})" if e.detail else ""), "image", e.status, e.detail)
+
+
 # ─────────────────────────── HTTP ───────────────────────────
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
     """urllib ঘুরিয়ে দেওয়া ঠিকানাতেও Authorization পাঠায় — তাই একেবারেই ঘোরা হয় না।"""
@@ -281,8 +370,8 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def _open(pid: str, path: str, payload=None, key=None):
-    base = base_of(pid)
+def _open(pid: str, path: str, payload=None, key=None, body=None, ctype="", base="", key_header="Authorization"):
+    base = base or base_of(pid)
     if not base:
         raise AIError("সেবাটির ঠিকানা দেওয়া নেই।", "setup")
     if key is None:
@@ -290,13 +379,13 @@ def _open(pid: str, path: str, payload=None, key=None):
     headers = {"User-Agent": f"josna/{__version__}", "Accept": "application/json"}
     if key:
         _check_key_text(key)
-        headers["Authorization"] = "Bearer " + key
+        headers[key_header] = "Bearer " + key if key_header == "Authorization" else key
     elif not PROVIDERS[pid].get("no_key"):
         raise AIError(f"{PROVIDERS[pid]['name']} এর API চাবি দেওয়া নেই। এখান থেকে নিন: {PROVIDERS[pid]['key_url']}", "key")
-    body = None
     if payload is not None:
-        body = json.dumps(payload, ensure_ascii=False).encode("utf-8", "replace")
-        headers["Content-Type"] = "application/json"
+        body, ctype = json.dumps(payload, ensure_ascii=False).encode("utf-8", "replace"), "application/json"
+    if ctype:
+        headers["Content-Type"] = ctype
     handlers = [_NoRedirect()]
     if urlsplit(base).scheme == "http":  # নিজের কম্পিউটার: প্রক্সির ভিতর দিয়ে নয়
         handlers.append(urllib.request.ProxyHandler({}))
@@ -345,23 +434,28 @@ def _http_error(pid: str, code: int, text: str, key: str = "") -> AIError:
     if key:
         msg = msg.replace(key, "…")
     msg = re.sub(r"\b(sk|gsk|xai|csk|AIza)[-_A-Za-z0-9*]{8,}", "…", msg)[:300]
+    message, kind = _describe_error(pid, code, text, msg)
+    return AIError(message, kind, code, msg)
+
+
+def _describe_error(pid: str, code: int, text: str, msg: str) -> tuple:
     low = msg.lower()
     site = PROVIDERS[pid]["key_url"]
     if code == 401 or (code in (400, 403) and ("api key" in low or "api_key" in low)):
-        return AIError("API চাবি ঠিক নেই। সঠিক চাবি দিন।" + (f" নতুন চাবি: {site}" if site else ""), "key")
+        return "API চাবি ঠিক নেই। সঠিক চাবি দিন।" + (f" নতুন চাবি: {site}" if site else ""), "key"
     if code == 402 or "credit" in low or "insufficient_quota" in text or "billing" in low:
-        return AIError("এই একাউন্টে ক্রেডিট বা টাকা নেই। ফ্রি মডেল বা অন্য সেবা বেছে নিন।", "credit")
+        return "এই একাউন্টে ক্রেডিট বা টাকা নেই। ফ্রি মডেল বা অন্য সেবা বেছে নিন।", "credit"
     if code == 413 or "too large" in low or "context length" in low or "context_length" in text:
-        return AIError("লেখা বা কোড এই মডেলের জন্য বেশি লম্বা। ছোট অংশ দিয়ে চেষ্টা করুন, অথবা অন্য মডেল নিন।", "size")
+        return "লেখা বা কোড এই মডেলের জন্য বেশি লম্বা। ছোট অংশ দিয়ে চেষ্টা করুন, অথবা অন্য মডেল নিন।", "size"
     if code == 429:
-        return AIError("প্রশ্নের সীমা শেষ বা অনুরোধ বেশি দ্রুত যাচ্ছে। একটু পরে আবার চেষ্টা করুন, অথবা অন্য মডেল বা সেবা নিন।", "limit")
+        return "প্রশ্নের সীমা শেষ বা অনুরোধ বেশি দ্রুত যাচ্ছে। একটু পরে আবার চেষ্টা করুন, অথবা অন্য মডেল বা সেবা নিন।", "limit"
     if code == 403:
-        return AIError("এই চাবি বা এলাকা থেকে সেবাটি ব্যবহারের অনুমতি নেই।" + (f" ({msg})" if msg else ""), "key")
+        return "এই চাবি বা এলাকা থেকে সেবাটি ব্যবহারের অনুমতি নেই।" + (f" ({msg})" if msg else ""), "key"
     if code == 404 or (code == 400 and "model" in low):
-        return AIError("মডেলটি পাওয়া যায়নি বা বন্ধ হয়ে গেছে। তালিকা থেকে অন্য মডেল নিন।" + (f" ({msg})" if msg else ""), "model")
+        return "মডেলটি পাওয়া যায়নি বা বন্ধ হয়ে গেছে। তালিকা থেকে অন্য মডেল নিন।" + (f" ({msg})" if msg else ""), "model"
     if code >= 500:
-        return AIError(f"{PROVIDERS[pid]['name']} এর সার্ভারে এখন সমস্যা ({code})। একটু পরে আবার চেষ্টা করুন।", "server")
-    return AIError(f"এআই অনুরোধটি নেয়নি ({code})" + (f": {msg}" if msg else "।"), "server")
+        return f"{PROVIDERS[pid]['name']} এর সার্ভারে এখন সমস্যা ({code})। একটু পরে আবার চেষ্টা করুন।", "server"
+    return f"এআই অনুরোধটি নেয়নি ({code})" + (f": {msg}" if msg else "।"), "server"
 
 
 def _read_json(pid: str, resp):
@@ -407,7 +501,7 @@ def _pick_model(pid: str, model: str) -> str:
     return model
 
 
-_CUT = "\n[উত্তর অনেক লম্বা হওয়ায় মাঝপথে থেমেছে]"
+CUT = "\n[উত্তর অনেক লম্বা হওয়ায় মাঝপথে থেমেছে]"
 _REFUSED = "দুঃখিত, এই প্রশ্নের উত্তর দেওয়া যাচ্ছে না।"
 
 
@@ -440,15 +534,21 @@ def stream(pid: str, messages: list, model: str = ""):
     """উত্তরটা টুকরো টুকরো করে দেয়। messages: [{"role": …, "content": …}] (system সহ)।"""
     if pid == "anthropic":
         raise AIError("Claude এখান দিয়ে চলে না।", "setup")
-    payload = {"model": _pick_model(pid, model), "messages": messages, "stream": True}
-    resp = _open(pid, "/chat/completions", payload)
-    yield from _skip_thinking(_events(pid, resp))
+    payload = {"model": _pick_model(pid, model), "messages": openai_messages(messages), "stream": True}
+    try:
+        resp = _open(pid, "/chat/completions", payload)
+        yield from _skip_thinking(_events(pid, resp))
+    except AIError as e:
+        if has_images(messages):
+            raise _vision_error(e) from None
+        raise
 
 
 def _events(pid: str, resp):
     if "json" in (resp.headers.get("Content-Type") or ""):  # ধারা না দিয়ে একবারে দিলে
         yield from _pieces(pid, _read_json(pid, resp))
         return
+    finished = False  # শেষ হওয়ার চিহ্ন ([DONE] বা finish_reason) না এলে উত্তরটা কাটা পড়েছে
     try:
         with resp:
             for raw in resp:
@@ -463,27 +563,44 @@ def _events(pid: str, resp):
                 except ValueError:
                     continue
                 yield from _pieces(pid, data)
+                finished = finished or _has_finish(data)
     except (OSError, http.client.HTTPException) as e:
         raise _network_error(pid, e) from None
+    if not finished:
+        raise AIError("উত্তর পুরো আসার আগেই সংযোগ কেটে গেছে।", "network")
+
+
+def _has_finish(data) -> bool:
+    choices = data.get("choices") if isinstance(data, dict) else None
+    return isinstance(choices, list) and any(isinstance(c, dict) and c.get("finish_reason") for c in choices[:1])
+
+
+def _error_in(pid: str, data: dict) -> AIError:
+    err = data["error"]
+    code = err.get("code") if isinstance(err, dict) else None
+    return _http_error(pid, code if isinstance(code, int) else 500, json.dumps(data))
+
+
+def text_of(content) -> str:
+    """বার্তার content থেকে লেখাটুকু (কিছু সেবা টুকরোর তালিকা দেয়)।"""
+    if isinstance(content, list):
+        return "".join(t.get("text", "") for t in content if isinstance(t, dict) and isinstance(t.get("text"), str))
+    return content if isinstance(content, str) else ""
 
 
 def _pieces(pid: str, data):
     if not isinstance(data, dict):
         return
     if data.get("error"):  # মাঝপথের ভুল HTTP 200 এর ভিতরেই আসে
-        err = data["error"]
-        code = err.get("code") if isinstance(err, dict) else None
-        raise _http_error(pid, code if isinstance(code, int) else 500, json.dumps(data))
+        raise _error_in(pid, data)
     for choice in (data.get("choices") or [])[:1]:
         part = choice.get("delta") or choice.get("message") or {}
-        text = part.get("content")
-        if isinstance(text, list):  # কিছু সেবা টুকরোর তালিকা দেয়
-            text = "".join(t.get("text", "") for t in text if isinstance(t, dict) and isinstance(t.get("text"), str))
+        text = text_of(part.get("content"))
         if text:
             yield text
         reason = choice.get("finish_reason")
         if reason == "length":
-            yield _CUT
+            yield CUT
         elif reason == "content_filter":
             yield _REFUSED
 
@@ -491,3 +608,129 @@ def _pieces(pid: str, data):
 def chat(pid: str, messages: list, model: str = "") -> str:
     """পুরো উত্তর একবারে।"""
     return "".join(stream(pid, messages, model)).strip()
+
+
+def complete(pid: str, messages: list, model: str = "", tools=None) -> dict:
+    """টুলসহ অনুরোধ, একবারে: {"message": সহকারীর বার্তা (যেমন এসেছে তেমনই), "finish": finish_reason}।
+    বার্তাটি বদলানো চলবে না: কোনো কোনো সেবা (Gemini) টুলের ডাকের সাথে বাড়তি তথ্য দেয়, যা পরের অনুরোধে ফেরত চায়।"""
+    if pid == "anthropic":
+        raise AIError("Claude এখান দিয়ে চলে না।", "setup")
+    payload = {"model": _pick_model(pid, model), "messages": openai_messages(messages), "stream": False}
+    if tools:
+        payload["tools"] = tools
+    try:
+        data = _read_json(pid, _open(pid, "/chat/completions", payload))
+        if isinstance(data, list) and data:
+            data = data[0]
+        if isinstance(data, dict) and data.get("error"):
+            raise _error_in(pid, data)
+    except AIError as e:
+        if tools and e.status in (400, 404, 422) and "tool" in e.detail.lower():
+            raise AIError("এই মডেল টুল (কাজ ডাকা) ব্যবহার করতে পারে না। সেটিংসে অন্য মডেল বা সেবা নিন। "
+                          f"(সেবার বার্তা: {e.detail})", "tool", e.status, e.detail) from None
+        raise
+    choices = data.get("choices") if isinstance(data, dict) else None
+    choice = choices[0] if isinstance(choices, list) and choices else None
+    message = choice.get("message") if isinstance(choice, dict) else None
+    if not isinstance(message, dict):
+        raise AIError("এআই সার্ভারের উত্তর বোঝা যায়নি।")
+    return {"message": message, "finish": choice.get("finish_reason")}
+
+
+def visible_text(content) -> str:
+    """পুরো উত্তরের লেখা, <think> অংশ বাদ দিয়ে।"""
+    return "".join(_skip_thinking([text_of(content)])).strip()
+
+
+# ─────────────────────────── শব্দ: লেখা থেকে কথা, কথা থেকে লেখা ───────────────────────────
+AUDIO_LIMIT = 25 * 1024 * 1024
+AUDIO_TYPES = {"flac": "audio/flac", "mp3": "audio/mpeg", "mp4": "audio/mp4", "mpeg": "audio/mpeg",
+               "mpga": "audio/mpeg", "m4a": "audio/mp4", "ogg": "audio/ogg", "wav": "audio/wav", "webm": "audio/webm"}
+SPEECH_CHARS = 4000
+# সেবা: (মডেল, ভাষা জানানোর ঘরের নাম)
+TRANSCRIBERS = {"groq": ("whisper-large-v3-turbo", "language"), "openai": ("gpt-transcribe", "languages[]")}
+# সেবা: (মডেল, ডিফল্ট কণ্ঠ)
+SPEAKERS = {"gemini": ("gemini-3.8-flash-tts", "Kore"), "openai": ("gpt-audio-1.5", "alloy")}
+
+
+def transcribe(pid: str, data: bytes, ext: str, language: str = "bn") -> str:
+    """রেকর্ড করা কথা থেকে লেখা (Groq বা OpenAI)।"""
+    model, language_field = TRANSCRIBERS[pid]
+    ext = ext.lower().lstrip(".")
+    if ext not in AUDIO_TYPES:
+        raise AIError("এই ধরনের শব্দের ফাইল চলে না। wav, mp3, m4a, ogg, flac বা webm দিন।", "audio")
+    if len(data) > AUDIO_LIMIT:
+        raise AIError("শব্দের ফাইলটি ২৫ মেগাবাইটের চেয়ে বড়। ছোট ছোট ভাগ করে দিন।", "audio")
+    boundary = "josna" + uuid.uuid4().hex
+    body = bytearray()
+    for name, value in (("model", model), (language_field, language)):
+        body += f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n{value}\r\n'.encode("utf-8")
+    body += (f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="audio.{ext}"\r\n'
+             f"Content-Type: {AUDIO_TYPES[ext]}\r\n\r\n").encode("ascii")
+    body += data
+    body += f"\r\n--{boundary}--\r\n".encode("ascii")
+    reply = _read_json(pid, _open(pid, "/audio/transcriptions", body=bytes(body),
+                                  ctype=f"multipart/form-data; boundary={boundary}"))
+    text = reply.get("text") if isinstance(reply, dict) else None
+    if not isinstance(text, str):
+        raise AIError("সেবার উত্তরে লেখা পাওয়া যায়নি।", "audio")
+    return text.strip()
+
+
+def speech(pid: str, text: str, voice: str = "") -> bytes:
+    """লেখা পড়ে শোনানো শব্দ, WAV ফাইলের বাইট (Gemini বা OpenAI)।"""
+    model, default_voice = SPEAKERS[pid]
+    voice = voice or default_voice
+    if not text.strip():
+        raise AIError("পড়ার মতো কোনো লেখা নেই।", "audio")
+    if len(text) > SPEECH_CHARS:
+        raise AIError("লেখাটি বেশি লম্বা। ছোট ছোট ভাগে বলুন।", "size")
+    if pid == "gemini":
+        # শব্দ তৈরির কাজটি Gemini এর নিজের নিয়মে চলে, OpenAI-সামঞ্জস্যপূর্ণ ঠিকানায় নয়
+        base = base_of(pid)
+        base = base[:-len("/openai")] if base.endswith("/openai") else base
+        payload = {"model": model, "store": False, "response_format": {"type": "audio"},
+                   "input": [{"type": "user_input", "content": [{"type": "text", "text": text}]}],
+                   "generation_config": {"speech_config": [{"voice": voice}]}}
+        reply = _read_json(pid, _open(pid, "/interactions", payload, base=base, key_header="x-goog-api-key"))
+        encoded = _interaction_audio(reply)
+    else:
+        payload = {"model": model, "modalities": ["text", "audio"], "audio": {"voice": voice, "format": "wav"},
+                   "messages": [{"role": "system", "content": "ব্যবহারকারীর লেখাটি হুবহু পড়ে শোনাও। নিজের কোনো কথা যোগ করবে না।"},
+                                {"role": "user", "content": text}]}
+        reply = _read_json(pid, _open(pid, "/chat/completions", payload))
+        try:
+            encoded = reply["choices"][0]["message"]["audio"]["data"]
+        except (KeyError, IndexError, TypeError):
+            encoded = ""
+    try:
+        data = base64.b64decode(encoded, validate=True) if encoded else b""
+    except (ValueError, TypeError):
+        data = b""
+    if not data:
+        raise AIError("সেবার উত্তরে কোনো শব্দ পাওয়া যায়নি।", "audio")
+    return data if data.startswith(b"RIFF") else _wav(data)
+
+
+def _interaction_audio(reply) -> str:
+    """Interactions API এর উত্তরের শেষ শব্দ-অংশ (base64)।"""
+    found = ""
+    if isinstance(reply, dict):
+        for step in reply.get("steps") or []:
+            if not isinstance(step, dict) or step.get("type") != "model_output":
+                continue
+            for block in step.get("content") or []:
+                if isinstance(block, dict) and block.get("type") == "audio" and isinstance(block.get("data"), str):
+                    found = block["data"]
+    return found
+
+
+def _wav(pcm: bytes, rate: int = 24000) -> bytes:
+    """হেডার ছাড়া ১৬-বিট মনো শব্দকে WAV ফাইল বানানো।"""
+    out = io.BytesIO()
+    with wave.open(out, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes(pcm)
+    return out.getvalue()
