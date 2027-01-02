@@ -414,6 +414,14 @@ def limit():
                 resource.setrlimit(what, (value, value))
             except (ValueError, OSError):
                 pass
+        if sys.platform == "darwin":  # ম্যাক RLIMIT_AS মানে না, তাই আলাদা থ্রেড মেমরি দেখে
+            import os, threading, time
+            def watch():
+                while resource.getrusage(resource.RUSAGE_SELF).ru_maxrss < 1 << 30:  # ম্যাকে বাইটে
+                    time.sleep(0.05)
+                os.write(2, "MemoryError: অনেক বেশি মেমরি নিচ্ছে, তাই থামানো হলো।\n".encode("utf-8"))
+                os._exit(1)
+            threading.Thread(target=watch, daemon=True).start()
 
 try:
     limit()

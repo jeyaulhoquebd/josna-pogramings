@@ -92,6 +92,8 @@ class Static(unittest.TestCase):
 
     def test_normal_code_is_not_flagged(self):
         for source in GOOD_CODE:
+            if source.startswith("match ") and sys.version_info < (3, 10):
+                continue  # পাইথন ৩.৯ এ match নেই
             with self.subTest(source=source):
                 self.assertEqual(classroom.risks(source), ([], ""))
 
@@ -305,8 +307,9 @@ class Runner(unittest.TestCase):
             return classroom.grade_source(source, [{"input": "", "output": want}], timeout=timeout)[0]
 
         env = "আমদানি os\nদেখাও(os.environ.get('JOSNA_HOME'), os.environ.get('FAKE_API_KEY'), os.listdir('.') == ['কাজ.jn'])"
+        grow = "ক = []\nপ্রতিটি i মধ্যে পরিসর(3000):\n    ক.append(b'x' * 10**6)\nদেখাও(1)"  # ৩ GB
         jobs = [(env, "কিছুনা কিছুনা সত্য", 10), ("যতক্ষণ সত্য:\n    পাস", "x", 1.5),
-                ("যতক্ষণ সত্য:\n    দেখাও('x' * 1000)", "x", 10), ("ক = bytearray(3 * 10**9)\nদেখাও(1)", "1", 10),
+                ("যতক্ষণ সত্য:\n    দেখাও('x' * 1000)", "x", 10), (grow, "1", 10),
                 ("দেখাও('ক")]
         jobs[-1] = ("দেখাও('ক", "ক", 10)
         with mock.patch.dict(os.environ, {"FAKE_API_KEY": "গোপন", "JOSNA_HOME": "x"}):
