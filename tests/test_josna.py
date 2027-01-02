@@ -312,10 +312,10 @@ class CheckerTests(unittest.TestCase):
         # কিওয়ার্ড রূপান্তরে (যদি → if) কলাম বদলায়, তবু দাগ পড়বে ঠিক শব্দটির নিচে
         self.assertEqual(self._span("নাম = ১\nযদি সত্য এবং নাম:\n    দেখাও(নমা)\n"),
                          ("warning", 3, "নমা"))
-        # পাইথন ৩.৯ ভুলের শেষটা জানায় না, তাই সেখানে দাগ শুধু প্রথম শব্দে
-        whole = "ফেরত ৫" if sys.version_info >= (3, 10) else "ফেরত"
+        # পাইথন ৩.৯ ভুলের শেষটা জানায় না (দাগ শুধু প্রথম শব্দে), আর কোন বন্ধনী খোলা রয়ে গেছে তাও বলে না
+        whole, bracket = ("ফেরত ৫", "(") if sys.version_info >= (3, 10) else ("ফেরত", "২")
         self.assertEqual(self._span("দেখাও('ক')\nফেরত ৫\n"), ("error", 2, whole))
-        self.assertEqual(self._span("ফল = যোগফল(১, ২\n"), ("error", 1, "("))
+        self.assertEqual(self._span("ফল = যোগফল(১, ২\n"), ("error", 1, bracket))
         self.assertEqual(self._span("যদি সত্য:\nদেখাও(১)\n")[:2], ("error", 2))
 
     def test_suggests_own_names_first(self):
