@@ -1,20 +1,22 @@
 """জোছনা এডিটরের এআই সহকারী: ভুল বুঝিয়ে বলে, ইঙ্গিত দেয় — পুরো সমাধান লিখে দেয় না।
 
-ভিতরে Claude (Anthropic API)। দরকার:  pip install anthropic   আর একটি API চাবি:
-  * ANTHROPIC_API_KEY পরিবেশ চলকে, অথবা `ant auth login`, অথবা
-  * এডিটরের সেটিংসে দেওয়া চাবি (~/.josna/config.json এ শুধু এই কম্পিউটারে থাকে)
+সেটিংসে যে সেবা বাছা আছে সেটা দিয়ে চলে: Gemini, Groq, OpenRouter (ফ্রি চাবি), নিজের কম্পিউটারের Ollama,
+Claude, Grok, OpenAI … (তালিকা আর চাবির নিয়ম: ai_providers.py)। শুধু Claude এর জন্য লাগে:  pip install anthropic
 
 চাবি না থাকলেও সহকারী একেবারে চুপ থাকে না: জোছনার নিজের ব্যাখ্যা (josna ব্যাখ্যা) দেখায়।
 """
 
 from __future__ import annotations
 
-import json
 import os
 
+from . import ai_providers
+from .ai_providers import AIError
 from .keywords import KEYWORDS
 
-MODEL = "claude-opus-5-5"
+MODEL = ai_providers.PROVIDERS["anthropic"]["model"]
+# যে মডেলগুলো effort আর fallbacks বোঝে; তালিকার বাইরের (পুরনো বা ছোট) মডেলে এগুলো ছাড়াই পাঠানো হয়
+_FULL_REQUEST = {MODEL, "claude-opus-5-6", "claude-opus-5", "claude-sonnet-5-6", "claude-sonnet-5-5", "claude-fable-5-2"}
 
 _MODES = {
     "hint": "শিক্ষার্থী আটকে গেছে। পুরো সমাধান দেবে না। শুধু একটি বা দুটি ছোট ইঙ্গিত দাও, যাতে সে নিজে পরের ধাপটা ভাবতে পারে।",
@@ -42,56 +44,41 @@ def _system_prompt() -> str:
     )
 
 
-def _config_path() -> str:
-    base = os.environ.get("JOSNA_HOME") or os.path.join(os.path.expanduser("~"), ".josna")
-    return os.path.join(base, "config.json")
-
-
 def _saved_key() -> str:
-    try:
-        with open(_config_path(), encoding="utf-8") as fh:
-            return str(json.load(fh).get("anthropic_api_key", ""))
-    except (OSError, ValueError):
-        return ""
+    return ai_providers.saved_key("anthropic")
 
 
-def save_key(key: str) -> dict:
-    """এডিটর থেকে দেওয়া API চাবি এই কম্পিউটারেই রাখা (খালি দিলে মুছে ফেলা)।"""
-    path = _config_path()
-    try:
-        with open(path, encoding="utf-8") as fh:
-            data = json.load(fh)
-    except (OSError, ValueError):
-        data = {}
-    key = key.strip()
-    if key:
-        data["anthropic_api_key"] = key
-    else:
-        data.pop("anthropic_api_key", None)
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    # ফাইলটা তৈরিই হয় শুধু-নিজের-জন্য (0600) অনুমতিতে। আগে সাধারণ অনুমতিতে লিখে পরে chmod করা
-    # হতো — মাঝের মুহূর্তে একই কম্পিউটারের অন্য ব্যবহারকারী চাবিটা পড়ে ফেলতে পারত।
-    tmp = path + ".tmp"
-    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(fd, "w", encoding="utf-8") as fh:
-        json.dump(data, fh, ensure_ascii=False, indent=2)
-    try:
-        os.chmod(tmp, 0o600)  # ফাইলটা আগে থেকে থাকলে তার পুরনো অনুমতি ঠিক করা
-    except OSError:
-        pass
-    os.replace(tmp, path)
+def save_key(key: str, provider: str = "anthropic") -> dict:
+    """এডিটর থেকে দেওয়া API চাবি এই কম্পিউটারেই রাখা (খালি দিলে মুছে ফেলা), আর সেবাটি বেছে নেওয়া।"""
+    ai_providers.configure(provider, key=key)
     return status()
 
 
 def status() -> dict:
+    """এখন কোন সেবা চলছে আর কোনগুলো আছে। চাবি নিজে কখনও এতে থাকে না।"""
     try:
         import anthropic  # noqa: F401
         has_sdk = True
     except ImportError:
         has_sdk = False
-    source = ("env" if os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")
-              else "saved" if _saved_key() else "")
-    return {"sdk": has_sdk, "key": source, "model": MODEL}
+    pid = ai_providers.active() or ("anthropic" if has_sdk and _has_cli_profile() else "")
+    return {"provider": pid, "sdk": has_sdk, "key": ai_providers.key_of(pid)[1] if pid else "",
+            "ready": bool(pid) and (ai_providers.ready(pid) or (pid == "anthropic" and _has_cli_profile())),
+            "model": ai_providers.model_of(pid) if pid else "", "providers": ai_providers.describe()}
+
+
+def models(provider: str) -> list:
+    """সেবাটির মডেলের তালিকা; একই সাথে চাবিটা ঠিক আছে কিনা তার যাচাই। সমস্যা হলে AIError।"""
+    if provider != "anthropic":
+        return ai_providers.models(provider)
+    try:
+        import anthropic
+    except ImportError:
+        raise AIError("Claude এর জন্য একবার চালান:  pip install anthropic", "setup") from None
+    try:
+        return [m.id for m in _client().models.list(limit=100)]
+    except (anthropic.AnthropicError, TypeError) as e:
+        raise AIError(_bangla_error(e), "key") from None
 
 
 def _client():
@@ -120,9 +107,14 @@ def _fallback(mode: str, error: str, name: str) -> str:
 
 
 def _setup_note(st: dict) -> str:
-    if not st["sdk"]:
-        return "এআই সহকারীর জন্য একবার চালান:  pip install anthropic"
-    return "এআই সহকারীর জন্য সেটিংসে Anthropic API চাবি দিন (অথবা ANTHROPIC_API_KEY পরিবেশ চলক)।"
+    pid = st.get("provider", "anthropic")
+    if not pid:
+        return "এআই সহকারী চালু করতে সেটিংসে একটা চাবি দিন। Gemini, Groq আর OpenRouter এ ফ্রি চাবি পাওয়া যায়।"
+    if pid == "anthropic" and not st["sdk"]:
+        return "Claude এর জন্য একবার চালান:  pip install anthropic  (অথবা সেটিংসে ফ্রি চাবির Gemini, Groq বা OpenRouter নিন)"
+    if pid == "custom":
+        return "সেটিংসে সেবাটির ঠিকানা দিন।"
+    return f"এআই সহকারীর জন্য সেটিংসে {ai_providers.PROVIDERS[pid]['name']} এর API চাবি দিন।"
 
 
 def _bangla_error(e) -> str:
@@ -144,25 +136,39 @@ def ask(mode: str, code: str, error: str = "", question: str = "", name: str = "
     """{"text": উত্তর, "ai": এআই থেকে এসেছে কিনা, "note"?: চালু করার উপায়}"""
     mode = mode if mode in _MODES else "hint"
     st = status()
-    if not st["sdk"] or (not st["key"] and not _has_cli_profile()):
+    pid = st.get("provider", "anthropic")
+    if pid == "anthropic":
+        usable = st["sdk"] and (st["key"] or _has_cli_profile())
+    else:
+        usable = st.get("ready")
+    if not usable:
         return {"text": _fallback(mode, error, name), "ai": False, "note": _setup_note(st)}
     parts = [_MODES[mode], "", "শিক্ষার্থীর কোড:", "```jn", code.strip() or "(খালি)", "```"]
     if error:
         parts += ["", "ভুলের বার্তা:", "```", error.strip(), "```"]
     if question:
         parts += ["", "শিক্ষার্থীর প্রশ্ন: " + question.strip()]
+    if pid != "anthropic":
+        try:
+            text = ai_providers.chat(pid, [{"role": "system", "content": _system_prompt()},
+                                           {"role": "user", "content": "\n".join(parts)}])
+        except AIError as e:
+            return {"text": _fallback(mode, error, name), "ai": False, "note": str(e)}
+        return {"text": text or "উত্তর পাওয়া যায়নি।", "ai": True, "by": ai_providers.PROVIDERS[pid]["name"]}
+    model = ai_providers.model_of("anthropic")
+    extra = {}
+    if model in _FULL_REQUEST:
+        extra = {"output_config": {"effort": "low"}, "betas": ["server-side-fallback-2026-07-01"], "fallbacks": "default"}
     try:
         import anthropic
         client = _client()
         # নিরাপত্তার কারণে মডেল উত্তর দিতে না চাইলে সার্ভার নিজেই অন্য মডেলে চেষ্টা করে
         msg = client.beta.messages.create(
-            model=MODEL,
+            model=model,
             max_tokens=16000,
             system=_system_prompt(),
             messages=[{"role": "user", "content": "\n".join(parts)}],
-            output_config={"effort": "low"},
-            betas=["server-side-fallback-2026-07-01"],
-            fallbacks="default",
+            **extra,
         )
     except ImportError:
         return {"text": _fallback(mode, error, name), "ai": False, "note": _setup_note(st)}
@@ -176,7 +182,7 @@ def ask(mode: str, code: str, error: str = "", question: str = "", name: str = "
     if msg.stop_reason == "refusal":
         return {"text": "দুঃখিত, এই প্রশ্নের উত্তর দেওয়া যাচ্ছে না।", "ai": True}
     text = "".join(b.text for b in msg.content if b.type == "text").strip()
-    return {"text": text or "উত্তর পাওয়া যায়নি।", "ai": True}
+    return {"text": text or "উত্তর পাওয়া যায়নি।", "ai": True, "by": ai_providers.PROVIDERS[pid]["name"]}
 
 
 def _has_cli_profile() -> bool:

@@ -476,7 +476,7 @@
     Tools.init({
       api, toast, dialog, load, store, copyText, showMenu, info: () => info, monaco: () => monaco, editor: () => editor,
       active: () => active, isDirty, save, openFile, uriFor, dirName, showPanel, termAppend, termNode: () => term,
-      startRun, stopRun: () => stopRun(), refreshTree, expand: (p) => expanded.add(p), currentView: () => currentView,
+      startRun, stopRun: () => stopRun(), refreshTree, expand: (p) => expanded.add(p), currentView: () => currentView, showSettings: () => showView("settings", true),
       closeBook: () => { if (!$("book-group").hidden) closeBook(); },
       status: (t) => { if (!run || !t) $("s-run").textContent = t ? t : (run ? `▶ ${run.label}…` : ""); else $("s-run").textContent = t; },
     });

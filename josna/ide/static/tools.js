@@ -503,7 +503,19 @@ window.JosnaTools = (function () {
     $("ai-hint").addEventListener("click", () => T.askAI("hint"));
     $("ai-explain").addEventListener("click", () => T.askAI("explain"));
     $("ai-clear").addEventListener("click", () => { $("ai-log").innerHTML = ""; });
+    $("ai-set").addEventListener("click", T.aiSettings);
+    C.api("ai/status").then(showProvider).catch(() => { /* পরে সেটিংস খুললে আবার দেখা হবে */ });
   }
+  // প্যানেলের বোতামে এখনকার সেবার নাম
+  function showProvider(s) {
+    const p = (s.providers || []).find((x) => x.id === s.provider);
+    $("ai-set").textContent = "⚙ " + (p && s.ready ? p.name.replace(/ \(.*/, "") : "এআই বাছো");
+  }
+  T.aiSettings = function () {
+    C.showSettings();
+    const box = document.querySelector(".ai-settings");
+    if (box) { box.scrollIntoView({ block: "start" }); box.querySelector("select").focus(); }
+  };
   function bubble(cls, text) {
     const b = el("div", "ai-msg " + cls);
     renderAnswer(b, text);
@@ -548,11 +560,19 @@ window.JosnaTools = (function () {
       renderAnswer(wait, r.text);
       wait.className = "ai-msg bot" + (r.ai ? "" : " local");
       if (!r.ai) wait.prepend(el("div", "ai-badge", "জোছনার নিজের ব্যাখ্যা (এআই ছাড়া)"));
-      if (r.note) wait.appendChild(el("div", "ai-note", r.note));
+      else if (r.by) wait.prepend(el("div", "ai-badge", r.by));
+      if (r.note) {
+        wait.appendChild(el("div", "ai-note", r.note));
+        const set = el("button", "btn secondary", "⚙ এআই ঠিক করো");
+        set.type = "button";
+        set.addEventListener("click", T.aiSettings);
+        wait.appendChild(set);
+      }
     } catch (e) {
       renderAnswer(wait, e.message);
       wait.className = "ai-msg bot err";
     }
+    wait.scrollIntoView({ block: "nearest" });  // লম্বা উত্তর প্যানেলের নিচে লুকিয়ে না থাকে
   };
   function offerExplain(run) {
     const err = (run.errText || "").trim();
@@ -567,30 +587,79 @@ window.JosnaTools = (function () {
   }
   T.renderSettingsExtra = async function (box) {
     const sec = el("div", "ai-settings");
-    sec.appendChild(el("b", null, "এআই সহকারী"));
-    const st = el("div", "muted", "অবস্থা দেখা হচ্ছে…");
-    sec.appendChild(st);
-    const input = el("input");
-    input.type = "password"; input.placeholder = "Anthropic API চাবি (sk-ant-…)"; input.autocomplete = "off"; input.spellcheck = false;
-    const save = el("button", "btn", "চাবি রাখো");
-    save.type = "button";
-    const del = el("button", "btn secondary", "মুছে ফেলো");
-    del.type = "button";
+    const labelled = (text, node) => { const l = el("label", null, text); l.appendChild(node); return l; };
+    const button = (text, cls) => { const b = el("button", "btn" + (cls ? " " + cls : ""), text); b.type = "button"; return b; };
+    const field = (type, ph) => { const i = el("input"); i.type = type; i.placeholder = ph; i.autocomplete = "off"; i.spellcheck = false; return i; };
+    const pick = el("select"), about = el("div", "muted"), link = el("a", null, "এখান থেকে চাবি নিন ↗");
+    link.target = "_blank"; link.rel = "noopener noreferrer";
+    const base = field("url", "https://…/v1"), key = field("password", "এখানে চাবি পেস্ট করুন");
+    const model = field("text", ""), list = el("datalist");
+    list.id = "ai-models"; model.setAttribute("list", "ai-models");
+    const save = button("রাখো ও যাচাই করো"), del = button("চাবি মোছো", "secondary"), st = el("div", "ai-state");
+    st.setAttribute("role", "status");
     const row = el("div", "row"); row.append(save, del);
-    sec.append(input, row, el("div", "muted", "চাবিটি শুধু এই কম্পিউটারে থাকে (~/.josna/config.json), প্রশ্নের সাথে শুধু Anthropic এর কাছে যায়। সহকারী পুরো সমাধান লিখে দেয় না — ইঙ্গিত দেয়, যাতে আপনি নিজে শেখেন।"));
+    const baseL = labelled("ঠিকানা", base), keyL = labelled("API চাবি", key), modelL = labelled("মডেল (না বুঝলে যেমন আছে রাখুন)", model);
+    sec.append(el("b", null, "এআই সহকারী"), labelled("কোন এআই", pick), about, link, baseL, keyL, modelL, list, row, st,
+      el("div", "muted", "চাবি শুধু এই কম্পিউটারে থাকে। প্রশ্ন করলে আপনার কোড শুধু বাছা সেবাটির কাছে যায়। সহকারী পুরো সমাধান লিখে দেয় না, ইঙ্গিত দেয়।"));
     box.appendChild(sec);
-    const show = (s) => {
-      st.textContent = !s.sdk ? "চালু নেই: একবার চালান  pip install anthropic" :
-        s.key === "env" ? "✓ চালু (ANTHROPIC_API_KEY পরিবেশ চলক থেকে)" :
-        s.key === "saved" ? "✓ চালু (রাখা চাবি দিয়ে)" : "চাবি দেওয়া নেই — নিচে দিন, অথবা ant auth login";
-    };
-    try { show(await C.api("ai/status")); } catch (e) { st.textContent = e.message; }
+
+    let status;
+    const current = () => status.providers.find((p) => p.id === pick.value);
+    const say = (text, cls) => { st.textContent = text; st.className = "ai-state" + (cls ? " " + cls : ""); };
+    function fill() {
+      const p = current();
+      about.textContent = p.about;
+      link.hidden = !p.key_url; if (p.key_url) link.href = p.key_url;
+      link.textContent = p.needs_key ? "এখান থেকে চাবি নিন ↗" : "এখান থেকে নামান ↗";
+      baseL.hidden = p.id !== "custom"; base.value = p.base || "";
+      keyL.hidden = p.id === "ollama"; key.value = "";
+      key.placeholder = p.key === "saved" ? "চাবি রাখা আছে (বদলাতে নতুনটা দিন)" : p.key === "env" ? `${p.env} থেকে নেওয়া হচ্ছে` : "এখানে চাবি পেস্ট করুন";
+      model.value = p.model === p.default_model ? "" : p.model;
+      model.placeholder = p.default_model || (p.id === "ollama" ? "নামানো প্রথম মডেলটি" : "তালিকার প্রথম মডেলটি");
+      list.innerHTML = "";
+      del.hidden = p.key !== "saved";
+      const on = status.provider === p.id;
+      if (on && p.id === "anthropic" && !status.sdk) say("একবার চালান:  pip install anthropic", "bad");
+      else if (on && status.ready) say("✓ এখন এটাই চলছে", "ok");
+      else say(p.key ? "চাবি আছে। এটা চালু করতে \"রাখো ও যাচাই করো\" চাপুন।" : "");
+    }
+    function setStatus(s, id) {
+      status = s;
+      pick.innerHTML = "";
+      const groups = [["ফ্রিতে শুরু করা যায়", true], ["টাকা লাগতে পারে", false]];
+      for (const [name, free] of groups) {
+        const g = el("optgroup"); g.label = name;
+        for (const p of s.providers) if (p.free === free) { const o = el("option", null, p.name + (p.key ? " ✓" : "")); o.value = p.id; g.appendChild(o); }
+        pick.appendChild(g);
+      }
+      pick.value = id || s.provider || "gemini";
+      fill();
+      showProvider(s);
+    }
+    try { setStatus(await C.api("ai/status")); } catch (e) { say(e.message, "bad"); save.disabled = true; return; }
+    pick.addEventListener("change", fill);
     save.addEventListener("click", async () => {
-      if (!input.value.trim()) { input.focus(); return; }
-      try { show(await C.api("ai/config", { key: input.value })); input.value = ""; C.toast("চাবি রাখা হলো"); } catch (e) { C.toast(e.message, true); }
+      const p = current();
+      if (p.needs_key && !p.key && !key.value.trim() && p.id !== "anthropic") { say("আগে চাবিটা দিন", "bad"); key.focus(); return; }
+      const body = { provider: p.id, model: model.value };
+      if (key.value.trim()) body.key = key.value;
+      if (p.id === "custom") body.base = base.value;
+      save.disabled = pick.disabled = true;
+      try {
+        setStatus(await C.api("ai/config", body), p.id);
+        say("চাবি যাচাই হচ্ছে…");
+        const r = await C.api("ai/models", { provider: p.id });
+        for (const m of r.models) { const o = el("option"); o.value = m; list.appendChild(o); }
+        const now = current(), used = now.model;
+        if (used && r.models.length && !r.models.includes(used) && p.id !== "openrouter") say(`চাবি ঠিক আছে, কিন্তু "${used}" মডেলটা তালিকায় নেই। উপরে অন্য মডেল নিন।`, "bad");
+        else if (p.id === "ollama" && !r.models.length) say("Ollama চলছে, কিন্তু কোনো মডেল নেই। চালান:  ollama pull qwen3:8b", "bad");
+        else say("✓ চালু হয়েছে। এখন সহকারীকে প্রশ্ন করুন।", "ok");
+      } catch (e) { say(e.message, "bad"); }
+      save.disabled = pick.disabled = false;
     });
+    key.addEventListener("keydown", (e) => { if (e.key === "Enter") save.click(); });
     del.addEventListener("click", async () => {
-      try { show(await C.api("ai/config", { key: "" })); C.toast("চাবি মুছে ফেলা হলো"); } catch (e) { C.toast(e.message, true); }
+      try { setStatus(await C.api("ai/config", { provider: pick.value, key: "" }), pick.value); C.toast("চাবি মুছে ফেলা হলো"); } catch (e) { say(e.message, "bad"); }
     });
   };
 

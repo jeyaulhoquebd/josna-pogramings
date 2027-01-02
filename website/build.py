@@ -236,7 +236,7 @@ LIB_EN = {
     "সমান্তরাল": "use every CPU core at once", "নিম্নস্তর": "bits, bytes, memory and C libraries", "ম্যাট্রিক্স": "arrays and matrices (NumPy)",
     "ডেটা": "table data analysis (pandas)", "চার্ট": "graphs and charts", "এআই": "machine learning (scikit-learn)",
     "গভীর_শিক্ষা": "deep learning (PyTorch)", "টেনসর": "tiny autograd engine written in Josna", "ট্রান্সফর্মার": "ready AI models (HuggingFace)",
-    "ভাষা": "Bengali text NLP", "চ্যাট": "talk to Claude, build a chatbot", "এজেন্ট": "AI agents that call your Josna functions",
+    "ভাষা": "Bengali text NLP", "চ্যাট": "talk to an AI (Gemini, Groq, Claude…), build a chatbot", "এজেন্ট": "AI agents that call your Josna functions",
     "জানালা": "desktop apps (buttons, inputs, lists)", "খেলা": "2D games", "কচ্ছপ": "turtle drawing for kids",
     "ওয়েব": "fetch and send data over the internet", "ওয়েবসাইট": "build websites and APIs", "ডেটাবেস": "small database (sqlite3)",
     "ইমেইল": "send email (smtplib)", "নিরাপত্তা": "hashes, passwords, secrets", "সংকোচন": "zip, gzip and compression",

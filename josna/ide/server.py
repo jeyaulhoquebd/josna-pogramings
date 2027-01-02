@@ -754,8 +754,28 @@ def ai_status(state: State, req: dict) -> dict:
 
 
 def ai_config(state: State, req: dict) -> dict:
-    from .. import assistant
-    return assistant.save_key(str(req.get("key", "")))
+    """সেবা বাছা, আর তার চাবি, মডেল বা ঠিকানা রাখা (যেটা পাঠানো হয়নি সেটা যেমন আছে তেমনই থাকে)।"""
+    from .. import ai_providers, assistant
+    given = {k: str(req[k])[:2000] for k in ("key", "model", "base") if req.get(k) is not None}
+    try:
+        ai_providers.configure(str(req.get("provider") or "anthropic"), **given)
+    except ai_providers.AIError as e:
+        raise ApiError(str(e)) from None
+    except OSError as e:
+        raise ApiError(f"সেটিং রাখা যায়নি: {e}") from None
+    return assistant.status()
+
+
+def ai_models(state: State, req: dict) -> dict:
+    """চাবিটা যাচাই করা আর মডেলের তালিকা আনা।"""
+    from .. import ai_providers, assistant
+    pid = str(req.get("provider", ""))
+    if pid not in ai_providers.PROVIDERS:
+        raise ApiError("এই এআই সেবা চেনা নেই")
+    try:
+        return {"models": assistant.models(pid)}
+    except ai_providers.AIError as e:
+        raise ApiError(str(e)) from None
 
 
 def ai_ask(state: State, req: dict) -> dict:
@@ -781,7 +801,8 @@ ROUTES = {
     "run/start": run_start, "run/poll": run_poll, "run/input": run_input, "run/stop": run_stop,
     "debug/start": debug_start, "debug/cmd": debug_cmd, "viz/trace": viz_trace,
     "practice/list": practice_list, "practice/open": practice_open, "practice/grade": practice_grade,
-    "explain": explain_error, "convert/paste": convert_paste, "ai/status": ai_status, "ai/config": ai_config, "ai/ask": ai_ask,
+    "explain": explain_error, "convert/paste": convert_paste, "ai/status": ai_status, "ai/config": ai_config,
+    "ai/models": ai_models, "ai/ask": ai_ask,
 }
 
 
