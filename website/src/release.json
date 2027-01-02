@@ -1,9 +1,9 @@
 {
-  "ver": "1.1.1",
-  "file": "JosnaSetup-1.1.1.exe",
-  "size": "২.৩ MB",
-  "sha256": "7C13C06041A7878AD872699D3763594D5250FCF4742711BD0D755D6F87C9316C",
-  "date": "2026-11-20",
-  "wheel": "josna-1.1.1-py3-none-any.whl",
-  "wheel_size": "১.৯ MB"
+  "ver": "1.2.0",
+  "file": "JosnaSetup-1.2.0.exe",
+  "size": "২.৭ MB",
+  "sha256": "ABA5D429127873E9D6541F5C067FE6320A00607968D0B5C66FFA494DC633A2ED",
+  "date": "2027-01-02",
+  "wheel": "josna-1.2.0-py3-none-any.whl",
+  "wheel_size": ""
 }

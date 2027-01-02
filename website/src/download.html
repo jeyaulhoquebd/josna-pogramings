@@ -95,7 +95,7 @@
           <p class="card-note" id="pwa-help" hidden></p>
 <!--if APK-->          <a class="btn mt-4 bg-accent text-accent-ink hover:brightness-105" href="downloads/{{APK_FILE}}" download data-i18n="dl.and.apk">Android অ্যাপ (APK) নামান</a>
           <p class="card-note" data-i18n="dl.and.apknote">APK বসানোর সময় ফোন চাইলে "অজানা উৎস থেকে ইনস্টল" অনুমতি দিন।</p>
-<!--else-->          <p class="card-note" data-i18n-html="dl.and.noapk"><b>আলাদা Android অ্যাপ:</b> এর প্রকল্প <a href="https://github.com/jeyaulhoquebd/josna-pogramings/tree/HEAD/mobile" target="_blank" rel="noopener">রিপোজিটরির mobile ফোল্ডারে</a> তৈরি আছে। APK এখনো প্রকাশ করা হয়নি, তাই আপাতত ওয়েব অ্যাপটিই ব্যবহার করুন।</p>
+<!--else-->          <p class="card-note" data-i18n-html="dl.and.noapk"><b>আলাদা Android অ্যাপ:</b> পরীক্ষামূলক APK GitHub Actions এ তৈরি হয়, কিন্তু কোনো আসল ফোনে এখনো চালিয়ে দেখা হয়নি, তাই এখানে দেওয়া হয়নি। আপাতত ওয়েব অ্যাপটি ব্যবহার করুন। (<a href="https://github.com/jeyaulhoquebd/josna-pogramings/tree/HEAD/mobile" target="_blank" rel="noopener">অ্যাপের কোড</a>)</p>
 <!--endif-->        </article>
 
         <article class="dl-card" id="dl-ios" data-os="ios">
@@ -141,7 +141,7 @@
             <li><span data-i18n-html="dl.pip.s3">তারপর <code>josna ide</code>। সরাতে: <code>pip uninstall josna</code></span></li>
           </ol>
 <!--if PYPI-->          <p class="card-note"><a class="underline" href="https://pypi.org/project/josna/" target="_blank" rel="noopener">pypi.org/project/josna</a></p>
-<!--else-->          <p class="card-note"><span data-i18n="dl.pip.file">ফাইলটি আলাদা নামাতে চাইলে:</span> <a class="underline" href="downloads/{{WHEEL}}" download>{{WHEEL}}</a> ({{WHEEL_SIZE}})</p>
+<!--else-->          <p class="card-note"><span data-i18n="dl.pip.file">ফাইলটি আলাদা নামাতে চাইলে:</span> <a class="underline" href="downloads/{{WHEEL}}" download>{{WHEEL}}</a>{{WHEEL_NOTE}}</p>
 <!--endif-->        </article>
       </div>
       <p class="mt-6 text-sm text-muted" data-i18n-html="dl.exe">নিজের প্রোগ্রাম অন্যকে দিতে চান? <code class="font-mono">josna build খেলা.jn --exe</code> একটা <b class="text-ink">.exe</b> বানায়, যা পাইথন বা জোছনা ছাড়াই চলে।</p>

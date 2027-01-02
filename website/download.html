@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title data-i18n="meta.dl.title">জোছনা ডাউনলোড — Windows, macOS, Linux, মোবাইল</title>
-  <meta name="description" content="জোছনা ১.১.১ ডাউনলোড: Windows ইনস্টলার, macOS/Linux, মোবাইল অ্যাপ, VS Code এক্সটেনশন, pip আর Arduino/ESP32।" data-i18n-attr="content:meta.dl.desc">
+  <meta name="description" content="জোছনা ১.২.০ ডাউনলোড: Windows ইনস্টলার, macOS/Linux, মোবাইল অ্যাপ, VS Code এক্সটেনশন, pip আর Arduino/ESP32।" data-i18n-attr="content:meta.dl.desc">
   <meta property="og:title" content="জোছনা ডাউনলোড (Josna download)">
   <meta property="og:image" content="assets/logo.png">
   <meta name="theme-color" content="#0f1b38">
@@ -143,16 +143,16 @@
       <span class="sky-moon" aria-hidden="true"></span>
       <div class="wrap page-hero">
         <p class="crumbs"><a href="index.html" data-i18n="nav.home">প্রথম পাতা</a> / <span data-i18n="nav.download">ডাউনলোড</span></p>
-        <h1 class="display mt-3 text-4xl sm:text-6xl"><span data-i18n="dl.h1">জোছনা ডাউনলোড</span> <span class="glow">১.১.১</span></h1>
+        <h1 class="display mt-3 text-4xl sm:text-6xl"><span data-i18n="dl.h1">জোছনা ডাউনলোড</span> <span class="glow">১.২.০</span></h1>
         <p class="mt-4 max-w-2xl text-lg text-night-muted" data-i18n="dl.lead">বিনামূল্যে, ওপেন সোর্স। Windows, macOS, Linux, মোবাইল, VS Code — এমনকি ছোট্ট মাইক্রোকন্ট্রোলার বোর্ডেও।</p>
         <div class="mt-8 flex flex-wrap items-center gap-3">
-          <a id="download-btn" class="btn-primary text-lg" href="downloads/JosnaSetup-1.1.1.exe" download data-os-href>
+          <a id="download-btn" class="btn-primary text-lg" href="downloads/JosnaSetup-1.2.0.exe" download data-os-href>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>
             <span id="download-label" data-i18n="dl.win.btn">Windows এর জন্য ডাউনলোড</span>
           </a>
           <a class="btn-ghost" href="#platforms" data-i18n="dl.other">অন্য সিস্টেম</a>
         </div>
-        <p class="mt-4 text-sm text-night-muted">JosnaSetup-1.1.1.exe · ২.৩ MB · Windows 10/11 · <span data-i18n="dl.noadmin">Administrator লাগে না</span></p>
+        <p class="mt-4 text-sm text-night-muted">JosnaSetup-1.2.0.exe · ২.৭ MB · Windows 10/11 · <span data-i18n="dl.noadmin">Administrator লাগে না</span></p>
         <p id="os-note" class="mt-2 hidden text-sm text-moon" data-i18n-html="dl.osnote">মনে হচ্ছে আপনি Windows ব্যবহার করছেন না — আপনার সিস্টেমের কার্ডটি নিচে চিহ্নিত করা আছে।</p>
       </div>
     </section>
@@ -172,7 +172,7 @@
             <li><span data-i18n-html="dl.win.s3"><b>"ইনস্টল করো"</b> চাপুন। পাইথন না থাকলে ইনস্টলার নিজেই নামিয়ে বসায়।</span></li>
             <li><span data-i18n-html="dl.win.s4">ডেস্কটপের <b>জোছনা এডিটর</b> খুলুন, অথবা নতুন টার্মিনালে <code>josna ide</code> লিখুন।</span></li>
           </ol>
-          <a class="btn mt-4 bg-accent text-accent-ink hover:brightness-105" href="downloads/JosnaSetup-1.1.1.exe" download>JosnaSetup-1.1.1.exe (২.৩ MB)</a>
+          <a class="btn mt-4 bg-accent text-accent-ink hover:brightness-105" href="downloads/JosnaSetup-1.2.0.exe" download>JosnaSetup-1.2.0.exe (২.৭ MB)</a>
           <p class="card-note" data-i18n-html="dl.win.un"><b>সরাতে:</b> Settings → Apps → "জোছনা প্রোগ্রামিং ভাষা (Josna)" → Uninstall।</p>
           <p class="card-note" data-i18n="dl.win.req">Windows 10/11, ৬৪-বিট · Administrator লাগে না</p>
         </article>
@@ -219,7 +219,7 @@
           <button id="pwa-install" class="btn mt-4 bg-accent text-accent-ink hover:brightness-105" type="button" hidden data-i18n="dl.mob.install">অ্যাপ হিসেবে ইনস্টল করুন</button>
           <a class="btn mt-4 border border-line bg-page" href="playground.html"><span data-i18n="dl.mob.open">খেলার মাঠ খুলুন</span> →</a>
           <p class="card-note" id="pwa-help" hidden></p>
-          <p class="card-note" data-i18n-html="dl.and.noapk"><b>আলাদা Android অ্যাপ:</b> এর প্রকল্প <a href="https://github.com/jeyaulhoquebd/josna-pogramings/tree/HEAD/mobile" target="_blank" rel="noopener">রিপোজিটরির mobile ফোল্ডারে</a> তৈরি আছে। APK এখনো প্রকাশ করা হয়নি, তাই আপাতত ওয়েব অ্যাপটিই ব্যবহার করুন।</p>
+          <p class="card-note" data-i18n-html="dl.and.noapk"><b>আলাদা Android অ্যাপ:</b> পরীক্ষামূলক APK GitHub Actions এ তৈরি হয়, কিন্তু কোনো আসল ফোনে এখনো চালিয়ে দেখা হয়নি, তাই এখানে দেওয়া হয়নি। আপাতত ওয়েব অ্যাপটি ব্যবহার করুন। (<a href="https://github.com/jeyaulhoquebd/josna-pogramings/tree/HEAD/mobile" target="_blank" rel="noopener">অ্যাপের কোড</a>)</p>
         </article>
 
         <article class="dl-card" id="dl-ios" data-os="ios">
@@ -260,11 +260,11 @@
             <li><span data-i18n-html="dl.pip.s1">পাইথন ৩.৯ বা নতুন আছে কিনা দেখুন: <code>python --version</code></span></li>
             <li><span data-i18n-html="dl.pip.s2">এই লাইনটি চালান:</span></li>
           </ol>
-          <div class="cmd"><code>pip install &quot;josna[ai,fast] @ https://josna.pages.dev/downloads/josna-1.1.1-py3-none-any.whl&quot;</code><button class="copy-btn" data-copy="pip install &quot;josna[ai,fast] @ https://josna.pages.dev/downloads/josna-1.1.1-py3-none-any.whl&quot;" data-i18n="ui.copy">কপি</button></div>
+          <div class="cmd"><code>pip install &quot;josna[ai,fast] @ https://josna.pages.dev/downloads/josna-1.2.0-py3-none-any.whl&quot;</code><button class="copy-btn" data-copy="pip install &quot;josna[ai,fast] @ https://josna.pages.dev/downloads/josna-1.2.0-py3-none-any.whl&quot;" data-i18n="ui.copy">কপি</button></div>
           <ol class="card-steps" start="3" style="counter-reset: s 2">
             <li><span data-i18n-html="dl.pip.s3">তারপর <code>josna ide</code>। সরাতে: <code>pip uninstall josna</code></span></li>
           </ol>
-          <p class="card-note"><span data-i18n="dl.pip.file">ফাইলটি আলাদা নামাতে চাইলে:</span> <a class="underline" href="downloads/josna-1.1.1-py3-none-any.whl" download>josna-1.1.1-py3-none-any.whl</a> (১.৯ MB)</p>
+          <p class="card-note"><span data-i18n="dl.pip.file">ফাইলটি আলাদা নামাতে চাইলে:</span> <a class="underline" href="downloads/josna-1.2.0-py3-none-any.whl" download>josna-1.2.0-py3-none-any.whl</a></p>
         </article>
       </div>
       <p class="mt-6 text-sm text-muted" data-i18n-html="dl.exe">নিজের প্রোগ্রাম অন্যকে দিতে চান? <code class="font-mono">josna build খেলা.jn --exe</code> একটা <b class="text-ink">.exe</b> বানায়, যা পাইথন বা জোছনা ছাড়াই চলে।</p>
@@ -409,8 +409,8 @@
       <div class="faq mt-8 grid gap-3">
         <details><summary data-i18n="dl.q1">আগে থেকে পাইথন ইনস্টল থাকতে হবে কি?</summary><p data-i18n="dl.a1">না। পাইথন ৩.৯ বা নতুন থাকলে ইনস্টলার সেটাই ব্যবহার করে; না থাকলে python.org থেকে পাইথন ৩.১৩ নামিয়ে বসায় (তখন ইন্টারনেট লাগে)।</p></details>
         <details><summary data-i18n="dl.q2">ফাইলটি আসল কিনা কীভাবে বুঝব?</summary>
-          <p data-i18n-html="dl.a2">PowerShell এ চালান <code class="font-mono text-sm">Get-FileHash JosnaSetup-1.1.1.exe</code>, তারপর ফলটি নিচের SHA-256 এর সাথে মিলিয়ে দেখুন।</p>
-          <div class="cmd"><code id="sha">7C13C06041A7878AD872699D3763594D5250FCF4742711BD0D755D6F87C9316C</code><button class="copy-btn" data-copy="7C13C06041A7878AD872699D3763594D5250FCF4742711BD0D755D6F87C9316C" data-i18n="ui.copy">কপি</button></div>
+          <p data-i18n-html="dl.a2">PowerShell এ চালান <code class="font-mono text-sm">Get-FileHash JosnaSetup-1.2.0.exe</code>, তারপর ফলটি নিচের SHA-256 এর সাথে মিলিয়ে দেখুন।</p>
+          <div class="cmd"><code id="sha">ABA5D429127873E9D6541F5C067FE6320A00607968D0B5C66FFA494DC633A2ED</code><button class="copy-btn" data-copy="ABA5D429127873E9D6541F5C067FE6320A00607968D0B5C66FFA494DC633A2ED" data-i18n="ui.copy">কপি</button></div>
         </details>
         <details><summary data-i18n="dl.q3">কীভাবে সরাব (আনইনস্টল)?</summary><p data-i18n-html="dl.a3">Settings → Apps → "জোছনা প্রোগ্রামিং ভাষা" → Uninstall। পাইথন আর আপনার নিজের <code class="font-mono text-sm">.jn</code> ফাইলগুলো থেকে যায়।</p></details>
         <details><summary data-i18n="dl.q4">এআই আর ডেটার লাইব্রেরি কীভাবে পাব?</summary><p data-i18n-html="dl.a4">ইনস্টলের সময় "এআই আর ডেটা" টিক দিন, অথবা পরে <code class="font-mono text-sm">pip install numpy scikit-learn pandas</code>। কী নেই, <code class="font-mono text-sm">josna doctor</code> বলে দেয়।</p></details>
@@ -429,7 +429,7 @@
         </a>
         <p class="mt-4 max-w-xs text-night-muted" data-i18n="foot.tag">বাংলা কিওয়ার্ডের প্রোগ্রামিং ভাষা — পাইথনের পুরো শক্তি, নিজের ভাষায়।</p>
         <p class="maker mt-3 max-w-xs text-night-muted" data-i18n-html="foot.maker">জোছনা তৈরি করেছে <a href="https://josnatechnologiesltd.pages.dev/" target="_blank" rel="noopener">Josna Technologies Ltd</a></p>
-        <p class="mt-4 text-sm text-night-muted"><span data-i18n="foot.version">সংস্করণ</span> ১.১.১ · <span data-en="20 November 2026">২০ নভেম্বর ২০২৬</span></p>
+        <p class="mt-4 text-sm text-night-muted"><span data-i18n="foot.version">সংস্করণ</span> ১.২.০ · <span data-en="2 January 2027">২ জানুয়ারি ২০২৭</span></p>
       </div>
       <div>
         <p class="foot-h" data-i18n="foot.start">শুরু করুন</p>
@@ -461,7 +461,7 @@
     </div>
     <div class="border-t border-white/10">
       <div class="wrap flex flex-wrap items-center justify-between gap-3 py-6 text-sm text-night-muted">
-        <p>© ২০২৬ <span data-i18n="foot.copy">জোছনা · MIT লাইসেন্স · বিনামূল্যে ও ওপেন সোর্স</span></p>
+        <p>© ২০২৭ <span data-i18n="foot.copy">জোছনা · MIT লাইসেন্স · বিনামূল্যে ও ওপেন সোর্স</span></p>
         <p class="flex flex-wrap gap-3" aria-label="ভাষা / Language">
           <a href="?lang=bn" data-setlang="bn" lang="bn">বাংলা</a>
           <a href="?lang=en" data-setlang="en" lang="en">English</a>
@@ -471,7 +471,7 @@
   </footer>
 
   <div id="toast" class="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-night px-4 py-2 text-sm text-night-ink opacity-0 transition" role="status" aria-live="polite"></div>
-  <script src="assets/i18n.js?v=95371a0c"></script>
+  <script src="assets/i18n.js?v=3305b642"></script>
   <script src="assets/script.js?v=5a70b37e" defer></script>
   <script>
     // Android/Chrome/Edge: নিজের "অ্যাপ হিসেবে ইনস্টল করুন" বোতাম
