@@ -9,6 +9,7 @@
 | `index.html` | ওয়েবসাইটের পাতা। এটা নিজে লিখবেন না, `build.py` বানায় |
 | `src/index.html` | পাতার আসল লেখা। কিছু বদলাতে হলে এখানে বদলান |
 | `src/input.css` | রং আর সাজ (Tailwind CSS) |
+| `assets/extra.css` | হাতে লেখা বাড়তি সাজ। Tailwind ছাড়াই খাটে |
 | `assets/styles.css` | Tailwind থেকে বানানো চূড়ান্ত CSS |
 | `assets/script.js` | কপি বোতাম, লাইট/ডার্ক থিম, মোবাইল মেনু |
 | `assets/editor.js` | "এখনই চেষ্টা করুন" এর কোড লেখার জানালা: সাজেশন, লাল দাগে ভুল, চালানো। `build.py` বানায় |
@@ -19,7 +20,13 @@
 | `assets/reader.js` | বই পড়ার পাতার কাজ: পাতা আনা, canvas এ আঁকা, সূচিপত্র, জুম, আগের জায়গা মনে রাখা, কপি/সেভ/ছাপা বন্ধ |
 | `assets/book-data.js`, `book/<ছাপ>/pNNN.js` | বইয়ের পাতা, সাংকেতিক অবস্থায়। `build.py` বানায় `book/out` এর PDF থেকে; PDF নিজে সাইটে যায় না |
 | `downloads/JosnaSetup-*.exe` | ইনস্টলার, যেটা ব্যবহারকারীরা নামান |
-| `_headers` | Cloudflare Pages এ .exe যেন সবসময় ডাউনলোড হয় |
+| `_headers` | Cloudflare Pages এর হেডার: কয়েকটি সুরক্ষা, আর .exe যেন সবসময় ডাউনলোড হয় |
+| `src/share.html`, `assets/share.js` | "প্যাকেজ ও প্রজেক্ট" পাতা: `packages/index.json` আর `projects/index.json` দেখায় |
+| `src/learn.html` | শেখার পাতা। কোর্স আর আইসিটির রূপরেখা আসে `josna/course.json` ও `josna/ict.json` থেকে |
+| `assets/blocks.js`, `assets/blocks.css` | খেলার মাঠের ব্লক। `build.py` কপি করে `josna/ide/static/` থেকে, এখানে বদলাবেন না |
+| `uninstall.sh` | `build.py` কপি করে `installer/uninstall.sh` থেকে |
+| `src/release.json` | পাতায় যে ইনস্টলারের তথ্য আছে। `build.py` লেখে, হাতে বদলাবেন না |
+| `src/i18n/{en,hi,es}.json` | অনুবাদ। কোনো চাবি বাদ পড়লে বিল্ড থেমে যায় |
 
 ## নতুন সংস্করণে হালনাগাদ
 
@@ -29,6 +36,21 @@
 python tools/build_installer.py
 python website/build.py
 ```
+
+ইনস্টলার, wheel আর `downloads/` ছাড়া শুধু পাতা দেখতে (প্রিভিউ):
+
+```bash
+python website/build.py --no-installer
+python website/build.py --no-installer --installer পথ/JosnaSetup-1.2.0.exe
+```
+
+দ্বিতীয় কমান্ডে মাপ আর SHA-256 দেওয়া ফাইলটি থেকে নেওয়া হয়। `installer/dist` এ এখনকার সংস্করণের
+ইনস্টলার থাকলে `--installer` না দিলেও সেটিই ধরা হয়। প্রিভিউ বিল্ডে wheel বানানো হয় না, Tailwind
+জমা না থাকলে আগের `styles.css` থাকে। তাই প্রকাশের আগে পুরো বিল্ড চালান।
+
+`build.py` এর দুটি সুইচ:
+- `PYPI = False`: PyPI তে প্রকাশ হলে `True` করুন, তখন পাতায় `pip install "josna[ai,fast]"` দেখাবে।
+- `APK = False`: সই করা APK আসল ফোনে পরীক্ষা করে `downloads/josna-<সংস্করণ>.apk` রাখলে `True` করুন।
 
 `build.py` যা করে:
 - নতুন `.exe` টা `downloads/` এ রাখে, আর পুরনোটা মুছে দেয়।

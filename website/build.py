@@ -216,8 +216,6 @@ def build_release(ver: str) -> dict:
             os.remove(old)  # পুরনো সংস্করণ সরানো, যাতে ভুল ফাইল না নামে
     target = os.path.join(downloads, os.path.basename(exe))
     shutil.copy2(exe, target)
-    with open(target, "rb") as fh:
-        sha = hashlib.sha256(fh.read()).hexdigest()
     # পাইথন প্যাকেজ — pip install আর install.sh দুটোই এটা নামায়
     for old in glob.glob(os.path.join(downloads, "josna-*.whl")):
         os.remove(old)
@@ -233,17 +231,37 @@ def build_release(ver: str) -> dict:
         script = script.replace("__JOSNA_WHEEL_SHA256__", hashlib.sha256(fh.read()).hexdigest())
     with open(os.path.join(HERE, "install.sh"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write(script)
-    release = {"ver": ver, "file": os.path.basename(target), "size": _mb(target), "sha256": sha.upper(),
-               "date": datetime.date.fromtimestamp(os.path.getmtime(exe)).isoformat(),
-               "wheel": os.path.basename(wheel), "wheel_size": _mb(wheel)}
-    with open(os.path.join(HERE, "src", "release.json"), "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(json.dumps(release, ensure_ascii=False, indent=2) + "\n")
+    release = {**exe_values(ver, exe), "wheel": os.path.basename(wheel), "wheel_size": _mb(wheel)}
+    save_release(release)
     return release
 
 
-def present_release(ver: str) -> dict:
+def exe_values(ver: str, exe: str) -> dict:
+    """ইনস্টলারের নাম, মাপ, SHA-256 আর তারিখ সবসময় আসল ফাইল থেকে, হাতে লেখা নয়।"""
+    with open(exe, "rb") as fh:
+        sha = hashlib.sha256(fh.read()).hexdigest()
+    return {"ver": ver, "file": os.path.basename(exe), "size": _mb(exe), "sha256": sha.upper(),
+            "date": datetime.date.fromtimestamp(os.path.getmtime(exe)).isoformat()}
+
+
+def save_release(release: dict) -> None:
+    with open(os.path.join(HERE, "src", "release.json"), "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps(release, ensure_ascii=False, indent=2) + "\n")
+
+
+def present_release(ver: str, exe: str = "") -> dict:
+    """প্রিভিউ বিল্ড: কিছু বানায় বা downloads/ এ লেখে না। ইনস্টলার পাওয়া গেলে তার তথ্যই পাতায় বসে।"""
     with open(os.path.join(HERE, "src", "release.json"), encoding="utf-8") as fh:
         release = json.load(fh)
+    built = os.path.join(ROOT, "installer", "dist", f"JosnaSetup-{ver}.exe")
+    exe = exe or (built if os.path.isfile(built) else "")
+    if exe:
+        if os.path.basename(exe) != f"JosnaSetup-{ver}.exe" or not os.path.isfile(exe):
+            raise SystemExit(f"এখনকার সংস্করণের ইনস্টলার (JosnaSetup-{ver}.exe) লাগবে, পাওয়া গেল না: {exe}")
+        if release["ver"] != ver:   # আগের সংস্করণের wheel এর মাপ আর খাটে না
+            release.update(wheel=f"josna-{ver}-py3-none-any.whl", wheel_size="")
+        release.update(exe_values(ver, exe))
+        save_release(release)
     if release["ver"] != ver:
         print(f"সতর্কতা: ডাউনলোডের তথ্য {release['ver']} সংস্করণের, অথচ এখন {ver}। প্রকাশের আগে পুরো বিল্ড চালান।")
     return release
@@ -254,7 +272,8 @@ def release_values(release: dict) -> dict:
     wheel_url = SITE + "downloads/" + release["wheel"]
     return {
         "FILE": release["file"], "SIZE": release["size"], "SHA256": release["sha256"],
-        "WHEEL": release["wheel"], "WHEEL_SIZE": release["wheel_size"],
+        "WHEEL": release["wheel"],
+        "WHEEL_NOTE": f' ({release["wheel_size"]})' if release["wheel_size"] else "",   # জানা না থাকলে কিছু নয়
         # "কপি" বোতামের অ্যাট্রিবিউটেও বসে, তাই উদ্ধৃতিচিহ্ন &quot; হয়ে থাকে
         "PIP_CMD": _esc('pip install "josna[ai,fast]"' if PYPI else f'pip install "josna[ai,fast] @ {wheel_url}"'),
         "DATE": bangla_date(built),
@@ -503,9 +522,9 @@ def render_pages(values: dict, dicts: dict) -> None:
             fh.write(page)
 
 
-def build(installer: bool = True, course: str = "") -> None:
+def build(installer: bool = True, course: str = "", exe: str = "") -> None:
     ver = version()
-    release = build_release(ver) if installer else present_release(ver)
+    release = build_release(ver) if installer else present_release(ver, exe)
     apk = f"josna-{ver}.apk"
     if APK and not os.path.isfile(os.path.join(HERE, "downloads", apk)):
         raise SystemExit(f"APK = True, কিন্তু downloads/{apk} নেই।")
@@ -535,7 +554,7 @@ def build(installer: bool = True, course: str = "") -> None:
         values[key] = _stamp(os.path.join(assets, name))
     render_pages(values, dicts)
     print(f"ওয়েবসাইট তৈরি: {os.path.join(HERE, 'index.html')}")
-    print(f"ডাউনলোড: downloads/{release['file']} ({release['size']})" + ("" if installer else " — আগের বিল্ডের তথ্য"))
+    print(f"ডাউনলোড: downloads/{release['file']} ({release['size']})" + ("" if installer else " — শুধু পাতায়, downloads/ এ কিছু লেখা হয়নি"))
     print(f"SHA-256: {release['sha256']}")
 
 
@@ -543,8 +562,11 @@ def main(argv: list | None = None) -> None:
     parser = argparse.ArgumentParser(description="জোছনার ওয়েবসাইট বানানো")
     parser.add_argument("--no-installer", action="store_true", help="ইনস্টলার আর wheel না বানিয়ে শুধু পাতা")
     parser.add_argument("--course", default="", help="course.json এর ঠিকানা (পাশে ict.json থাকবে)")
+    parser.add_argument("--installer", default="", help="--no-installer এর সাথে: তৈরি JosnaSetup ফাইল, যার মাপ আর SHA-256 পাতায় বসবে")
     args = parser.parse_args(argv)
-    build(installer=not args.no_installer, course=args.course)
+    if args.installer and not args.no_installer:
+        parser.error("--installer শুধু --no-installer এর সাথে চলে")
+    build(installer=not args.no_installer, course=args.course, exe=args.installer)
 
 
 if __name__ == "__main__":
