@@ -120,7 +120,7 @@ const fakeVscode = {
       reveal: () => {},
     }),
   },
-  commands: { registerCommand: (name, fn) => { commands[name] = fn; return { dispose() {} }; } },
+  commands: { all: commands, registerCommand: (name, fn) => { commands[name] = fn; return { dispose() {} }; } },
 };
 
 const realLoad = Module._load;
@@ -128,6 +128,10 @@ Module._load = function (request, ...rest) {
   if (request === "vscode") return fakeVscode;
   return realLoad.call(this, request, ...rest);
 };
+
+// সহকারী, ঠিক করে দাও, প্রজেক্ট আর লিংকের পরীক্ষা (আলাদা ফাইলে, নকল পাইথন দিয়ে)
+const features = require("./features_test.js");
+features.extend(fakeVscode);
 
 const ext = require("../extension.js");
 ext.activate({ subscriptions: [] });
@@ -366,6 +370,7 @@ function waitFor(pred, ms = 20000) {
     assert.ok(site.includes("_josna_check"), "খেলার মাঠে ভুল খোঁজার ব্যবস্থা থাকার কথা");
   }
   fs.rmSync(dir, { recursive: true, force: true });
+  await features.run({ fake: fakeVscode, ext });
   console.log("সব পরীক্ষা সফল ✓");
   process.exit(0);
 })().catch((e) => {
