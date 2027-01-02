@@ -70,6 +70,8 @@ function makeDoc(text, options = {}) {
 }
 
 const at = (line, character) => ({ line, character });
+// macOS এর অস্থায়ী ফোল্ডার একটা symlink: চাইল্ড প্রসেস আসল পথটা বলে
+const real = (folder) => fs.realpathSync(folder);
 
 function makeEditor(doc, anchor = at(0, 0), active = anchor) {
   const editor = {
@@ -330,7 +332,7 @@ async function assistantChecks({ fake, ext, plan, calls, clearCalls, josnaArgs }
   await until(() => view.posted.some((m) => m.type === "status"), "সেবার অবস্থা");
   assert.strictEqual(assistant.status.text, "সেবা: Google Gemini (জেমিনি) · gemini-test");
   assert.deepStrictEqual(josnaArgs(calls()[1]), ["ai", "--status", "--json"]);
-  assert.strictEqual(calls()[1].cwd, EXT, "খোলা প্রকল্পের ফোল্ডারে চলে না");
+  assert.strictEqual(real(calls()[1].cwd), real(EXT), "খোলা প্রকল্পের ফোল্ডারে চলে না");
 
   // টুকরো টুকরো (অক্ষর আর লাইনের মাঝখানে কাটা) উত্তর
   const doc = makeDoc('নাম = "ক"\nদেখাও(নাম)\n');
@@ -586,7 +588,7 @@ async function projectChecks({ fake, ext, plan, calls, clearCalls, josnaArgs, di
   const created = calls().pop();
   assert.strictEqual(created.argv[0], path.join(EXT, "josna_run.py"), "ফোল্ডারের josna.py যেন না চলে");
   assert.deepStrictEqual(josnaArgs(created), ["new", "আমার_বট", "--নমুনা", "চ্যাটবট"]);
-  assert.strictEqual(path.resolve(created.cwd), path.resolve(parent));
+  assert.strictEqual(real(created.cwd), real(parent));
   assert.strictEqual(views.shown.fileName, path.join(parent, "আমার_বট", "main.jn"));
   // আগের নাম আর নেওয়া যায় না; বাতিল করলে কিছু হয় না
   assert.ok(views.input.validateInput("আমার_বট"));
