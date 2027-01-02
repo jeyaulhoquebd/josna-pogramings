@@ -101,6 +101,24 @@ _SETTINGS = {
 }
 
 
+def common_files() -> dict:
+    """সব প্রোজেক্টে যে ফাইলগুলো থাকে: {আপেক্ষিক পথ: লেখা}।"""
+    return {
+        ".gitignore": _GITIGNORE,
+        os.path.join(".vscode", "tasks.json"): json.dumps(_TASKS, ensure_ascii=False, indent=2) + "\n",
+        os.path.join(".vscode", "settings.json"): json.dumps(_SETTINGS, ensure_ascii=False, indent=2) + "\n",
+    }
+
+
+def write_files(folder: str, files: dict) -> None:
+    """নতুন ফাইল লেখে; একই নামের ফাইল থাকলে FileExistsError (কিছু মুছে যায় না)।"""
+    for rel, content in files.items():
+        path = os.path.join(folder, rel)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "x", encoding="utf-8", newline="\n") as f:
+            f.write(content)
+
+
 def new_project(name: str) -> int:
     if os.path.exists(name):
         print(f"ত্রুটি: '{name}' নামে ফাইল বা ফোল্ডার আগে থেকেই আছে।")
@@ -110,15 +128,9 @@ def new_project(name: str) -> int:
         "main.jn": _MAIN.format(name=title),
         "test_main.jn": _TEST,
         "README.md": _README.format(name=title),
-        ".gitignore": _GITIGNORE,
-        os.path.join(".vscode", "tasks.json"): json.dumps(_TASKS, ensure_ascii=False, indent=2) + "\n",
-        os.path.join(".vscode", "settings.json"): json.dumps(_SETTINGS, ensure_ascii=False, indent=2) + "\n",
+        **common_files(),
     }
-    for rel, content in files.items():
-        path = os.path.join(name, rel)
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "w", encoding="utf-8", newline="\n") as f:
-            f.write(content)
+    write_files(name, files)
     print(f"নতুন প্রোজেক্ট তৈরি হয়েছে: {name}")
     print(f"  cd {name}")
     print("  josna main.jn      # চালাও")
