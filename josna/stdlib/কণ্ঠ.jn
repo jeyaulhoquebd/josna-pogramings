@@ -1,0 +1,356 @@
+# কণ্ঠ — বাংলায় কথা বলা আর শোনা
+# ব্যবহার:
+#     আমদানি কণ্ঠ
+#     কণ্ঠ.বলো("আসসালামু আলাইকুম")                   # শব্দ করে পড়ে শোনায়
+#     কণ্ঠ.ফাইলে_রাখো("আজ ছুটি", "কথা.wav")          # শব্দটা ফাইলে রাখে
+#     পথ = কণ্ঠ.রেকর্ড(সেকেন্ড=৫)                      # মাইক্রোফোন থেকে রেকর্ড (Windows, Linux)
+#     দেখাও(কণ্ঠ.শোনো(পথ))                            # রেকর্ডের কথা থেকে লেখা
+#     দেখাও(কণ্ঠ.আছে())                               # এই কম্পিউটারে কোনটা চলবে
+#
+# বলা: কম্পিউটারে বাংলা কণ্ঠ থাকলে সেটাই (ইন্টারনেট লাগে না, লেখা কোথাও যায় না)। না থাকলে Gemini বা OpenAI,
+#      রাখা চাবি দিয়ে। শোনা: Groq (ফ্রি চাবি) বা OpenAI। অনলাইন সেবায় লেখা বা শব্দ তাদের কাছে পাঠানো হয়।
+
+আমদানি io
+আমদানি os
+আমদানি shutil
+আমদানি subprocess
+আমদানি sys
+আমদানি tempfile
+আমদানি time
+আমদানি wave
+
+থেকে josna আমদানি ai_providers হিসেবে _সেবা
+
+
+শ্রেণী কণ্ঠ_ত্রুটি(ত্রুটি):
+    """কণ্ঠ মডিউলের ত্রুটি (বার্তা বাংলায়)।"""
+
+
+_সর্বোচ্চ_অক্ষর = ২০০০০
+_মনে = {}
+
+# লেখা আর ফাইলের নাম পরিবেশ চলকে যায়; নিচের আদেশে ব্যবহারকারীর কোনো লেখা কখনও বসানো হয় না
+_PS = """
+$ErrorActionPreference = 'Stop'
+$culture = 'bn*'
+$find = $env:JOSNA_TTS_MODE -eq 'find'
+Add-Type -AssemblyName System.Speech
+$sapi = New-Object System.Speech.Synthesis.SpeechSynthesizer
+$v = $sapi.GetInstalledVoices() | Where-Object { $_.Enabled -and $_.VoiceInfo.Culture.Name -like $culture } | Select-Object -First 1
+if ($v) {
+  if ($find) { [Console]::Out.Write($v.VoiceInfo.Name); exit 0 }
+  $sapi.SelectVoice($v.VoiceInfo.Name)
+  $sapi.SetOutputToWaveFile($env:JOSNA_TTS_OUT)
+  $sapi.Speak([IO.File]::ReadAllText($env:JOSNA_TTS_TEXT, [Text.Encoding]::UTF8))
+  $sapi.Dispose()
+  exit 0
+}
+[void][Windows.Media.SpeechSynthesis.SpeechSynthesizer, Windows.Media.SpeechSynthesis, ContentType = WindowsRuntime]
+$voice = [Windows.Media.SpeechSynthesis.SpeechSynthesizer]::AllVoices | Where-Object { $_.Language -like $culture } | Select-Object -First 1
+if (-not $voice) { exit 3 }
+if ($find) { [Console]::Out.Write($voice.DisplayName); exit 0 }
+Add-Type -AssemblyName System.Runtime.WindowsRuntime
+$synth = New-Object Windows.Media.SpeechSynthesis.SpeechSynthesizer
+$synth.Voice = $voice
+$op = $synth.SynthesizeTextToStreamAsync([IO.File]::ReadAllText($env:JOSNA_TTS_TEXT, [Text.Encoding]::UTF8))
+$asTask = [System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {
+  $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1'
+} | Select-Object -First 1
+$task = $asTask.MakeGenericMethod([Windows.Media.SpeechSynthesis.SpeechSynthesisStream]).Invoke($null, @($op))
+$task.Wait()
+$reader = [System.IO.WindowsRuntimeStreamExtensions]::AsStreamForRead($task.Result)
+$file = [IO.File]::Create($env:JOSNA_TTS_OUT)
+$reader.CopyTo($file)
+$file.Close()
+"""
+
+
+# ─────────────────────────── কম্পিউটারের নিজের কণ্ঠ ───────────────────────────
+কাজ _চালাও(আদেশ, তথ্য=কিছুনা, পরিবেশ=কিছুনা, সময়=৩০০):
+    চেষ্টা:
+        ফেরত subprocess.run(আদেশ, input=তথ্য, env=পরিবেশ, capture_output=সত্য, timeout=সময়,
+                            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", ০))
+    ধরো subprocess.TimeoutExpired:
+        তোলো কণ্ঠ_ত্রুটি("অনেকক্ষণেও কাজটি শেষ হয়নি।") থেকে কিছুনা
+    ধরো OSError হিসেবে ভুল:
+        তোলো কণ্ঠ_ত্রুটি(f"প্রোগ্রামটি চালানো যায়নি: {ভুল}") থেকে কিছুনা
+
+
+কাজ _powershell(ধরন, লেখার_ফাইল="", শব্দের_ফাইল=""):
+    পথ = os.path.join(os.environ.get("SystemRoot", "C:\\Windows"), "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
+    পরিবেশ = dict(os.environ, JOSNA_TTS_MODE=ধরন, JOSNA_TTS_TEXT=লেখার_ফাইল, JOSNA_TTS_OUT=শব্দের_ফাইল)
+    ফেরত _চালাও([পথ, "-NoProfile", "-NonInteractive", "-Command", _PS], পরিবেশ=পরিবেশ)
+
+
+কাজ _কণ্ঠ_খোঁজো():
+    """(যন্ত্র, কণ্ঠের নাম)। কম্পিউটারে বাংলা কণ্ঠ না থাকলে ("", "")।"""
+    চেষ্টা:
+        যদি sys.platform == "win32":
+            ফল = _powershell("find")
+            যদি ফল.returncode == ০ এবং ফল.stdout.strip():
+                ফেরত "windows", ফল.stdout.decode("utf-8", "replace").strip()
+        নাহলে যদি sys.platform == "darwin":
+            যদি shutil.which("say"):
+                প্রতিটি সারি মধ্যে _চালাও(["say", "-v", "?"]).stdout.decode("utf-8", "replace").splitlines():
+                    অংশ = সারি.split("#")[০].split()
+                    যদি দৈর্ঘ্য(অংশ) >= ২ এবং অংশ[-১].startswith("bn"):
+                        ফেরত "say", " ".join(অংশ[:-১])
+        নাহলে:
+            যদি shutil.which("espeak-ng"):
+                যদি দৈর্ঘ্য(_চালাও(["espeak-ng", "--voices=bn"]).stdout.strip().splitlines()) > ১:
+                    ফেরত "espeak-ng", "bn"
+            যদি shutil.which("spd-say"):
+                সারিগুলো = _চালাও(["spd-say", "-L"], সময়=৩০).stdout.decode("utf-8", "replace").splitlines()
+                যদি যেকোনো(যেকোনো(অ == "bn" অথবা অ.startswith(("bn-", "bn_")) প্রতিটি অ মধ্যে সারি.split()) প্রতিটি সারি মধ্যে সারিগুলো):
+                    ফেরত "spd-say", "bn"
+    ধরো কণ্ঠ_ত্রুটি:
+        পাস
+    ফেরত "", ""
+
+
+কাজ _কম্পিউটারের_কণ্ঠ():
+    যদি "কণ্ঠ" না মধ্যে _মনে:
+        _মনে["কণ্ঠ"] = _কণ্ঠ_খোঁজো()    # প্রতিবার খুঁজতে কয়েক সেকেন্ড লাগে
+    ফেরত _মনে["কণ্ঠ"]
+
+
+কাজ _কম্পিউটারে_তৈরি(যন্ত্র, নাম, লেখাটি, শব্দের_ফাইল):
+    """কম্পিউটারের কণ্ঠ দিয়ে বলা; শব্দের_ফাইল দিলে শব্দটা ফাইলে রাখা, না দিলে সরাসরি শোনানো।"""
+    সাথে tempfile.TemporaryDirectory() হিসেবে ফোল্ডার:
+        লেখার_ফাইল = os.path.join(ফোল্ডার, "text.txt")
+        সাথে open(লেখার_ফাইল, "w", encoding="utf-8") হিসেবে ফ:
+            ফ.write(লেখাটি)
+        যদি যন্ত্র == "windows":
+            গন্তব্য = শব্দের_ফাইল অথবা os.path.join(ফোল্ডার, "speech.wav")
+            ফল = _powershell("speak", লেখার_ফাইল, গন্তব্য)
+            যদি ফল.returncode == ০ এবং না শব্দের_ফাইল:
+                _বাজাও(গন্তব্য)
+        নাহলে যদি যন্ত্র == "say":
+            আদেশ = ["say", "-v", নাম, "-f", লেখার_ফাইল]
+            যদি শব্দের_ফাইল:
+                আদেশ += ["-o", শব্দের_ফাইল, "--file-format=WAVE", "--data-format=LEI16@22050"]
+            ফল = _চালাও(আদেশ)
+        নাহলে যদি যন্ত্র == "espeak-ng":
+            আদেশ = ["espeak-ng", "-v", "bn", "--stdin"] + (["-w", শব্দের_ফাইল] যদি শব্দের_ফাইল নাহলে [])
+            ফল = _চালাও(আদেশ, লেখাটি.encode("utf-8"))
+        নাহলে:
+            ফল = _চালাও(["spd-say", "-l", "bn", "-w", "-e"], লেখাটি.encode("utf-8"))
+        যদি ফল.returncode != ০:
+            তোলো কণ্ঠ_ত্রুটি("কম্পিউটারের কণ্ঠ দিয়ে বলা যায়নি। অনলাইন সেবা দিয়ে চেষ্টা করুন:  সেবা=\"gemini\"")
+
+
+কাজ _বাজাও(পথ):
+    যদি sys.platform == "win32":
+        আমদানি winsound
+        winsound.PlaySound(পথ, winsound.SND_FILENAME | winsound.SND_NODEFAULT)
+        ফেরত
+    খেলোয়াড় = ["afplay"] যদি sys.platform == "darwin" নাহলে ["paplay", "aplay"]
+    প্রতিটি নাম মধ্যে খেলোয়াড়:
+        যদি shutil.which(নাম):
+            যদি _চালাও([নাম, পথ]).returncode == ০:
+                ফেরত
+    তোলো কণ্ঠ_ত্রুটি("শব্দ বাজানো যায়নি। কণ্ঠ.ফাইলে_রাখো() দিয়ে ফাইলে রেখে শুনুন।")
+
+
+# ─────────────────────────── অনলাইন সেবা ───────────────────────────
+কাজ _সেবা_খোঁজো(সেবা, চেনা):
+    """কোন অনলাইন সেবা চলবে। চেনা: পছন্দের ক্রমে সেবার নাম। কিছু না পেলে ""।"""
+    যদি সেবা:
+        চেষ্টা:
+            কোনটা = _সেবা.resolve(সেবা)
+        ধরো _সেবা.AIError হিসেবে ভুল:
+            তোলো কণ্ঠ_ত্রুটি(লেখা(ভুল)) থেকে কিছুনা
+        যদি কোনটা না মধ্যে চেনা:
+            তোলো কণ্ঠ_ত্রুটি(f"এই কাজ করতে পারে: {', '.join(চেনা)}")
+        ফেরত কোনটা
+    বাছা = _সেবা.chosen()
+    যদি বাছা == "ollama":
+        ফেরত ""    # যিনি কম্পিউটারের ভিতরেই রাখতে চান, তাঁর কথা না বলে বাইরে পাঠানো হয় না
+    যদি বাছা মধ্যে চেনা এবং _সেবা.ready(বাছা):
+        ফেরত বাছা
+    প্রতিটি কোনটা মধ্যে চেনা:
+        # OpenAI তে টাকা কাটে: পরিবেশ চলকে চাবি পড়ে থাকলেই ব্যবহার হয় না, জোছনায় রাখা থাকলে হয়
+        যদি (_সেবা.saved_key(কোনটা) যদি কোনটা == "openai" নাহলে _সেবা.key_of(কোনটা)[০]):
+            ফেরত কোনটা
+    ফেরত ""
+
+
+কাজ _ভাগ(লেখাটি, সীমা):
+    """লম্বা লেখা বাক্য ধরে ভাগ করা।"""
+    আমদানি re
+    টুকরো, জমা = [], ""
+    প্রতিটি বাক্য মধ্যে re.findall(r"[^।!?\n]*[।!?\n]*", লেখাটি):
+        যদি দৈর্ঘ্য(জমা) + দৈর্ঘ্য(বাক্য) > সীমা এবং জমা.strip():
+            টুকরো.যোগকরো(জমা)
+            জমা = ""
+        জমা += বাক্য
+        যতক্ষণ দৈর্ঘ্য(জমা) > সীমা:
+            টুকরো.যোগকরো(জমা[:সীমা])
+            জমা = জমা[সীমা:]
+    যদি জমা.strip():
+        টুকরো.যোগকরো(জমা)
+    ফেরত টুকরো
+
+
+কাজ _অনলাইন_শব্দ(কোনটা, লেখাটি):
+    """অনলাইন সেবা থেকে পুরো লেখার WAV।"""
+    যদি না কোনটা:
+        তোলো কণ্ঠ_ত্রুটি("এই কম্পিউটারে বাংলা কণ্ঠ নেই, আর অনলাইন সেবার চাবিও নেই। ফ্রি চাবি নিন: "
+                           "https://aistudio.google.com/apikey  তারপর একবার চালান:  চ্যাট.চাবি_রাখো(\"জেমিনি\")")
+    চেষ্টা:
+        অংশ = [_সেবা.speech(কোনটা, ট) প্রতিটি ট মধ্যে _ভাগ(লেখাটি, _সেবা.SPEECH_CHARS)]
+    ধরো _সেবা.AIError হিসেবে ভুল:
+        তোলো কণ্ঠ_ত্রুটি(লেখা(ভুল)) থেকে কিছুনা
+    যদি দৈর্ঘ্য(অংশ) == ১:
+        ফেরত অংশ[০]
+    জোড়া = io.BytesIO()
+    সাথে wave.open(জোড়া, "wb") হিসেবে বাইরে:
+        প্রতিটি ক্রম, টুকরো মধ্যে গণনা(অংশ):
+            সাথে wave.open(io.BytesIO(টুকরো), "rb") হিসেবে ভিতরে:
+                যদি ক্রম == ০:
+                    বাইরে.setparams(ভিতরে.getparams())
+                বাইরে.writeframes(ভিতরে.readframes(ভিতরে.getnframes()))
+    ফেরত জোড়া.getvalue()
+
+
+কাজ _যাচাই(লেখাটি):
+    লেখাটি = লেখা(লেখাটি).strip()
+    যদি না লেখাটি:
+        তোলো কণ্ঠ_ত্রুটি("বলার মতো কোনো লেখা দেওয়া হয়নি।")
+    যদি দৈর্ঘ্য(লেখাটি) > _সর্বোচ্চ_অক্ষর:
+        তোলো কণ্ঠ_ত্রুটি("লেখাটি বেশি লম্বা (সর্বোচ্চ ২০,০০০ অক্ষর)। ভাগ করে দিন।")
+    ফেরত লেখাটি
+
+
+# ─────────────────────────── যা ব্যবহার করবেন ───────────────────────────
+কাজ বলো(লেখাটি, সেবা=""):
+    """লেখাটি বাংলায় পড়ে শোনাও। সেবা="gemini" বা "openai" দিলে অনলাইন কণ্ঠ ব্যবহার হয়।"""
+    লেখাটি = _যাচাই(লেখাটি)
+    যদি না সেবা:
+        যন্ত্র, নাম = _কম্পিউটারের_কণ্ঠ()
+        যদি যন্ত্র:
+            _কম্পিউটারে_তৈরি(যন্ত্র, নাম, লেখাটি, "")
+            ফেরত
+    শব্দ = _অনলাইন_শব্দ(_সেবা_খোঁজো(সেবা, ("gemini", "openai")), লেখাটি)
+    সাথে tempfile.TemporaryDirectory() হিসেবে ফোল্ডার:
+        পথ = os.path.join(ফোল্ডার, "speech.wav")
+        সাথে open(পথ, "wb") হিসেবে ফ:
+            ফ.write(শব্দ)
+        _বাজাও(পথ)
+
+
+কাজ ফাইলে_রাখো(লেখাটি, পথ="কথা.wav", সেবা=""):
+    """লেখাটি বলা শব্দ WAV ফাইলে রাখো। ফাইলের পথ ফেরত দেয়।"""
+    লেখাটি = _যাচাই(লেখাটি)
+    পথ = os.fspath(পথ)
+    যদি না পথ.lower().endswith(".wav"):
+        তোলো কণ্ঠ_ত্রুটি("ফাইলের নাম .wav দিয়ে শেষ হতে হবে, যেমন \"কথা.wav\"")
+    চেষ্টা:
+        # আগে অস্থায়ী ফাইলে, সব ঠিক থাকলে তবেই আসল নামে: মাঝপথে থামলে আগের ফাইল নষ্ট হয় না
+        সাথে tempfile.TemporaryDirectory(dir=os.path.dirname(os.path.abspath(পথ))) হিসেবে ফোল্ডার:
+            অস্থায়ী = os.path.join(ফোল্ডার, "speech.wav")
+            যন্ত্র, নাম = ("", "") যদি সেবা নাহলে _কম্পিউটারের_কণ্ঠ()
+            যদি যন্ত্র এবং যন্ত্র != "spd-say":    # spd-say ফাইলে রাখতে পারে না
+                _কম্পিউটারে_তৈরি(যন্ত্র, নাম, লেখাটি, অস্থায়ী)
+            নাহলে:
+                শব্দ = _অনলাইন_শব্দ(_সেবা_খোঁজো(সেবা, ("gemini", "openai")), লেখাটি)
+                সাথে open(অস্থায়ী, "wb") হিসেবে ফ:
+                    ফ.write(শব্দ)
+            os.replace(অস্থায়ী, পথ)
+    ধরো OSError হিসেবে ভুল:
+        তোলো কণ্ঠ_ত্রুটি(f"ফাইলটি রাখা যায়নি: {ভুল}") থেকে কিছুনা
+    ফেরত পথ
+
+
+কাজ শোনো(পথ, সেবা=""):
+    """রেকর্ড করা কথা (wav, mp3, m4a, ogg, flac, webm; ২৫ মেগাবাইট পর্যন্ত) থেকে বাংলা লেখা।"""
+    কোনটা = _সেবা_খোঁজো(সেবা, ("groq", "openai"))
+    যদি না কোনটা:
+        তোলো কণ্ঠ_ত্রুটি("কথা থেকে লেখা বানাতে Groq বা OpenAI এর চাবি লাগে। Groq এর চাবি ফ্রি: "
+                           "https://console.groq.com/keys  তারপর একবার চালান:  চ্যাট.চাবি_রাখো(\"groq\")")
+    পথ = os.fspath(পথ)
+    চেষ্টা:
+        যদি os.path.getsize(পথ) > _সেবা.AUDIO_LIMIT:
+            তোলো কণ্ঠ_ত্রুটি("শব্দের ফাইলটি ২৫ মেগাবাইটের চেয়ে বড়। ছোট ছোট ভাগ করে দিন।")
+        সাথে open(পথ, "rb") হিসেবে ফ:
+            তথ্য = ফ.read()
+    ধরো OSError:
+        তোলো কণ্ঠ_ত্রুটি(f"ফাইলটি পড়া যায়নি: {পথ}") থেকে কিছুনা
+    চেষ্টা:
+        ফেরত _সেবা.transcribe(কোনটা, তথ্য, os.path.splitext(পথ)[১])
+    ধরো _সেবা.AIError হিসেবে ভুল:
+        তোলো কণ্ঠ_ত্রুটি(লেখা(ভুল)) থেকে কিছুনা
+
+
+কাজ _mci(আদেশ):
+    """Windows এর মাল্টিমিডিয়া আদেশ (রেকর্ডের জন্য)।"""
+    আমদানি ctypes
+    winmm = ctypes.windll.winmm
+    ভুল = winmm.mciSendStringW(আদেশ, কিছুনা, ০, কিছুনা)
+    যদি ভুল:
+        বার্তা = ctypes.create_unicode_buffer(২৫৬)
+        winmm.mciGetErrorStringW(ভুল, বার্তা, ২৫৫)
+        তোলো কণ্ঠ_ত্রুটি("মাইক্রোফোন থেকে রেকর্ড করা যায়নি। মাইক্রোফোন লাগানো আছে কিনা আর ব্যবহারের অনুমতি "
+                           f"দেওয়া আছে কিনা দেখুন। ({বার্তা.value})")
+
+
+কাজ _windows_রেকর্ড(সেকেন্ড, পথ):
+    নাম = f"josna{os.getpid()}"
+    _mci(f"open new type waveaudio alias {নাম}")
+    চেষ্টা:
+        _mci(f"set {নাম} bitspersample 16 channels 1 samplespersec 16000 bytespersec 32000 alignment 2")
+        _mci(f"record {নাম}")
+        time.sleep(সেকেন্ড)
+        _mci(f"stop {নাম}")
+        _mci(f'save {নাম} "{পথ}"')
+    অবশেষে:
+        _mci(f"close {নাম}")
+
+
+কাজ রেকর্ড(সেকেন্ড=৫, পথ=""):
+    """মাইক্রোফোন থেকে রেকর্ড করে WAV ফাইলের পথ ফেরত দাও। পথ না দিলে অস্থায়ী ফোল্ডারে রাখে।"""
+    যদি না ০ < সেকেন্ড <= ৬০০:
+        তোলো কণ্ঠ_ত্রুটি("সেকেন্ড ১ থেকে ৬০০ এর মধ্যে দিন।")
+    যদি sys.platform != "win32" এবং না (sys.platform.startswith("linux") এবং shutil.which("arecord")):
+        তোলো কণ্ঠ_ত্রুটি("এই কম্পিউটারে জোছনা থেকে রেকর্ড করা যায় না (Windows, অথবা arecord সহ Linux লাগে)। "
+                           "ফোন বা অন্য অ্যাপে রেকর্ড করে সেই ফাইল কণ্ঠ.শোনো() তে দিন।")
+    চেষ্টা:
+        সাথে tempfile.TemporaryDirectory() হিসেবে ফোল্ডার:
+            অস্থায়ী = os.path.join(ফোল্ডার, "record.wav")
+            দেখাও(f"● রেকর্ড হচ্ছে ({সেকেন্ড} সেকেন্ড), বলুন…")
+            যদি sys.platform == "win32":
+                _windows_রেকর্ড(সেকেন্ড, অস্থায়ী)
+            নাহলে:
+                আদেশ = ["arecord", "-q", "-f", "S16_LE", "-r", "16000", "-c", "1", "-d",
+                        লেখা(সর্বোচ্চ(১, পূর্ণসংখ্যা(round(সেকেন্ড)))), অস্থায়ী]
+                যদি _চালাও(আদেশ, সময়=সেকেন্ড + ৩০).returncode != ০:
+                    তোলো কণ্ঠ_ত্রুটি("মাইক্রোফোন থেকে রেকর্ড করা যায়নি। মাইক্রোফোন লাগানো আছে কিনা দেখুন।")
+            যদি না পথ:
+                হাতল, পথ = tempfile.mkstemp(prefix="josna-record-", suffix=".wav")
+                os.close(হাতল)
+            shutil.move(অস্থায়ী, পথ)
+    ধরো OSError হিসেবে ভুল:
+        তোলো কণ্ঠ_ত্রুটি(f"রেকর্ড রাখা যায়নি: {ভুল}") থেকে কিছুনা
+    ফেরত পথ
+
+
+কাজ _রেকর্ড_চলে():
+    যদি sys.platform == "win32":
+        আমদানি ctypes
+        ফেরত ctypes.windll.winmm.waveInGetNumDevs() > ০
+    ফেরত sys.platform.startswith("linux") এবং shutil.which("arecord") হলো না কিছুনা
+
+
+কাজ আছে():
+    """এই কম্পিউটারে কোন কোন কণ্ঠের কাজ চলবে।"""
+    যন্ত্র, নাম = _কম্পিউটারের_কণ্ঠ()
+    বলার = _সেবা_খোঁজো("", ("gemini", "openai"))
+    শোনার = _সেবা_খোঁজো("", ("groq", "openai"))
+    ফেরত {
+        "বাংলা_কণ্ঠ": f"{যন্ত্র}: {নাম}" যদি যন্ত্র নাহলে "",
+        "বলতে_পারে": বুলিয়ান(যন্ত্র অথবা বলার),
+        "বলার_সেবা": বলার,
+        "শুনে_লিখতে_পারে": বুলিয়ান(শোনার),
+        "শোনার_সেবা": শোনার,
+        "রেকর্ড_করতে_পারে": _রেকর্ড_চলে(),
+    }
