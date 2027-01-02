@@ -13,6 +13,7 @@
 #   ৫. VS Code থাকলে জোছনার এক্সটেনশন
 #
 # পরিবেশ চলক:  JOSNA_YES=1 (সব প্রশ্নে হ্যাঁ)   JOSNA_EXTRAS=ai,fast (বাড়তি লাইব্রেরি)
+#              JOSNA_WHEEL_URL আর JOSNA_WHEEL_SHA256 (অন্য জায়গার প্যাকেজ, হ্যাশ মিলিয়ে)
 # সরাতে:       bash installer/uninstall.sh
 set -euo pipefail
 
@@ -31,9 +32,16 @@ DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
 APP="$DATA/josna"
 VENV="$APP/venv"
 BIN="$HOME/.local/bin"
-HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# `curl … | bash` দিলে BASH_SOURCE থাকে না। তখন SRC ফাঁকাই থাকে: এখনকার ফোল্ডারের পাশে কী আছে তা দেখা হয় না,
+# নইলে সেখানে রাখা অন্য কারও pyproject.toml যাচাই করা প্যাকেজের বদলে বসে যেত
+SELF="${BASH_SOURCE[0]:-}"
 SRC=""
-[ -f "$HERE/../pyproject.toml" ] && grep -q 'name = "josna"' "$HERE/../pyproject.toml" && SRC="$(cd "$HERE/.." && pwd)"
+if [ -n "$SELF" ] && [ -f "$SELF" ]; then
+  HERE="$(cd "$(dirname "$SELF")" && pwd)"
+  if [ -f "$HERE/../pyproject.toml" ] && grep -q 'name = "josna"' "$HERE/../pyproject.toml"; then
+    SRC="$(cd "$HERE/.." && pwd)"
+  fi
+fi
 
 echo
 echo "  🌙  জোছনা প্রোগ্রামিং ভাষা — ইনস্টল"
@@ -72,10 +80,38 @@ if [ -n "$SRC" ]; then
   "$VENV/bin/python" -m pip install --quiet "$SRC$EXTRAS"
 else
   # ওয়েবসাইট থেকে নামানো install.sh এ এখানে জোছনার প্যাকেজের ঠিকানা বসানো থাকে (website/build.py)
-  WHEEL="${JOSNA_WHEEL_URL:-https://josna.pages.dev/downloads/josna-1.1.1-py3-none-any.whl}"
+  # আর সেই প্যাকেজের SHA-256 — নামানো ফাইল পথে বদলে গেলে বা নষ্ট হলে বসানো হয় না
+  WHEEL="${JOSNA_WHEEL_URL:-https://josna.pages.dev/downloads/josna-1.2.0-py3-none-any.whl}"
+  WHEEL_SHA="${JOSNA_WHEEL_SHA256:-c2c08837f8bef4c3bf79067143dc0ee4e4defa730edca5c582eed62524eb73bd}"
   case "$WHEEL" in
     __*) say "PyPI থেকে জোছনা নামানো হচ্ছে…"; "$VENV/bin/python" -m pip install --quiet "josna$EXTRAS" ;;
-    *)   say "জোছনা নামানো হচ্ছে: $WHEEL"; "$VENV/bin/python" -m pip install --quiet "josna$EXTRAS @ $WHEEL" ;;
+    *)
+      say "জোছনা নামানো হচ্ছে: $WHEEL"
+      case "$WHEEL_SHA" in
+        __*|"")
+          "$VENV/bin/python" -m pip install --quiet "josna$EXTRAS @ $WHEEL" ;;
+        *)
+          WHEEL_DIR="$(mktemp -d)"
+          WHEEL_FILE="$WHEEL_DIR/${WHEEL##*/}"
+          # curl/wget সিস্টেমের সার্টিফিকেট ব্যবহার করে; macOS এর python.org পাইথনে urllib প্রায়ই https
+          # যাচাই করতে পারে না, তাই পাইথন দিয়ে নামানো শুধু শেষ উপায়
+          if command -v curl >/dev/null 2>&1; then
+            curl -fsSL -o "$WHEEL_FILE" "$WHEEL" || fail "প্যাকেজ নামানো যায়নি: $WHEEL"
+          elif command -v wget >/dev/null 2>&1; then
+            wget -q -O "$WHEEL_FILE" "$WHEEL" || fail "প্যাকেজ নামানো যায়নি: $WHEEL"
+          else
+            "$VENV/bin/python" -c 'import sys, urllib.request; urllib.request.urlretrieve(sys.argv[1], sys.argv[2])' \
+              "$WHEEL" "$WHEEL_FILE" || fail "প্যাকেজ নামানো যায়নি: $WHEEL"
+          fi
+          GOT_SHA="$("$VENV/bin/python" -c 'import hashlib, sys; print(hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest())' "$WHEEL_FILE")"
+          WANT_SHA="$(printf '%s' "$WHEEL_SHA" | tr 'A-F' 'a-f')"
+          [ "$GOT_SHA" = "$WANT_SHA" ] || fail "নামানো প্যাকেজের SHA-256 মিলছে না — বসানো হলো না।"
+          ok "প্যাকেজের SHA-256 মিলেছে"
+          "$VENV/bin/python" -m pip install --quiet "$WHEEL_FILE$EXTRAS"
+          rm -rf "$WHEEL_DIR"
+          ;;
+      esac
+      ;;
   esac
 fi
 ok "জোছনা $("$VENV/bin/josna" --version | head -1)"
@@ -190,9 +226,12 @@ fi
 # ─── ৫. VS Code এক্সটেনশন ───
 if command -v code >/dev/null 2>&1; then
   VSIX=""
-  [ -n "$SRC" ] && VSIX="$(ls -t "$SRC"/editors/*.vsix 2>/dev/null | head -1 || true)"
+  if [ -n "$SRC" ]; then  # ঠিক এই সংস্করণেরটাই, পাশে পড়ে থাকা পুরনোটা নয়
+    EXT_VER="$(sed -n 's/^ *"version": *"\([0-9.]*\)".*/\1/p' "$SRC/editors/vscode/package.json" | head -1)"
+    [ -f "$SRC/editors/josna-language-$EXT_VER.vsix" ] && VSIX="$SRC/editors/josna-language-$EXT_VER.vsix"
+  fi
   if [ -n "$VSIX" ] && yes_no "VS Code এ জোছনার এক্সটেনশন বসাব?"; then
-    code --install-extension "$VSIX" --force >/dev/null 2>&1 && ok "VS Code এক্সটেনশন বসানো হলো" || say "VS Code এক্সটেনশন বসানো যায়নি"
+    code --install-extension "$VSIX" >/dev/null 2>&1 && ok "VS Code এক্সটেনশন বসানো হলো" || say "VS Code এক্সটেনশন বসানো যায়নি"
   fi
 fi
 
@@ -201,5 +240,5 @@ ok "সব হয়ে গেছে! চেষ্টা করুন:"
 echo "     josna -c 'দেখাও(\"আসসালামু আলাইকুম!\")'"
 echo "     josna ide          # জোছনা এডিটর"
 echo "     josna শেখো         # ১৫টি পাঠ"
-echo "     josna অনুশীলন      # ২০টি সমস্যা"
+echo "     josna অনুশীলন      # ৩৫টি সমস্যা"
 echo
