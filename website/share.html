@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title data-i18n="meta.sh.title">জোছনার প্যাকেজ ও প্রজেক্ট</title>
+  <meta name="description" content="জোছনায় বানানো প্যাকেজ আর প্রজেক্টের তালিকা, আর নিজেরটা জমা দেওয়ার নিয়ম। Josna packages and projects." data-i18n-attr="content:meta.sh.desc">
+  <meta property="og:title" content="জোছনা প্যাকেজ ও প্রজেক্ট (Josna packages and projects)">
+  <meta property="og:image" content="assets/logo.png">
+  <meta name="theme-color" content="#0f1b38">
+  <link rel="icon" href="assets/favicon.ico" sizes="any">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600&family=Hind:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Tiro+Bangla&family=Tiro+Devanagari+Hindi&display=swap">
+  <link rel="stylesheet" href="assets/styles.css?v=5a89d3d1">
+  <link rel="stylesheet" href="assets/extra.css?v=d4e8c26c">
+  <script>
+    // থিম আর ভাষা পাতা দেখানোর আগেই ঠিক করা, যাতে ঝলকে না ওঠে।
+    // ভাষা: ?lang=… → আগে নিজে বেছে নেওয়া → স্বয়ংক্রিয়: কোন দেশে আছেন (যন্ত্রের সময়-অঞ্চল থেকে, ইন্টারনেট
+    // ছাড়াই) আর সেই দেশের ভাষা ব্রাউজারে আছে কিনা। বাংলা/ইংরেজি নিজের অনুবাদে; অন্য ভাষা যন্ত্র-অনুবাদে (i18n.js)।
+    (function () {
+      var d = document.documentElement, l = null, t = null;
+      try { t = localStorage.getItem("josna-theme"); l = localStorage.getItem("josna-lang"); } catch (e) {}
+      if (t) d.dataset.theme = t;
+      function arg(k) { var r = new RegExp("[?&]" + k + "=([\\w/+-]+)").exec(location.search); return r ? decodeURIComponent(r[1]) : null; }
+      // সময়-অঞ্চল → সেই দেশের ভাষা (যে দেশ নেই সেখানে ইংরেজি)
+      var ZONES = {
+        bn: "Asia/Dhaka Asia/Dacca", hi: "Asia/Kolkata Asia/Calcutta", ur: "Asia/Karachi", ne: "Asia/Kathmandu Asia/Katmandu",
+        si: "Asia/Colombo", my: "Asia/Yangon Asia/Rangoon", ja: "Asia/Tokyo", ko: "Asia/Seoul Asia/Pyongyang",
+        "zh-CN": "Asia/Shanghai Asia/Chongqing Asia/Chungking Asia/Harbin Asia/Urumqi Asia/Kashgar PRC",
+        "zh-TW": "Asia/Taipei Asia/Hong_Kong Asia/Macau", th: "Asia/Bangkok", vi: "Asia/Ho_Chi_Minh Asia/Saigon",
+        id: "Asia/Jakarta Asia/Pontianak Asia/Makassar Asia/Jayapura", ms: "Asia/Kuala_Lumpur Asia/Kuching Asia/Brunei",
+        tl: "Asia/Manila", km: "Asia/Phnom_Penh", lo: "Asia/Vientiane", mn: "Asia/Ulaanbaatar", fa: "Asia/Tehran Asia/Kabul",
+        ar: "Asia/Riyadh Asia/Dubai Asia/Qatar Asia/Kuwait Asia/Baghdad Asia/Bahrain Asia/Muscat Asia/Aden Asia/Amman Asia/Beirut Asia/Damascus Asia/Gaza Africa/Cairo Africa/Khartoum Africa/Tripoli Africa/Tunis Africa/Algiers Africa/Casablanca Africa/Nouakchott",
+        iw: "Asia/Jerusalem Asia/Tel_Aviv", tr: "Europe/Istanbul Asia/Istanbul",
+        ru: "Europe/Moscow Europe/Volgograd Europe/Samara Europe/Kaliningrad Europe/Minsk Asia/Yekaterinburg Asia/Omsk Asia/Novosibirsk Asia/Krasnoyarsk Asia/Irkutsk Asia/Yakutsk Asia/Vladivostok Asia/Magadan Asia/Almaty",
+        uk: "Europe/Kiev Europe/Kyiv", uz: "Asia/Tashkent Asia/Samarkand", az: "Asia/Baku", ka: "Asia/Tbilisi", hy: "Asia/Yerevan",
+        pl: "Europe/Warsaw", cs: "Europe/Prague", sk: "Europe/Bratislava", hu: "Europe/Budapest", ro: "Europe/Bucharest Europe/Chisinau",
+        bg: "Europe/Sofia", el: "Europe/Athens", sr: "Europe/Belgrade", hr: "Europe/Zagreb", sl: "Europe/Ljubljana",
+        lt: "Europe/Vilnius", lv: "Europe/Riga", et: "Europe/Tallinn", fi: "Europe/Helsinki", sv: "Europe/Stockholm",
+        no: "Europe/Oslo", da: "Europe/Copenhagen", is: "Atlantic/Reykjavik", nl: "Europe/Amsterdam Europe/Brussels",
+        de: "Europe/Berlin Europe/Vienna Europe/Zurich Europe/Busingen", fr: "Europe/Paris Europe/Brussels Europe/Luxembourg Europe/Monaco Africa/Dakar Africa/Abidjan",
+        it: "Europe/Rome", pt: "Europe/Lisbon America/Sao_Paulo America/Bahia America/Fortaleza America/Recife America/Manaus America/Belem Africa/Luanda Africa/Maputo",
+        es: "Europe/Madrid Atlantic/Canary America/Mexico_City America/Monterrey America/Tijuana America/Cancun America/Merida America/Bogota America/Lima America/Santiago America/Argentina/Buenos_Aires America/Buenos_Aires America/Caracas America/Guayaquil America/La_Paz America/Asuncion America/Montevideo America/Havana America/Santo_Domingo America/Guatemala America/Tegucigalpa America/El_Salvador America/Managua America/Costa_Rica America/Panama",
+        sw: "Africa/Nairobi Africa/Dar_es_Salaam", am: "Africa/Addis_Ababa"
+      };
+      function auto() {
+        var prefs = (navigator.languages || [navigator.language || "en"]).map(function (x) { return String(x).toLowerCase(); });
+        var base = prefs.map(function (x) { return x.split("-")[0]; });
+        if (base.indexOf("bn") >= 0) return "bn";                     // বাংলা জানেন: সবসময় বাংলা
+        var tz = arg("tz"); try { tz = tz || Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { tz = tz || ""; }
+        for (var L in ZONES) {
+          if ((" " + ZONES[L] + " ").indexOf(" " + tz + " ") < 0) continue;
+          if (L === "bn") return "bn";                                 // বাংলাদেশে: বাংলা
+          if (base.indexOf(L.split("-")[0]) >= 0 || (L === "iw" && base.indexOf("he") >= 0)) return L;   // সেই দেশের ভাষা জানেন
+        }
+        var first = base[0] || "en";                                   // অন্য দেশে থাকলেও নিজের ভাষার ব্রাউজার
+        if (first === "zh") return /tw|hk|mo|hant/.test(prefs[0]) ? "zh-TW" : "zh-CN";
+        if (first === "he") return "iw";
+        if (first === "fil") return "tl";
+        if (first === "nb" || first === "nn") return "no";
+        return /^[a-z]{2,3}$/.test(first) ? first : "en";
+      }
+      var detected = auto();
+      var want = arg("lang") || l || detected;
+      if (!/^[a-z]{2,3}(-[A-Z]{2})?$/.test(want)) want = "bn";
+      window.JOSNA_AUTO_LANG = detected;
+      window.JOSNA_LANG = want;
+      if (/^(bn|en|hi|es)$/.test(want)) { d.lang = want; return; }
+      // যন্ত্র-অনুবাদ: পাতা ইংরেজিতে সাজিয়ে Google অনুবাদ করে; শেষ না হওয়া পর্যন্ত (সর্বোচ্চ ১.৫ সেকেন্ড) পাতা লুকানো
+      d.lang = "en";
+      d.dataset.mt = want;
+      d.classList.add("mt-wait");
+      document.cookie = "googtrans=/en/" + want + "; path=/; SameSite=Lax";
+      setTimeout(function () { if (d.classList.contains("mt-wait")) d.classList.remove("mt-wait"); }, 1500);
+      // অনুবাদকটা এখনই নামানো শুরু — পাতার বাকিটা আসার অপেক্ষা না করে (সময় বাঁচে)
+      ["https://translate.googleapis.com", "https://translate-pa.googleapis.com", "https://www.gstatic.com"].forEach(function (h) {
+        var k = document.createElement("link"); k.rel = "preconnect"; k.href = h; k.crossOrigin = ""; document.head.appendChild(k);
+      });
+      window.josnaGoogleInit = function () { window.JOSNA_GT_READY = true; };
+      var sc = document.createElement("script");
+      sc.src = "https://translate.google.com/translate_a/element.js?cb=josnaGoogleInit";
+      sc.async = true;
+      sc.onerror = function () { window.JOSNA_GT_FAILED = true; if (d.classList.contains("mt-wait")) d.classList.remove("mt-wait"); };
+      document.head.appendChild(sc);
+    })();
+  </script>
+</head>
+<body data-page="share">
+  <a href="#main" class="skip-link" data-i18n="nav.skip">মূল অংশে যান</a>
+
+  <!-- মাথার পট্টি: সব পাতায় একই (build.py বসায়) -->
+  <header class="site-head sticky z-40" style="top: env(safe-area-inset-top, 0px)">
+    <nav class="wrap flex items-center gap-2 py-3" aria-label="প্রধান" data-i18n-attr="aria-label:nav.main">
+      <a href="index.html" class="brand" aria-label="জোছনা — প্রথম পাতা" data-i18n-attr="aria-label:nav.home_label">
+        <img src="assets/logo.svg" alt="" width="38" height="38">
+        <span class="brand-name">জোছনা<small>Josna</small></span>
+      </a>
+      <div class="ml-6 hidden items-center gap-1 lg:flex">
+        <a class="nav-link" data-nav="learn" href="learn.html" data-i18n="nav.learn">শিখুন</a>
+        <a class="nav-link" data-nav="playground" href="playground.html" data-i18n="nav.playground">খেলার মাঠ</a>
+        <a class="nav-link" data-nav="download" href="download.html" data-i18n="nav.download">ডাউনলোড</a>
+        <a class="nav-link" data-nav="book" href="book.html" data-i18n="nav.book">বই</a>
+        <a class="nav-link" data-nav="video" href="index.html#video" data-i18n="nav.video">ভিডিও</a>
+        <a class="nav-link" data-nav="share" aria-current="page" href="share.html" data-i18n="nav.share">প্রজেক্ট</a>
+      </div>
+      <div class="ml-auto flex items-center gap-1">
+        <label class="lang-pick" title="ভাষা / Language">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>
+          <span class="sr-only">ভাষা / Language</span>
+          <select id="lang" aria-label="ভাষা / Language">
+            <option value="bn" lang="bn">বাংলা</option>
+            <option value="en" lang="en">English</option>
+          </select>
+        </label>
+        <button id="theme" type="button" class="icon-btn" aria-label="লাইট/ডার্ক থিম বদলাও" data-i18n-attr="aria-label:nav.theme">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+        <a class="head-cta hidden sm:inline-flex" href="download.html" data-i18n="nav.get">ডাউনলোড করুন</a>
+        <button id="menu-btn" type="button" class="icon-btn lg:hidden" aria-label="মেনু" data-i18n-attr="aria-label:nav.menu" aria-expanded="false" aria-controls="mobile-menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </nav>
+    <div id="mobile-menu" class="wrap hidden pb-4 lg:hidden">
+      <div class="grid gap-1">
+        <a class="nav-link" data-nav="home" href="index.html" data-i18n="nav.home">প্রথম পাতা</a>
+        <a class="nav-link" data-nav="learn" href="learn.html" data-i18n="nav.learn">শিখুন</a>
+        <a class="nav-link" data-nav="playground" href="playground.html" data-i18n="nav.playground">খেলার মাঠ</a>
+        <a class="nav-link" data-nav="download" href="download.html" data-i18n="nav.download">ডাউনলোড</a>
+        <a class="nav-link" data-nav="book" href="book.html" data-i18n="nav.book">বই</a>
+        <a class="nav-link" data-nav="video" href="index.html#video" data-i18n="nav.video">ভিডিও</a>
+        <a class="nav-link" data-nav="share" aria-current="page" href="share.html" data-i18n="nav.share">প্রজেক্ট</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="sky">
+      <div class="wrap page-hero">
+        <p class="crumbs"><a href="index.html" data-i18n="nav.home">প্রথম পাতা</a> / <span data-i18n="sh.h1">প্যাকেজ ও প্রজেক্ট</span></p>
+        <h1 class="display mt-3 text-4xl sm:text-5xl" data-i18n="sh.h1">প্যাকেজ ও প্রজেক্ট</h1>
+        <p class="mt-4 max-w-2xl text-night-muted" data-i18n="sh.lead">অন্যদের বানানো প্যাকেজ বসান, প্রজেক্ট দেখুন, আর নিজেরটা জমা দিন। এখানে কেবল যাচাই করে যোগ করা জিনিসই থাকে।</p>
+      </div>
+    </section>
+
+    <section class="wrap sec">
+      <label class="search max-w-xl">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="sh-search" type="search" placeholder="নাম, বিবরণ বা লেখক দিয়ে খুঁজুন" aria-label="প্যাকেজ আর প্রজেক্ট খুঁজুন" data-i18n-attr="placeholder:sh.search;aria-label:sh.search" autocomplete="off">
+      </label>
+
+      <h2 class="section-title mt-10" id="projects" data-i18n="sh.projects">প্রজেক্ট</h2>
+      <p class="sh-state" id="projects-state" role="status">তালিকা আনা হচ্ছে…</p>
+      <ul class="sh-list" id="projects-list"></ul>
+
+      <h2 class="section-title mt-12" id="packages" data-i18n="sh.packages">প্যাকেজ</h2>
+      <p class="sh-state" id="packages-state" role="status">তালিকা আনা হচ্ছে…</p>
+      <ul class="sh-list" id="packages-list"></ul>
+      <noscript><p class="sh-state">তালিকা দেখতে জাভাস্ক্রিপ্ট চালু করুন।</p></noscript>
+    </section>
+
+    <section id="submit" class="sec sec-alt scroll-mt-20">
+      <div class="wrap">
+        <p class="eyebrow" data-i18n="sh.submit.eyebrow">জমা দিন</p>
+        <h2 class="section-title mt-1" data-i18n="sh.submit.title">নিজের কাজ তালিকায় তুলুন</h2>
+        <p class="lead mt-3" data-i18n="sh.submit.lead">জমা দেওয়া হয় GitHub এর ফর্মে, তাই GitHub অ্যাকাউন্ট লাগে। ফর্মে যা লিখবেন আর যে কোড দেবেন, সবাই দেখতে পাবে। পাসওয়ার্ড, ফোন নম্বর বা ঠিকানা দেবেন না।</p>
+        <div class="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-2">
+          <article class="dl-card">
+            <h3 class="text-lg font-semibold" data-i18n="sh.proj.t">প্রজেক্ট</h3>
+            <ol class="card-steps">
+              <li><span data-i18n="sh.proj.s1">প্রোগ্রামটি চালিয়ে দেখে নিন।</span></li>
+              <li><span data-i18n-html="sh.proj.s2">এই কমান্ডে আগে থেকে ভরা ফর্ম খোলে:</span></li>
+            </ol>
+            <div class="cmd"><code>josna শেয়ার --প্রদর্শনী খেলা.jn</code><button class="copy-btn" data-copy="josna শেয়ার --প্রদর্শনী খেলা.jn" data-i18n="ui.copy">কপি</button></div>
+            <ol class="card-steps" start="3" style="counter-reset: s 2">
+              <li><span data-i18n="sh.proj.s3">সব দেখে নিজে জমা দিন। যাচাইয়ের পরে তালিকায় আসবে।</span></li>
+            </ol>
+            <a class="btn mt-5 border border-line bg-page" href="https://github.com/jeyaulhoquebd/josna-pogramings/issues/new?template=new-project.yml" target="_blank" rel="noopener" data-i18n="sh.proj.btn">প্রজেক্টের ফর্ম খুলুন</a>
+          </article>
+          <article class="dl-card">
+            <h3 class="text-lg font-semibold" data-i18n="sh.pkg.t">প্যাকেজ</h3>
+            <ol class="card-steps">
+              <li><span data-i18n-html="sh.pkg.s1">ফোল্ডারে <code>.jn</code> ফাইল আর <code>josna.json</code> রাখুন (<a href="https://github.com/jeyaulhoquebd/josna-pogramings/blob/HEAD/website/packages/README.md" target="_blank" rel="noopener">নিয়ম</a>)।</span></li>
+              <li><span data-i18n-html="sh.pkg.s2">ফোল্ডারের ভিতরে চালান। যাচাই করে zip বানায় আর ফর্ম খোলে:</span></li>
+            </ol>
+            <div class="cmd"><code>josna package --জমা</code><button class="copy-btn" data-copy="josna package --জমা" data-i18n="ui.copy">কপি</button></div>
+            <ol class="card-steps" start="3" style="counter-reset: s 2">
+              <li><span data-i18n="sh.pkg.s3">ফর্মে zip ফাইলটি টেনে ছাড়ুন, তারপর নিজে জমা দিন।</span></li>
+            </ol>
+            <a class="btn mt-5 border border-line bg-page" href="https://github.com/jeyaulhoquebd/josna-pogramings/issues/new?template=new-package.yml" target="_blank" rel="noopener" data-i18n="sh.pkg.btn">প্যাকেজের ফর্ম খুলুন</a>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- পায়ের পট্টি: সব পাতায় একই (build.py বসায়) -->
+  <footer class="site-foot">
+    <div class="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <div class="min-w-0">
+        <a href="index.html" class="brand" aria-label="জোছনা">
+          <img src="assets/logo.svg" alt="" width="36" height="36">
+          <span class="brand-name">জোছনা<small>Josna</small></span>
+        </a>
+        <p class="mt-4 max-w-xs text-night-muted" data-i18n="foot.tag">বাংলা কিওয়ার্ডের প্রোগ্রামিং ভাষা — পাইথনের পুরো শক্তি, নিজের ভাষায়।</p>
+        <p class="maker mt-3 max-w-xs text-night-muted" data-i18n-html="foot.maker">জোছনা তৈরি করেছে <a href="https://josnatechnologiesltd.pages.dev/" target="_blank" rel="noopener">Josna Technologies Ltd</a></p>
+        <p class="mt-4 text-sm text-night-muted"><span data-i18n="foot.version">সংস্করণ</span> ১.১.১ · <span data-en="20 November 2026">২০ নভেম্বর ২০২৬</span></p>
+      </div>
+      <div>
+        <p class="foot-h" data-i18n="foot.start">শুরু করুন</p>
+        <ul class="foot-list">
+          <li><a href="download.html" data-i18n="nav.download">ডাউনলোড</a></li>
+          <li><a href="playground.html" data-i18n="nav.playground">খেলার মাঠ</a></li>
+          <li><a href="learn.html" data-i18n="nav.learn">শিখুন</a></li>
+          <li><a href="book.html" data-i18n="nav.book">বই</a></li>
+          <li><a href="share.html" data-i18n="foot.share">প্যাকেজ ও প্রজেক্ট</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-h" data-i18n="foot.tools">সরঞ্জাম</p>
+        <ul class="foot-list">
+          <li><a href="https://marketplace.visualstudio.com/items?itemName=josna.josna-language" target="_blank" rel="noopener" data-i18n="foot.vscode">VS Code এক্সটেনশন</a></li>
+          <li><a href="download.html#dl-pip" data-i18n="foot.pip">পাইথন প্যাকেজ (pip)</a></li>
+          <li><a href="download.html#dl-board" data-i18n="foot.iot">Arduino ও ESP32</a></li>
+          <li><a href="download.html#notes" data-i18n="foot.notes">নতুন কী এল</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-h" data-i18n="foot.contact">যোগাযোগ</p>
+        <ul class="foot-list">
+          <li><a href="mailto:jeyaulhoque7654@gmail.com" data-i18n="foot.email">ইমেইল করুন</a></li>
+          <li><a href="https://jeyaulhoque.pages.dev/" target="_blank" rel="noopener" data-i18n="foot.dev">ডেভেলপার</a></li>
+          <li><a href="download.html#faq" data-i18n="foot.faq">প্রশ্নোত্তর</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-white/10">
+      <div class="wrap flex flex-wrap items-center justify-between gap-3 py-6 text-sm text-night-muted">
+        <p>© ২০২৬ <span data-i18n="foot.copy">জোছনা · MIT লাইসেন্স · বিনামূল্যে ও ওপেন সোর্স</span></p>
+        <p class="flex flex-wrap gap-3" aria-label="ভাষা / Language">
+          <a href="?lang=bn" data-setlang="bn" lang="bn">বাংলা</a>
+          <a href="?lang=en" data-setlang="en" lang="en">English</a>
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-night px-4 py-2 text-sm text-night-ink opacity-0 transition" role="status" aria-live="polite"></div>
+  <script src="assets/i18n.js?v=95371a0c"></script>
+  <script src="assets/script.js?v=5a70b37e" defer></script>
+  <script src="assets/share.js?v=723bd265" defer></script>
+</body>
+</html>

@@ -40,67 +40,165 @@
         <article class="dl-card" id="dl-windows" data-os="windows">
           <span class="you" data-i18n="dl.you">আপনার জন্য</span>
           <div class="flex items-center gap-3"><span class="plat-ico" aria-hidden="true">⊞</span><h3 class="text-lg font-semibold">Windows</h3></div>
-          <p class="mt-3 flex-1 text-muted" data-i18n="dl.win.d">এক ক্লিকে ইনস্টলার: পাইথন না থাকলে নিজেই বসায়, সাথে জোছনা এডিটর আর VS Code এক্সটেনশন।</p>
-          <a class="btn mt-5 bg-accent text-accent-ink hover:brightness-105" href="downloads/{{FILE}}" download>{{FILE}} ({{SIZE}})</a>
-          <p class="mt-2 text-xs text-muted" data-i18n="dl.win.req">Windows 10/11, ৬৪-বিট · Administrator লাগে না</p>
+          <ol class="card-steps">
+            <li><span data-i18n-html="dl.win.s1">নিচের বোতাম থেকে ইনস্টলার নামান।</span></li>
+            <li><span data-i18n-html="dl.win.s2">ফাইলটি চালান। <b>Windows protected your PC</b> দেখালে <b>More info → Run anyway</b> চাপুন। নতুন সফটওয়্যারে Windows এটা দেখায়। চাইলে আগে <a href="#faq">SHA-256 মিলিয়ে নিন</a>।</span></li>
+            <li><span data-i18n-html="dl.win.s3"><b>"ইনস্টল করো"</b> চাপুন। পাইথন না থাকলে ইনস্টলার নিজেই নামিয়ে বসায়।</span></li>
+            <li><span data-i18n-html="dl.win.s4">ডেস্কটপের <b>জোছনা এডিটর</b> খুলুন, অথবা নতুন টার্মিনালে <code>josna ide</code> লিখুন।</span></li>
+          </ol>
+          <a class="btn mt-4 bg-accent text-accent-ink hover:brightness-105" href="downloads/{{FILE}}" download>{{FILE}} ({{SIZE}})</a>
+          <p class="card-note" data-i18n-html="dl.win.un"><b>সরাতে:</b> Settings → Apps → "জোছনা প্রোগ্রামিং ভাষা (Josna)" → Uninstall।</p>
+          <p class="card-note" data-i18n="dl.win.req">Windows 10/11, ৬৪-বিট · Administrator লাগে না</p>
         </article>
 
-        <article class="dl-card" id="dl-unix" data-os="unix">
+        <article class="dl-card" id="dl-mac" data-os="mac">
           <span class="you" data-i18n="dl.you">আপনার জন্য</span>
-          <div class="flex items-center gap-3"><span class="plat-ico" aria-hidden="true">⌘</span><h3 class="text-lg font-semibold">macOS · Linux</h3></div>
-          <p class="mt-3 flex-1 text-muted" data-i18n-html="dl.unix.d">টার্মিনালে এই একটা লাইন চালান। sudo লাগে না; জোছনা এডিটর অ্যাপের তালিকায় আসে, <code class="font-mono text-sm">.jn</code> ফাইল আইকন পায়।</p>
+          <div class="flex items-center gap-3"><span class="plat-ico" aria-hidden="true">⌘</span><h3 class="text-lg font-semibold">macOS</h3></div>
+          <ol class="card-steps">
+            <li><span data-i18n-html="dl.mac.s1">পাইথন ৩.৯ বা নতুন লাগে: <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">python.org</a> থেকে, অথবা <code>brew install python</code>।</span></li>
+            <li><span data-i18n-html="dl.unix.s2">টার্মিনালে এই লাইনটি চালান। sudo লাগে না।</span></li>
+          </ol>
           <div class="cmd"><code>curl -fsSL https://josna.pages.dev/install.sh | bash</code><button class="copy-btn" data-copy="curl -fsSL https://josna.pages.dev/install.sh | bash" data-i18n="ui.copy">কপি</button></div>
-          <p class="mt-2 text-xs text-muted"><span data-i18n="dl.unix.req">Ubuntu, Debian, Fedora, Arch, macOS ১২+ · পাইথন ৩.৯+ লাগে</span> · <a class="underline" href="install.sh" download data-i18n="dl.unix.sh">install.sh নামান</a></p>
+          <ol class="card-steps" start="3" style="counter-reset: s 2">
+            <li><span data-i18n-html="dl.mac.s3"><b>Josna Editor</b> অ্যাপ খুলুন, অথবা <code>josna ide</code> লিখুন। <code>josna</code> কমান্ড না পেলে ইনস্টলার যে <code>export</code> লাইনটি দেখায়, সেটি <code>~/.zshrc</code> এ যোগ করুন।</span></li>
+          </ol>
+          <p class="card-note" data-i18n-html="dl.unix.un"><b>সরাতে</b> (আপনার <code>.jn</code> ফাইল থেকে যায়):</p>
+          <div class="cmd"><code>curl -fsSL https://josna.pages.dev/uninstall.sh | bash</code><button class="copy-btn" data-copy="curl -fsSL https://josna.pages.dev/uninstall.sh | bash" data-i18n="ui.copy">কপি</button></div>
         </article>
 
-        <article class="dl-card" id="dl-mobile" data-os="mobile">
+        <article class="dl-card" id="dl-linux" data-os="linux">
           <span class="you" data-i18n="dl.you">আপনার জন্য</span>
-          <div class="flex items-center gap-3"><span class="plat-ico" aria-hidden="true">📱</span><h3 class="text-lg font-semibold" data-i18n="dl.mob.t">মোবাইল আর ট্যাবলেট</h3></div>
-          <p class="mt-3 flex-1 text-muted" data-i18n="dl.mob.d">Android বা iPhone এর ব্রাউজারেই জোছনা চলে। অ্যাপ হিসেবে হোম স্ক্রিনে রাখুন — একবার খোলার পর ইন্টারনেট ছাড়াও কোড চলে।</p>
-          <button id="pwa-install" class="btn mt-5 bg-accent text-accent-ink hover:brightness-105" type="button" hidden data-i18n="dl.mob.install">অ্যাপ হিসেবে ইনস্টল করুন</button>
-          <a class="btn mt-5 border border-line bg-page" href="playground.html"><span data-i18n="dl.mob.open">খেলার মাঠ খুলুন</span> →</a>
-          <p class="mt-2 text-xs text-muted" id="pwa-help" data-i18n="dl.mob.help">Android (Chrome): মেনু ⋮ → "অ্যাপ ইনস্টল করুন"। iPhone (Safari): শেয়ার ⬆ → "Add to Home Screen"।</p>
+          <div class="flex items-center gap-3"><span class="plat-ico" aria-hidden="true">🐧</span><h3 class="text-lg font-semibold">Linux</h3></div>
+          <ol class="card-steps">
+            <li><span data-i18n-html="dl.linux.s1">পাইথন ৩.৯ বা নতুন আর venv লাগে। Ubuntu/Debian: <code>sudo apt install python3 python3-venv</code></span></li>
+            <li><span data-i18n-html="dl.unix.s2">টার্মিনালে এই লাইনটি চালান। sudo লাগে না।</span></li>
+          </ol>
+          <div class="cmd"><code>curl -fsSL https://josna.pages.dev/install.sh | bash</code><button class="copy-btn" data-copy="curl -fsSL https://josna.pages.dev/install.sh | bash" data-i18n="ui.copy">কপি</button></div>
+          <ol class="card-steps" start="3" style="counter-reset: s 2">
+            <li><span data-i18n-html="dl.linux.s3">অ্যাপের তালিকা থেকে <b>জোছনা এডিটর</b> খুলুন, অথবা <code>josna ide</code> লিখুন। <code>josna</code> কমান্ড না পেলে ইনস্টলার যে <code>export</code> লাইনটি দেখায়, সেটি <code>~/.bashrc</code> এ যোগ করুন।</span></li>
+          </ol>
+          <p class="card-note" data-i18n-html="dl.unix.un"><b>সরাতে</b> (আপনার <code>.jn</code> ফাইল থেকে যায়):</p>
+          <div class="cmd"><code>curl -fsSL https://josna.pages.dev/uninstall.sh | bash</code><button class="copy-btn" data-copy="curl -fsSL https://josna.pages.dev/uninstall.sh | bash" data-i18n="ui.copy">কপি</button></div>
+          <p class="card-note"><a class="underline" href="install.sh" download data-i18n="dl.unix.sh">install.sh নামান</a></p>
+        </article>
+
+        <article class="dl-card" id="dl-android" data-os="android">
+          <span class="you" data-i18n="dl.you">আপনার জন্য</span>
+          <div class="flex items-center gap-3"><span class="plat-ico" aria-hidden="true">📱</span><h3 class="text-lg font-semibold">Android</h3></div>
+          <ol class="card-steps">
+            <li><span data-i18n-html="dl.and.s1">Chrome এ <a href="index.html">josna.pages.dev</a> খুলুন।</span></li>
+            <li><span data-i18n-html="dl.and.s2">মেনু ⋮ থেকে <b>"অ্যাপ ইনস্টল করুন"</b> (বা "হোম স্ক্রিনে যোগ করুন") চাপুন।</span></li>
+            <li><span data-i18n-html="dl.and.s3">ইন্টারনেট থাকতে খেলার মাঠে একবার কোড চালান। এরপর ইন্টারনেট ছাড়াও চলে।</span></li>
+          </ol>
+          <button id="pwa-install" class="btn mt-4 bg-accent text-accent-ink hover:brightness-105" type="button" hidden data-i18n="dl.mob.install">অ্যাপ হিসেবে ইনস্টল করুন</button>
+          <a class="btn mt-4 border border-line bg-page" href="playground.html"><span data-i18n="dl.mob.open">খেলার মাঠ খুলুন</span> →</a>
+          <p class="card-note" id="pwa-help" hidden></p>
+<!--if APK-->          <a class="btn mt-4 bg-accent text-accent-ink hover:brightness-105" href="downloads/{{APK_FILE}}" download data-i18n="dl.and.apk">Android অ্যাপ (APK) নামান</a>
+          <p class="card-note" data-i18n="dl.and.apknote">APK বসানোর সময় ফোন চাইলে "অজানা উৎস থেকে ইনস্টল" অনুমতি দিন।</p>
+<!--else-->          <p class="card-note" data-i18n-html="dl.and.noapk"><b>আলাদা Android অ্যাপ:</b> এর প্রকল্প <a href="https://github.com/jeyaulhoquebd/josna-pogramings/tree/HEAD/mobile" target="_blank" rel="noopener">রিপোজিটরির mobile ফোল্ডারে</a> তৈরি আছে। APK এখনো প্রকাশ করা হয়নি, তাই আপাতত ওয়েব অ্যাপটিই ব্যবহার করুন।</p>
+<!--endif-->        </article>
+
+        <article class="dl-card" id="dl-ios" data-os="ios">
+          <span class="you" data-i18n="dl.you">আপনার জন্য</span>
+          <div class="flex items-center gap-3"><span class="plat-ico" aria-hidden="true">🍎</span><h3 class="text-lg font-semibold">iPhone · iPad</h3></div>
+          <ol class="card-steps">
+            <li><span data-i18n-html="dl.ios.s1">Safari তে <a href="index.html">josna.pages.dev</a> খুলুন।</span></li>
+            <li><span data-i18n-html="dl.ios.s2"><b>শেয়ার</b> ⬆ বোতাম চাপুন।</span></li>
+            <li><span data-i18n-html="dl.ios.s3"><b>"হোম স্ক্রিনে যোগ করুন"</b> (Add to Home Screen) বেছে নিন।</span></li>
+            <li><span data-i18n-html="dl.and.s3">ইন্টারনেট থাকতে খেলার মাঠে একবার কোড চালান। এরপর ইন্টারনেট ছাড়াও চলে।</span></li>
+          </ol>
+          <p class="card-note" data-i18n="dl.ios.note">আলাদা অ্যাপ লাগে না। অনেক দিন ব্যবহার না করলে আইফোন জমা রাখা ফাইল মুছে দিতে পারে, তখন আবার ইন্টারনেট লাগবে।</p>
         </article>
 
         <article class="dl-card" id="dl-vscode">
           <div class="flex items-center gap-3"><span class="plat-ico" aria-hidden="true">{ }</span><h3 class="text-lg font-semibold"><span data-i18n="dl.vs.t">VS Code এক্সটেনশন</span> <span class="text-sm font-normal text-muted">{{EXT_VERSION}}</span></h3></div>
-          <p class="mt-3 flex-1 text-muted" data-i18n="dl.vs.d">রং, সাজেশন, লাল দাগে ভুল, ডিবাগার; পাইথন পেস্ট করলেই জোছনা, আর Arduino/ESP32/.exe বানানোর কমান্ড। যেকোনো সিস্টেমে।</p>
-          <a class="btn mt-5 bg-accent text-accent-ink hover:brightness-105" href="{{MARKETPLACE}}" target="_blank" rel="noopener" data-i18n="dl.vs.mk">VS Code Marketplace এ দেখুন</a>
+          <ol class="card-steps">
+            <li><span data-i18n-html="dl.vs.s1"><a href="{{MARKETPLACE}}" target="_blank" rel="noopener">Marketplace</a> থেকে Install চাপুন, অথবা নিচের কমান্ড চালান।</span></li>
+            <li><span data-i18n-html="dl.vs.s2">কোড চালাতে জোছনাও ইনস্টল থাকতে হবে। <code>.jn</code> ফাইল খুলে <b>F5</b> চাপুন।</span></li>
+          </ol>
+          <a class="btn mt-4 bg-accent text-accent-ink hover:brightness-105" href="{{MARKETPLACE}}" target="_blank" rel="noopener" data-i18n="dl.vs.mk">VS Code Marketplace এ দেখুন</a>
           <a class="btn mt-2 border border-line bg-page" href="vscode:extension/josna.josna-language" data-i18n="dl.vs.open">VS Code এ সরাসরি খুলুন</a>
           <div class="cmd"><code>code --install-extension josna.josna-language</code><button class="copy-btn" data-copy="code --install-extension josna.josna-language" data-i18n="ui.copy">কপি</button></div>
+          <p class="card-note"><b data-i18n="dl.vs.new">১.০ এ নতুন</b></p>
+          <ul class="notes notes-sm">
+            <li data-i18n="dl.vs.n1">পাশের প্যানেলে সহকারী: ইঙ্গিত, কোড বোঝাও, ভুল বোঝাও</li>
+            <li data-i18n="dl.vs.n2">লাল দাগে "ঠিক করে দাও" (Ctrl+.)</li>
+            <li data-i18n="dl.vs.n3">তৈরি নমুনা থেকে নতুন প্রজেক্ট, প্রোগ্রামের লিংক</li>
+            <li data-i18n="dl.vs.n4">পাঠ ও কোর্স, আর তিন ধাপের শুরুর গাইড</li>
+          </ul>
+          <p class="card-note" data-i18n="dl.vs.need">সহকারী, ঠিক করে দাও, নমুনা, লিংক আর কোর্সের জন্য সবচেয়ে নতুন জোছনা লাগে। এক্সটেনশন কোনো এআই চাবি রাখে না।</p>
         </article>
 
-        <article class="dl-card" id="dl-pip">
+        <article class="dl-card md:col-span-2 lg:col-span-3" id="dl-pip">
           <div class="flex items-center gap-3"><span class="plat-ico" aria-hidden="true">🐍</span><h3 class="text-lg font-semibold" data-i18n="dl.pip.t">পাইথন প্যাকেজ (pip)</h3></div>
-          <p class="mt-3 flex-1 text-muted" data-i18n-html="dl.pip.d">যেখানে পাইথন আছে সেখানেই: সার্ভার, Google Colab, Jupyter, Raspberry Pi। <code class="font-mono text-sm">[ai,fast]</code> দিলে এআই আর @দ্রুত এর লাইব্রেরিও আসে।</p>
-          <a class="btn mt-5 bg-accent text-accent-ink hover:brightness-105" href="downloads/{{WHEEL}}" download>{{WHEEL}} ({{WHEEL_SIZE}})</a>
-          <div class="cmd"><code>pip install "josna[ai,fast] @ https://josna.pages.dev/downloads/{{WHEEL}}"</code><button class="copy-btn" data-copy="pip install &quot;josna[ai,fast] @ https://josna.pages.dev/downloads/{{WHEEL}}&quot;" data-i18n="ui.copy">কপি</button></div>
-        </article>
-
-        <article class="dl-card" id="dl-board">
-          <div class="flex items-center gap-3"><span class="plat-ico" aria-hidden="true">🔌</span><h3 class="text-lg font-semibold">Arduino · ESP32 · Pico</h3></div>
-          <p class="mt-3 flex-1 text-muted" data-i18n="dl.iot.d">C/C++ এর বদলে বাংলায় IoT। Arduino Uno তে চলে C++ এ রূপান্তর হয়ে; ESP32/Pico তে MicroPython হয়ে।</p>
-          <div class="cmd"><code>josna build আলো.jn --arduino</code><button class="copy-btn" data-copy="josna build আলো.jn --arduino" data-i18n="ui.copy">কপি</button></div>
-          <div class="cmd"><code>josna build আলো.jn --micropython</code><button class="copy-btn" data-copy="josna build আলো.jn --micropython" data-i18n="ui.copy">কপি</button></div>
-          <p class="mt-2 text-xs text-muted" data-i18n-html="dl.iot.req">Arduino: Arduino IDE দিয়ে .ino খুলে ⬆; ESP32/Pico: Thonny বা <code class="font-mono">mpremote</code>।</p>
-        </article>
+          <p class="mt-3 text-muted" data-i18n-html="dl.pip.d">যেখানে পাইথন আছে সেখানেই: সার্ভার, Google Colab, Jupyter, Raspberry Pi। <code class="font-mono text-sm">[ai,fast]</code> দিলে এআই আর @দ্রুত এর লাইব্রেরিও আসে।</p>
+          <ol class="card-steps">
+            <li><span data-i18n-html="dl.pip.s1">পাইথন ৩.৯ বা নতুন আছে কিনা দেখুন: <code>python --version</code></span></li>
+            <li><span data-i18n-html="dl.pip.s2">এই লাইনটি চালান:</span></li>
+          </ol>
+          <div class="cmd"><code>{{PIP_CMD}}</code><button class="copy-btn" data-copy="{{PIP_CMD}}" data-i18n="ui.copy">কপি</button></div>
+          <ol class="card-steps" start="3" style="counter-reset: s 2">
+            <li><span data-i18n-html="dl.pip.s3">তারপর <code>josna ide</code>। সরাতে: <code>pip uninstall josna</code></span></li>
+          </ol>
+<!--if PYPI-->          <p class="card-note"><a class="underline" href="https://pypi.org/project/josna/" target="_blank" rel="noopener">pypi.org/project/josna</a></p>
+<!--else-->          <p class="card-note"><span data-i18n="dl.pip.file">ফাইলটি আলাদা নামাতে চাইলে:</span> <a class="underline" href="downloads/{{WHEEL}}" download>{{WHEEL}}</a> ({{WHEEL_SIZE}})</p>
+<!--endif-->        </article>
       </div>
       <p class="mt-6 text-sm text-muted" data-i18n-html="dl.exe">নিজের প্রোগ্রাম অন্যকে দিতে চান? <code class="font-mono">josna build খেলা.jn --exe</code> একটা <b class="text-ink">.exe</b> বানায়, যা পাইথন বা জোছনা ছাড়াই চলে।</p>
+
+      <!-- বোর্ড -->
+      <div id="dl-board" class="board">
+        <h2 class="section-title" data-i18n="dl.board.title">বোর্ডে চালান: কোড থেকে বাতি জ্বলা পর্যন্ত</h2>
+        <p class="lead mt-3" data-i18n-html="dl.board.lead">একই <code class="font-mono text-sm">.jn</code> ফাইল থেকে দুই রকম বোর্ডের কোড হয়। বোর্ড ছাড়াও আগে চালিয়ে দেখা যায়: <code class="font-mono text-sm">josna আলো.jn</code> চালালে "নকল বোর্ড" কী করত তা লিখে দেখায় (থামাতে Ctrl+C)।</p>
+        <pre class="new-code jn-code"><span class="c"># বোর্ডের বাতি টিপটিপ করবে</span>
+<span class="k">আমদানি</span> বোর্ড
+
+আলো = বোর্ড.এলইডি()
+
+<span class="k">যতক্ষণ</span> <span class="k">সত্য</span>:
+    আলো.উল্টাও()
+    বোর্ড.থামো_কিছুক্ষণ(<span class="n">০.৫</span>)</pre>
+        <div class="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <article class="dl-card" id="dl-arduino">
+          <div class="flex items-center gap-3"><span class="plat-ico" aria-hidden="true">∞</span><h3 class="text-lg font-semibold">Arduino (Uno, Nano…)</h3></div>
+          <ol class="card-steps">
+            <li><span data-i18n-html="dl.ard.s1">উপরের কোডটি <code>আলো.jn</code> নামে রাখুন।</span></li>
+            <li><span data-i18n-html="dl.ard.s2">C++ কোড বানান। ফাইল হবে <code>arduino/alo/alo.ino</code>।</span></li>
+          </ol>
+          <div class="cmd"><code>josna build আলো.jn --arduino</code><button class="copy-btn" data-copy="josna build আলো.jn --arduino" data-i18n="ui.copy">কপি</button></div>
+          <ol class="card-steps" start="3" style="counter-reset: s 2">
+            <li><span data-i18n-html="dl.ard.s3">Arduino IDE দিয়ে <code>alo.ino</code> খুলে ⬆ (Upload) চাপুন।</span></li>
+            <li><span data-i18n-html="dl.ard.s4"><code>arduino-cli</code> (সাথে <code>arduino:avr</code>) থাকলে এক লাইনেই বানিয়ে বোর্ডে তোলা যায়। <code>COM3</code> এর জায়গায় নিজের পোর্ট দিন; Linux এ সাধারণত <code>/dev/ttyACM0</code> বা <code>/dev/ttyUSB0</code>।</span></li>
+          </ol>
+          <div class="cmd"><code>josna build আলো.jn --arduino --বোর্ড arduino:avr:uno --পোর্ট COM3</code><button class="copy-btn" data-copy="josna build আলো.jn --arduino --বোর্ড arduino:avr:uno --পোর্ট COM3" data-i18n="ui.copy">কপি</button></div>
+          <p class="card-note" data-i18n="dl.ard.note">C++ এ রূপান্তরে জোছনার একটা অংশই চলে: সংখ্যা, লেখা, স্থির মাপের তালিকা, যদি, লুপ, কাজ আর বোর্ড, সেন্সর, মোটর মডিউল।</p>
+        </article>
+
+        <article class="dl-card" id="dl-esp">
+          <div class="flex items-center gap-3"><span class="plat-ico" aria-hidden="true">⚡</span><h3 class="text-lg font-semibold">ESP32 · Raspberry Pi Pico</h3></div>
+          <ol class="card-steps">
+            <li><span data-i18n-html="dl.esp.s1">বোর্ডে <a href="https://micropython.org/download/" target="_blank" rel="noopener">MicroPython</a> বসানো থাকতে হবে।</span></li>
+            <li><span data-i18n-html="dl.esp.s2">একই <code>আলো.jn</code> থেকে <code>micropython</code> ফোল্ডার বানান।</span></li>
+          </ol>
+          <div class="cmd"><code>josna build আলো.jn --micropython</code><button class="copy-btn" data-copy="josna build আলো.jn --micropython" data-i18n="ui.copy">কপি</button></div>
+          <ol class="card-steps" start="3" style="counter-reset: s 2">
+            <li><span data-i18n-html="dl.esp.s3">USB তারে বোর্ড লাগিয়ে <code>mpremote</code> বসান, তারপর ফোল্ডারের ভিতরে গিয়ে ফাইলগুলো বোর্ডে তুলুন।</span></li>
+          </ol>
+          <div class="cmd"><code>pip install mpremote</code><button class="copy-btn" data-copy="pip install mpremote" data-i18n="ui.copy">কপি</button></div>
+          <div class="cmd"><code>cd micropython</code><button class="copy-btn" data-copy="cd micropython" data-i18n="ui.copy">কপি</button></div>
+          <div class="cmd"><code>mpremote cp bord.py josna_mp.py main.py :</code><button class="copy-btn" data-copy="mpremote cp bord.py josna_mp.py main.py :" data-i18n="ui.copy">কপি</button></div>
+          <div class="cmd"><code>mpremote reset</code><button class="copy-btn" data-copy="mpremote reset" data-i18n="ui.copy">কপি</button></div>
+          <p class="card-note" data-i18n-html="dl.esp.note">পোর্ট বেছে দিতে হলে <code>mpremote connect COM5 …</code>। টার্মিনালের বদলে Thonny দিয়েও ফাইলগুলো বোর্ডে রাখা যায়। <code>main.py</code> বোর্ড চালু হলেই চলে।</p>
+        </article>
+        </div>
+      </div>
     </section>
 
-    <!-- Windows এ ইনস্টল -->
+    <!-- Windows ইনস্টলার কী করে -->
     <section id="install" class="sec sec-alt scroll-mt-20">
       <div class="wrap">
-        <p class="eyebrow">Windows</p>
-        <h2 class="section-title mt-1" data-i18n="dl.steps.title">চার ধাপে ইনস্টল</h2>
-        <ol class="steps mt-8">
-          <li><h3 data-i18n="dl.s1.t">ডাউনলোড করুন</h3><p data-i18n-html="dl.s1.d">উপরের বোতাম থেকে <code class="font-mono text-sm">{{FILE}}</code> নামান।</p></li>
-          <li><h3 data-i18n="dl.s2.t">ফাইলটি চালান</h3><p data-i18n-html="dl.s2.d">"Windows protected your PC" দেখালে <b>More info → Run anyway</b> চাপুন। নতুন সফটওয়্যারে Windows এটা দেখায়।</p></li>
-          <li><h3 data-i18n="dl.s3.t">"ইনস্টল করো" চাপুন</h3><p data-i18n="dl.s3.d">পাইথন না থাকলে ইনস্টলার নিজেই python.org থেকে নামিয়ে বসায়। শেষে জোছনা এডিটর খুলে যায়।</p></li>
-          <li><h3 data-i18n="dl.s4.t">শেখা শুরু করুন</h3><p data-i18n-html="dl.s4.d">ডেস্কটপের <b>জোছনা এডিটর</b> খুলুন, অথবা টার্মিনালে <code class="font-mono text-sm">josna ide</code> বা <code class="font-mono text-sm">josna শেখো</code>।</p></li>
-        </ol>
-        <div class="mt-6 rounded-2xl border border-line bg-page p-6">
-          <h3 class="font-semibold" data-i18n="dl.does.t">ইনস্টলার যা করে</h3>
+        <div class="rounded-2xl border border-line bg-page p-6">
+          <h2 class="font-semibold" data-i18n="dl.does.t">Windows ইনস্টলার যা করে</h2>
           <ul class="notes mt-4 sm:grid-cols-2">
             <li data-i18n="dl.does.1">দরকার হলে পাইথন ইনস্টল (ডিজিটাল স্বাক্ষর যাচাই করে)</li>
             <li data-i18n-html="dl.does.2">যেকোনো টার্মিনালে <code class="font-mono text-sm">josna</code> কমান্ড চালু</li>
@@ -125,6 +223,11 @@
             <tr><td class="py">josna ide</td><td class="ds" data-i18n="cmd.ide">জোছনা এডিটর খোলো (VS Code এর মতো)</td><td><button class="copy-btn" data-copy="josna ide" data-i18n="ui.copy">কপি</button></td></tr>
             <tr><td class="py">josna শেখো</td><td class="ds" data-i18n="cmd.learn">বাংলায় ১৫টি পাঠ</td><td><button class="copy-btn" data-copy="josna শেখো" data-i18n="ui.copy">কপি</button></td></tr>
             <tr><td class="py">josna অনুশীলন</td><td class="ds" data-i18n="cmd.practice">৩৫টি সমস্যা, নিজে থেকে যাচাই</td><td><button class="copy-btn" data-copy="josna অনুশীলন" data-i18n="ui.copy">কপি</button></td></tr>
+            <tr><td class="py">josna new আমার_খেলা --নমুনা খেলা</td><td class="ds" data-i18n="cmd.new">তৈরি নমুনা থেকে নতুন প্রজেক্ট (josna new --তালিকা)</td><td><button class="copy-btn" data-copy="josna new আমার_খেলা --নমুনা খেলা" data-i18n="ui.copy">কপি</button></td></tr>
+            <tr><td class="py">josna ঠিক_করো ভুল.jn</td><td class="ds" data-i18n="cmd.fix">সাধারণ ভুলের সমাধান দেখায়; --লেখো দিলে ফাইলে বসায়</td><td><button class="copy-btn" data-copy="josna ঠিক_করো ভুল.jn" data-i18n="ui.copy">কপি</button></td></tr>
+            <tr><td class="py">josna সহকারী "প্রশ্ন"</td><td class="ds" data-i18n="cmd.ai">এআই সহকারীকে প্রশ্ন (আগে চাবি বা Ollama ঠিক করতে হয়)</td><td><button class="copy-btn" data-copy="josna সহকারী &quot;প্রশ্ন&quot;" data-i18n="ui.copy">কপি</button></td></tr>
+            <tr><td class="py">josna কোর্স</td><td class="ds" data-i18n="cmd.course">ধাপে ধাপে কোর্স, শেষে সনদ</td><td><button class="copy-btn" data-copy="josna কোর্স" data-i18n="ui.copy">কপি</button></td></tr>
+            <tr><td class="py">josna প্রকাশ</td><td class="ds" data-i18n="cmd.publish">ওয়েবসাইট প্রকাশের জন্য তৈরি করো</td><td><button class="copy-btn" data-copy="josna প্রকাশ" data-i18n="ui.copy">কপি</button></td></tr>
             <tr><td class="py">josna convert ফাইল.py</td><td class="ds" data-i18n="cmd.convert">পাইথন কোড জোছনায় রূপান্তর</td><td><button class="copy-btn" data-copy="josna convert ফাইল.py" data-i18n="ui.copy">কপি</button></td></tr>
             <tr><td class="py">josna build আলো.jn --arduino</td><td class="ds" data-i18n="cmd.arduino">Arduino বোর্ডের জন্য C++</td><td><button class="copy-btn" data-copy="josna build আলো.jn --arduino" data-i18n="ui.copy">কপি</button></td></tr>
             <tr><td class="py">josna build খেলা.jn --exe</td><td class="ds" data-i18n="cmd.exe">পাইথন ছাড়াই চলে এমন .exe</td><td><button class="copy-btn" data-copy="josna build খেলা.jn --exe" data-i18n="ui.copy">কপি</button></td></tr>
@@ -138,8 +241,22 @@
     <!-- নতুন কী এল -->
     <section id="notes" class="sec sec-alt scroll-mt-20">
       <div class="wrap grid gap-10 lg:grid-cols-2">
+        <div class="min-w-0 lg:col-span-2">
+          <p class="eyebrow" data-i18n="dl.n12.eyebrow">নতুন কী: ১.২.০</p>
+          <h2 class="section-title mt-1" data-i18n="dl.n12.title">নতুনদের জন্য সহজ, আর বিনামূল্যের এআই</h2>
+          <ul class="notes mt-6 lg:grid-cols-2">
+            <li data-i18n-html="dl.n12.1"><b>বিনামূল্যের এআই সহকারী:</b> আগের কথা মনে রাখে, উত্তর আসতে আসতে দেখায়, ছবি নেয়, মুখে বলা আর পড়ে শোনানো যায়। Gemini, Groq বা OpenRouter এর ফ্রি চাবিতে, অথবা নিজের কম্পিউটারে Ollama দিয়ে চাবি ছাড়াই।</li>
+            <li data-i18n-html="dl.n12.2"><b>শুরু করা সহজ:</b> তিন ধাপের পরিচিতি, {{N_TEMPLATES}}টি তৈরি নমুনা, আর <code class="font-mono text-sm">josna ঠিক_করো</code> দিয়ে সাধারণ ভুল ঠিক।</li>
+            <li data-i18n-html="dl.n12.3"><b>ব্লক দিয়ে কোড:</b> জোছনা এডিটরে আর <a href="playground.html#blocks">খেলার মাঠে</a> ব্লক টেনে প্রোগ্রাম বানান।</li>
+            <li data-i18n-html="dl.n12.4"><b>শেখা আর পড়ানো:</b> <a href="learn.html#course">ধাপে ধাপে কোর্স ও সনদ</a>, আইসিটি অনুশীলন, আর শিক্ষকের ক্লাস।</li>
+            <li data-i18n-html="dl.n12.5"><b>ভাগ করা আর প্রকাশ:</b> প্রোগ্রামের লিংক, <code class="font-mono text-sm">josna প্রকাশ</code> দিয়ে ওয়েবসাইট, আর অনলাইন <a href="share.html">প্যাকেজ ও প্রজেক্ট</a> তালিকা।</li>
+            <li data-i18n-html="dl.n12.6"><b>এআই লাইব্রেরি:</b> ফ্রি চাবিতেও <code class="font-mono text-sm">এজেন্ট</code>, নতুন <code class="font-mono text-sm">কণ্ঠ</code> আর <code class="font-mono text-sm">ক্লড_কোড</code>।</li>
+            <li data-i18n-html="dl.n12.7"><b>VS Code এক্সটেনশন ১.০:</b> সহকারী প্যানেল, ঠিক করে দাও, নমুনা আর লিংক।</li>
+            <li data-i18n-html="dl.n12.8"><b>ফোনে:</b> খেলার মাঠ অ্যাপ হিসেবে রাখা যায়, লিংকও খোলে।</li>
+          </ul>
+        </div>
         <div class="min-w-0">
-          <p class="eyebrow"><span data-i18n="foot.version">সংস্করণ</span> {{VERSION}}</p>
+          <p class="eyebrow"><span data-i18n="foot.version">সংস্করণ</span> ১.১</p>
           <h2 class="section-title mt-1" data-i18n="dl.n11.title">IoT, নতুন লাইব্রেরি আর সহজ টাইপিং</h2>
           <ul class="notes mt-6">
             <li data-i18n-html="dl.n11.1"><b>C/C++ এর বদলে বাংলায় IoT:</b> <code class="font-mono text-sm">josna build --arduino</code>, আর নতুন মডিউল সেন্সর, মোটর, ওয়াইফাই (MQTT)।</li>
@@ -199,7 +316,9 @@
     });
     addEventListener("appinstalled", () => {
       const h = document.getElementById("pwa-help");
-      if (h) h.textContent = window.josnaT ? josnaT("dl.mob.done", "✓ জোছনা অ্যাপ হিসেবে ইনস্টল হয়েছে — হোম স্ক্রিন থেকে খুলুন।") : "✓";
+      if (!h) return;
+      h.textContent = window.josnaT ? josnaT("dl.mob.done", "✓ জোছনা অ্যাপ হিসেবে ইনস্টল হয়েছে — হোম স্ক্রিন থেকে খুলুন।") : "✓";
+      h.hidden = false;
     });
   </script>
 </body>

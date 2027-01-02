@@ -83,7 +83,10 @@
 
   // কোন সিস্টেম: ডাউনলোড পাতায় সেই কার্ড চিহ্নিত, বড় বোতামও সেই অনুযায়ী
   const ua = ((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "") + " " + navigator.userAgent;
-  const os = /android|iphone|ipad|ipod|mobile/i.test(ua) ? "mobile" : /win/i.test(ua) ? "windows" : /mac|linux|x11|cros/i.test(ua) ? "unix" : "";
+  // নতুন আইপ্যাড নিজেকে Mac বলে, তাই স্পর্শ-পর্দা দেখে আলাদা করা
+  const os = /android/i.test(ua) ? "android"
+    : /iphone|ipad|ipod/i.test(ua) || (/mac/i.test(ua) && navigator.maxTouchPoints > 1) ? "ios"
+    : /win/i.test(ua) ? "windows" : /mac/i.test(ua) ? "mac" : /linux|x11|cros/i.test(ua) ? "linux" : "";
   const card = os && document.querySelector(`.dl-card[data-os="${os}"]`);
   if (card) card.classList.add("is-you");
   const big = $("download-btn");
@@ -92,7 +95,7 @@
     if (!big || !label || !big.hasAttribute("data-os-href") || !os || os === "windows") return;
     big.removeAttribute("download");
     big.setAttribute("href", "#dl-" + os);
-    label.textContent = os === "unix" ? T("dl.unix.btn", "macOS / Linux এ ইনস্টল") : T("dl.mob.btn", "মোবাইলে জোছনা");
+    label.textContent = os === "mac" ? T("dl.mac.btn", "macOS এ ইনস্টল") : os === "linux" ? T("dl.linux.btn", "Linux এ ইনস্টল") : T("dl.mob.btn", "মোবাইলে জোছনা");
   }
   fitButton();
   document.addEventListener("josna:lang", fitButton);

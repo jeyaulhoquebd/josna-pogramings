@@ -1,0 +1,96 @@
+/* ১.২ এর নতুন অংশগুলোর রং-ঢং। styles.css এর মতোই রঙের চলক (--ink, --line…) ব্যবহার করে।
+   এটা হাতে লেখা সাধারণ CSS: Tailwind ছাড়াই বদলানো যায়। */
+
+.maker { font-size: .875rem; }
+.site-foot .maker a { color: rgb(var(--night-ink)); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ───────── ডাউনলোড পাতার কার্ড ───────── */
+.card-steps { counter-reset: s; list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+.card-steps li { counter-increment: s; position: relative; min-width: 0; padding-left: 34px; color: rgb(var(--muted)); font-size: .92rem; overflow-wrap: anywhere; }
+.card-steps li::before { content: counter(s); position: absolute; left: 0; top: .15em; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: rgb(var(--accent-soft)); color: rgb(var(--accent)); font-size: .8rem; font-weight: 600; }
+:lang(bn) .card-steps li::before { content: counter(s, bengali); }
+.card-steps b, .card-note b { color: rgb(var(--ink)); font-weight: 600; }
+.card-steps a, .card-note a { color: rgb(var(--ink)); text-decoration: underline; text-underline-offset: 2px; }
+.card-steps code, .card-note code { font-family: "JetBrains Mono", "Hind Siliguri", monospace; font-size: .84em; color: rgb(var(--ink)); }
+.card-note { margin-top: 12px; color: rgb(var(--muted)); font-size: .82rem; overflow-wrap: anywhere; }
+.card-note + .cmd { margin-top: 6px; }
+.notes-sm { margin-top: 6px; gap: 4px; font-size: .88rem; }
+.board { margin-top: 3.5rem; scroll-margin-top: 90px; }
+
+/* ───────── জোছনার কোড দেখানোর বাক্স (সব থিমে গাঢ়) ───────── */
+pre.jn-code { white-space: pre; tab-size: 4; max-width: 100%; margin-top: 1rem; overflow-x: auto; padding: 12px 16px; border-radius: 12px; background: #0a1430; color: #eef1fb; font-family: "JetBrains Mono", "Hind Siliguri", monospace; font-size: .875rem; line-height: 1.75; }
+pre.jn-code code { font: inherit; }
+
+/* ───────── খেলার মাঠ: ধরন বাছাই, লিংক আর ব্লক ───────── */
+.pg-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.seg { display: inline-flex; flex-wrap: wrap; padding: 3px; gap: 3px; border-radius: 12px; border: 1px solid rgb(var(--line)); background: rgb(var(--page)); }
+.seg button { min-height: 36px; padding: 4px 14px; border-radius: 9px; font-size: .9rem; font-weight: 600; color: rgb(var(--muted)); }
+.seg button[aria-pressed="true"] { background: rgb(var(--accent)); color: rgb(var(--accent-ink)); }
+.pg-share { min-height: 36px; font-weight: 600; color: rgb(var(--ink)); }
+.share-box { position: relative; margin-bottom: 12px; padding: 14px 48px 14px 14px; border-radius: 14px; border: 1px solid rgb(var(--accent)); background: rgb(var(--page)); }
+.share-row { display: flex; align-items: center; gap: 8px; }
+.share-row input { flex: 1; min-width: 0; padding: 7px 10px; border-radius: 8px; border: 1px solid rgb(var(--line)); background: rgb(var(--code)); color: rgb(var(--ink)); font-family: "JetBrains Mono", monospace; font-size: .8rem; }
+.share-box ul { margin-top: 8px; display: grid; gap: 4px; font-size: .85rem; color: rgb(var(--muted)); }
+.share-row[hidden] + ul { margin-top: 0; }
+.share-box li.warn { color: rgb(var(--ink)); }
+.share-box li.bad, .pg-notice.bad { color: rgb(var(--ink)); }
+.share-box li.warn::before, .share-box li.bad::before { content: "⚠ "; color: rgb(var(--accent)); }
+.share-close { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border-radius: 8px; color: rgb(var(--muted)); }
+.share-close:hover { color: rgb(var(--ink)); }
+.pg-notice { margin-bottom: 12px; padding: 10px 14px; border-radius: 12px; border: 1px solid rgb(var(--accent)); background: rgb(var(--accent-soft)); color: rgb(var(--ink)); font-weight: 600; }
+.pg-notice.bad { border-color: #d33030; background: rgb(var(--surface)); }
+.vsc .blocks-host { height: 70vh; min-height: 460px; max-height: 820px; }
+
+/* ব্লক-সম্পাদক (assets/blocks.css) এর রং: খেলার মাঠের জানালার মতো গাঢ়। টেনে নেওয়ার ভাসমান ব্লকও (.jb-float) এটাই পায়। */
+.jb { --bg: #1e1e1e; --side: #252526; --ink: #d4d4d4; --ink-strong: #ffffff; --muted: #9da5b4; --dim: #7c8597; --line: #3c3c3c; --line-soft: #333333;
+  --input: #313131; --hover: #2a2d2e; --tabs: #252526; --accent: #f2c14e; --focus: #007acc; --link: #6cb6ff; --err: #f14c4c;
+  --font-ui: "Hind Siliguri", "Nirmala UI", system-ui, sans-serif; --font-code: "JetBrains Mono", "Hind Siliguri", monospace; color-scheme: dark; }
+
+/* ───────── প্যাকেজ ও প্রজেক্ট ───────── */
+.sh-state { margin-top: 14px; padding: 18px; border-radius: 14px; border: 1px dashed rgb(var(--line)); color: rgb(var(--muted)); }
+.sh-list { display: grid; gap: 16px; margin-top: 18px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.sh-card { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 20px; border-radius: 16px; border: 1px solid rgb(var(--line)); background: rgb(var(--surface)); overflow-wrap: anywhere; }
+.sh-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+.sh-head h3 { font-weight: 600; font-size: 1.05rem; min-width: 0; }
+.sh-tag { padding: 1px 10px; border-radius: 999px; background: rgb(var(--accent-soft)); color: rgb(var(--accent)); font-size: .78rem; }
+.sh-about { color: rgb(var(--muted)); }
+.sh-by { font-size: .85rem; color: rgb(var(--muted)); }
+.sh-open { margin-top: auto; align-self: flex-start; padding: 8px 16px; border: 1px solid rgb(var(--line)); background: rgb(var(--page)); }
+
+/* ───────── প্রথম পাতার নতুন জিনিস ───────── */
+.new-grid { display: grid; gap: 16px; margin-top: 2.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.new-item { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 22px; border-radius: 18px; border: 1px solid rgb(var(--line)); background: rgb(var(--surface)); }
+.new-item h3 { font-weight: 600; font-size: 1.1rem; }
+.new-item p { color: rgb(var(--muted)); font-size: .93rem; }
+.new-item p code { font-family: "JetBrains Mono", "Hind Siliguri", monospace; font-size: .85em; color: rgb(var(--ink)); }
+.new-item .shot { width: 100%; height: auto; border-radius: 12px; border: 1px solid rgb(var(--line)); background: #1e1e1e; }
+.term { max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; padding: 12px 14px; border-radius: 12px; background: #0a1430; color: #eef1fb; font-family: "JetBrains Mono", "Hind Siliguri", monospace; font-size: .8rem; line-height: 1.8; }
+.term .p { color: #7a86aa; user-select: none; }
+.new-link { margin-top: auto; align-self: flex-start; font-weight: 600; color: rgb(var(--accent)); }
+.new-link:hover { text-decoration: underline; }
+
+/* ───────── শেখার পাতা: কোর্স আর আইসিটি ───────── */
+.course-grid { display: grid; gap: 32px; margin-top: 2.5rem; }
+@media (min-width: 1024px) { .course-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; } }
+.units { list-style: none; display: grid; gap: 8px; }
+.units details { border: 1px solid rgb(var(--line)); border-radius: 14px; background: rgb(var(--surface)); }
+.units summary { display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 14px; cursor: pointer; list-style: none; }
+.units summary::-webkit-details-marker { display: none; }
+.units .num { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: rgb(var(--accent-soft)); color: rgb(var(--accent)); font-family: "Tiro Bangla", serif; }
+.units .t { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.units .n { font-size: .82rem; color: rgb(var(--muted)); white-space: nowrap; }
+.units details ol { padding: 0 14px 12px 14px; display: grid; gap: 6px; list-style: none; }
+.units details ol li { display: flex; gap: 10px; align-items: baseline; min-width: 0; color: rgb(var(--muted)); font-size: .92rem; }
+.units .kind { flex: none; min-width: 5.5rem; text-align: center; padding: 0 8px; border-radius: 999px; border: 1px solid rgb(var(--line)); font-size: .74rem; }
+.units .kind-code { border-color: rgb(var(--accent)); color: rgb(var(--accent)); }
+.chapters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; list-style: none; }
+.chapters li { padding: 3px 12px; border-radius: 999px; border: 1px solid rgb(var(--line)); background: rgb(var(--page)); font-size: .86rem; }
+.chapters b { color: rgb(var(--accent)); font-weight: 600; margin-left: 4px; }
+#ict .card { padding: 20px; }
+
+/* আগের styles.css এ নেই এমন কয়েকটি সহায়ক ক্লাস (পুরো বিল্ডে Tailwind নিজেও বানায়) */
+.mt-12 { margin-top: 3rem; }
+.pt-16 { padding-top: 4rem; }
+.gap-x-5 { column-gap: 1.25rem; }
+@media (min-width: 768px) { .md\:col-span-2 { grid-column: span 2 / span 2; } }
+@media (min-width: 1024px) { .lg\:col-span-2 { grid-column: span 2 / span 2; } .lg\:col-span-3 { grid-column: span 3 / span 3; } }

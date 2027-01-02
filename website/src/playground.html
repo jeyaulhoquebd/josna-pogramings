@@ -40,6 +40,8 @@
 
           <!-- কাজের জায়গা -->
           <div class="min-w-0">
+            <p class="pg-notice bad" id="pg-notice" role="alert" hidden></p>
+            <p class="pg-notice warn" id="shared-note" role="status" data-i18n="pg.link.note" hidden>এই কোড অন্য কেউ পাঠিয়েছে, পড়ে নিয়ে চালান।</p>
             <div class="mb-4">
               <h2 class="font-display text-2xl leading-snug" id="ex-title">শুভেচ্ছা</h2>
               <p class="mt-1 text-muted" id="ex-desc"></p>
@@ -50,7 +52,23 @@
               <div class="knobs-grid" id="knob-list"></div>
             </div>
 
-            <div class="vsc" id="vsc">
+            <div class="pg-tools">
+              <div class="seg" role="group" aria-label="কোড লেখার ধরন" data-i18n-attr="aria-label:pg.mode.label">
+                <button type="button" id="mode-text" aria-pressed="true" data-i18n="pg.mode.text">লিখে কোড</button>
+                <button type="button" id="mode-blocks" aria-pressed="false" data-i18n="pg.mode.blocks">ব্লক দিয়ে কোড</button>
+              </div>
+              <button type="button" class="copy-btn pg-share" id="share" data-i18n="pg.share.make">লিংক বানাও</button>
+            </div>
+            <div class="share-box" id="share-box" hidden>
+              <div class="share-row" id="share-row">
+                <input id="share-link" readonly aria-label="প্রোগ্রামের লিংক" data-i18n-attr="aria-label:pg.share.label">
+                <button type="button" class="copy-btn" id="share-copy" data-copy="" data-i18n="ui.copy">কপি</button>
+              </div>
+              <ul id="share-notes" aria-live="polite"></ul>
+              <button type="button" class="share-close" id="share-close" aria-label="বন্ধ করুন" data-i18n-attr="aria-label:ui.close">✕</button>
+            </div>
+
+            <div class="vsc" id="vsc" data-blocks="assets/blocks.js?v={{BLOCKS_STAMP}}" data-blocks-css="assets/blocks.css?v={{BLOCKS_CSS_STAMP}}">
               <div class="vsc-tabs">
                 <div class="vsc-tab"><img src="assets/logo.svg" alt=""><span id="tab-name">হ্যালো.jn</span><span class="dirty" id="dirty" title="বদলানো হয়েছে"></span></div>
                 <div class="vsc-actions">
@@ -61,7 +79,8 @@
                   </button>
                 </div>
               </div>
-              <div class="editor">
+              <div class="blocks-host" id="blocks-host" hidden></div>
+              <div class="editor" id="editor-box">
                 <div class="gutter" id="gutter" aria-hidden="true"></div>
                 <div class="area" id="area">
                   <pre id="hl" aria-hidden="true"></pre>

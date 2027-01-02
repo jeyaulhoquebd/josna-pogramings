@@ -26,6 +26,7 @@
     <section class="wrap sec">
       <p class="eyebrow" data-i18n="learn.paths.eyebrow">শেখার পথ</p>
       <h2 class="section-title mt-1" data-i18n="learn.paths.title">কোথা থেকে শুরু করবেন</h2>
+      <p class="lead mt-3" data-i18n-html="learn.paths.course">একদম নতুন হলে <a class="underline" href="#course">ধাপে ধাপে কোর্স</a> দিয়ে শুরু করুন। পরীক্ষার্থীদের জন্য আছে <a class="underline" href="#ict">আইসিটি অনুশীলন</a>, আর শিক্ষকদের জন্য <a class="underline" href="#class">ক্লাস</a>।</p>
       <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <a class="path" href="index.html#video"><span class="lvl" data-i18n="learn.p1.l">১ · একদম নতুন</span><h3 data-i18n="learn.p1.t">৯ মিনিটের ভিডিও</h3><p data-i18n="learn.p1.d">ইনস্টল থেকে প্রথম কোড পর্যন্ত, দেখে দেখে।</p><span class="go" data-i18n="learn.go.watch">দেখুন →</span></a>
         <a class="path" href="playground.html"><span class="lvl" data-i18n="learn.p2.l">২ · ইনস্টল ছাড়া</span><h3 data-i18n="learn.p2.t">খেলার মাঠের উদাহরণ</h3><p data-i18n="learn.p2.d">ব্রাউজারে ধাপে ধাপে উদাহরণ — চালান, বদলান, বুঝে নিন।</p><span class="go" data-i18n="learn.go.try">চালিয়ে দেখুন →</span></a>
@@ -36,7 +37,79 @@
       </div>
     </section>
 
-    <div class="wrap pb-20 learn-grid">
+    <!-- ধাপে ধাপে কোর্স -->
+    <section id="course" class="sec sec-alt scroll-mt-20">
+      <div class="wrap">
+        <p class="eyebrow" data-i18n="learn.course.eyebrow">ধাপে ধাপে কোর্স</p>
+        <h2 class="section-title mt-1" data-i18n="learn.course.title">{{N_UNITS}}টি অধ্যায়, {{N_STEPS}}টি ধাপ, শেষে সনদ</h2>
+        <p class="lead mt-3" data-i18n="learn.course.lead">পড়া, প্রশ্ন আর কোড লেখার ধাপ। কোডের ধাপ জোছনা নিজে থেকে যাচাই করে। একদম নতুনদের জন্য, বাংলায়।</p>
+        <div class="course-grid">
+          <div class="min-w-0">
+            <h3 class="font-semibold" data-i18n="learn.course.how">কীভাবে শুরু করবেন</h3>
+            <ol class="card-steps"><li><span data-i18n-html="learn.course.s1"><a href="download.html">জোছনা ইনস্টল করুন</a>।</span></li><li><span data-i18n-html="learn.course.s2"><code>josna ide</code> চালিয়ে বাঁ পাশে <b>"কোর্স, আইসিটি ও ক্লাস"</b> খুলুন, অথবা টার্মিনালে পরের ধাপটি আনুন:</span></li></ol>
+            <div class="cmd"><code>josna কোর্স পরের</code><button class="copy-btn" data-copy="josna কোর্স পরের" data-i18n="ui.copy">কপি</button></div>
+            <ol class="card-steps" start="3" style="counter-reset: s 2"><li><span data-i18n-html="learn.course.s3">কোডের ধাপে জোছনা একটি ফাইল বানিয়ে দেয়। লেখা শেষে যাচাই করুন:</span></li></ol>
+            <div class="cmd"><code>josna কোর্স --যাচাই কোর্স/ধাপ_০২.jn</code><button class="copy-btn" data-copy="josna কোর্স --যাচাই কোর্স/ধাপ_০২.jn" data-i18n="ui.copy">কপি</button></div>
+            <ol class="card-steps" start="4" style="counter-reset: s 3"><li><span data-i18n-html="learn.course.s4">সব ধাপ শেষ হলে নিজের নামে সনদ বানান। এটি একটি HTML ফাইল, ব্রাউজারে খুলে ছাপানো বা PDF করা যায়।</span></li></ol>
+            <div class="cmd"><code>josna সনদ "আপনার নাম"</code><button class="copy-btn" data-copy="josna সনদ &quot;আপনার নাম&quot;" data-i18n="ui.copy">কপি</button></div>
+            <p class="card-note" data-i18n="learn.course.note">সনদটি জোছনার কোর্স শেষ করার স্মারক। এটি কোনো বোর্ড বা প্রতিষ্ঠানের স্বীকৃত সনদ নয়।</p>
+          </div>
+          <div class="min-w-0">
+            <ol class="units" aria-label="কোর্সের রূপরেখা" data-i18n-attr="aria-label:learn.course.outline">
+{{COURSE_UNITS}}
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- আইসিটি অনুশীলন -->
+    <section id="ict" class="wrap sec scroll-mt-20">
+      <p class="eyebrow" data-i18n="learn.ict.eyebrow">এসএসসি ও এইচএসসি</p>
+      <h2 class="section-title mt-1" data-i18n="learn.ict.title">আইসিটি অনুশীলন</h2>
+      <p class="lead mt-3" data-i18n="learn.ict.lead">{{N_ICT}}টি প্রশ্ন, বহুনির্বাচনি আর কোড লেখা। প্রশ্নগুলো অনুশীলনের জন্য লেখা, বোর্ডের প্রশ্ন নয়।</p>
+      <div class="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-2">
+{{ICT_CHAPTERS}}
+      </div>
+      <div class="mt-6 grid grid-cols-1 gap-x-5 md:grid-cols-2">
+        <div class="cmd"><code>josna আইসিটি</code><button class="copy-btn" data-copy="josna আইসিটি" data-i18n="ui.copy">কপি</button></div>
+        <div class="cmd"><code>josna আইসিটি ১</code><button class="copy-btn" data-copy="josna আইসিটি ১" data-i18n="ui.copy">কপি</button></div>
+        <div class="cmd"><code>josna আইসিটি ১ --উত্তর ক</code><button class="copy-btn" data-copy="josna আইসিটি ১ --উত্তর ক" data-i18n="ui.copy">কপি</button></div>
+        <div class="cmd"><code>josna আইসিটি পরীক্ষা এইচএসসি</code><button class="copy-btn" data-copy="josna আইসিটি পরীক্ষা এইচএসসি" data-i18n="ui.copy">কপি</button></div>
+      </div>
+      <p class="mt-4 text-sm text-muted" data-i18n="learn.ict.mock">শেষ কমান্ডটি ১০টি প্রশ্নের নমুনা পরীক্ষা নেয়। জোছনা এডিটরেও একই অনুশীলন আছে।</p>
+    </section>
+
+    <!-- শিক্ষকের ক্লাস -->
+    <section id="class" class="sec sec-alt scroll-mt-20">
+      <div class="wrap">
+        <p class="eyebrow" data-i18n="learn.class.eyebrow">শিক্ষকদের জন্য</p>
+        <h2 class="section-title mt-1" data-i18n="learn.class.title">ক্লাসে কাজ দিন, একসাথে যাচাই করুন</h2>
+        <p class="lead mt-3" data-i18n="learn.class.lead">সার্ভার বা অ্যাকাউন্ট লাগে না। ফাইল আদান-প্রদান হয় মেসেঞ্জার, পেনড্রাইভ বা ইমেইলে।</p>
+        <div class="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-3">
+          <article class="dl-card">
+            <h3 class="font-semibold" data-i18n="learn.class.t1">১. শিক্ষক কাজ বানান</h3>
+            <p class="card-note" data-i18n="learn.class.d1">অনুশীলনী, আইসিটি প্রশ্ন, কোর্সের ধাপ বা নিজের প্রশ্ন থেকে একটি .jnclass ফাইল হয়।</p>
+            <div class="cmd"><code>josna ক্লাস কাজ_বানাও --নাম "সপ্তাহ ১" --অনুশীলন ১,৩</code><button class="copy-btn" data-copy="josna ক্লাস কাজ_বানাও --নাম &quot;সপ্তাহ ১&quot; --অনুশীলন ১,৩" data-i18n="ui.copy">কপি</button></div>
+          </article>
+          <article class="dl-card">
+            <h3 class="font-semibold" data-i18n="learn.class.t2">২. ছাত্র কাজ করে</h3>
+            <p class="card-note" data-i18n="learn.class.d2">ফাইল খুললে নাম আর রোল চায়, তারপর কাজের ফোল্ডার বানায়। শেষে একটি জমা ফাইল (.jnsubmit) হয়।</p>
+            <div class="cmd"><code>josna ক্লাস খোলো সপ্তাহ_১.jnclass</code><button class="copy-btn" data-copy="josna ক্লাস খোলো সপ্তাহ_১.jnclass" data-i18n="ui.copy">কপি</button></div>
+            <div class="cmd"><code>josna ক্লাস যাচাই ক্লাস_সপ্তাহ_১_৫</code><button class="copy-btn" data-copy="josna ক্লাস যাচাই ক্লাস_সপ্তাহ_১_৫" data-i18n="ui.copy">কপি</button></div>
+            <div class="cmd"><code>josna ক্লাস জমা_ফাইল_বানাও ক্লাস_সপ্তাহ_১_৫</code><button class="copy-btn" data-copy="josna ক্লাস জমা_ফাইল_বানাও ক্লাস_সপ্তাহ_১_৫" data-i18n="ui.copy">কপি</button></div>
+          </article>
+          <article class="dl-card">
+            <h3 class="font-semibold" data-i18n="learn.class.t3">৩. শিক্ষক যাচাই করেন</h3>
+            <p class="card-note" data-i18n="learn.class.d3">সব জমা ফাইল একটি ফোল্ডারে রাখুন। নম্বরের তালিকা পাবেন CSV আর ছাপানোর মতো HTML এ।</p>
+            <div class="cmd"><code>josna ক্লাস দেখো জমা --কাজ সপ্তাহ_১.jnclass</code><button class="copy-btn" data-copy="josna ক্লাস দেখো জমা --কাজ সপ্তাহ_১.jnclass" data-i18n="ui.copy">কপি</button></div>
+          </article>
+        </div>
+        <p class="pg-notice bad mt-6" data-i18n="learn.class.warn">ছাত্রদের কোড শিক্ষকের কম্পিউটারেই চলে। জোছনা সন্দেহজনক কোড আটকে রাখে আর সময়ের সীমা দেয়, তবু এটি পুরোপুরি নিরাপদ স্যান্ডবক্স নয়। শুধু চেনা ছাত্রদের জমা চালান।</p>
+      </div>
+    </section>
+
+    <div class="wrap pb-20 pt-16 learn-grid">
       <nav class="toc-side" aria-label="এই পাতায়" data-i18n-attr="aria-label:learn.toc">
         <p class="mb-2 text-sm font-semibold" data-i18n="learn.toc">এই পাতায়</p>
         <a href="#tour" data-i18n="learn.tour.title">জোছনা ↔ পাইথন</a>
