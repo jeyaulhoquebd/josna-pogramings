@@ -54,7 +54,7 @@ android {
 
 // website/ এর পাতাগুলো অ্যাপের ভিতরে কপি হয় (assets/site/), যাতে ইন্টারনেট ছাড়াও খোলে
 def siteExcludes = ['book/**', 'downloads/**', 'src/**', 'build.py', 'sw.js', 'tailwind.config.js',
-                    'README.md', 'packages/README.md', '_headers', 'install.sh']
+                    'README.md', 'packages/README.md', '_headers', 'install.sh', 'uninstall.sh']
 
 abstract class CopySite extends DefaultTask {
     @InputFiles

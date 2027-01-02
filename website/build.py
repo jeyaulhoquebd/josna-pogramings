@@ -43,6 +43,7 @@ SITE = "https://josna.pages.dev/"
 
 # প্রকাশের সুইচ। পাতায় <!--if NAME--> … <!--else--> … <!--endif--> দিয়ে লেখা দুই রকম রূপের একটি বসে।
 PYPI = False  # PyPI তে `josna` তোলা হয়ে গেলে True: পাতায় `pip install josna` দেখাবে
+MARKET = False  # Marketplace এ এখনকার এক্সটেনশন উঠলে True: তার আগে .vsix ফাইলটি সাইট থেকেই নামে
 APK = False   # downloads/josna-<সংস্করণ>.apk রাখা হলে True: ডাউনলোড পাতায় APK বোতাম আসবে
 
 
@@ -199,10 +200,10 @@ def _mb(path: str) -> str:
 
 
 def extension_values() -> dict:
-    """VS Code এক্সটেনশন ওয়েবসাইট থেকে নামানো হয় না — Marketplace থেকে বসে; শুধু সংস্করণটা দেখানো।"""
+    """VS Code এক্সটেনশনের সংস্করণ, .vsix ফাইলের নাম আর Marketplace এর ঠিকানা।"""
     with open(os.path.join(ROOT, "editors", "vscode", "package.json"), encoding="utf-8") as fh:
         ext_ver = json.load(fh)["version"]
-    return {"EXT_VERSION": ext_ver.translate(BN_DIGITS),
+    return {"EXT_VERSION": ext_ver.translate(BN_DIGITS), "VSIX": f"josna-language-{ext_ver}.vsix",
             "MARKETPLACE": "https://marketplace.visualstudio.com/items?itemName=josna.josna-language"}
 
 
@@ -223,6 +224,8 @@ def build_release(ver: str) -> dict:
     wheel = glob.glob(os.path.join(downloads, f"josna-{ver}-*.whl"))[0]
     for old in glob.glob(os.path.join(downloads, "josna-language-*.vsix")):
         os.remove(old)
+    vsix = extension_values()["VSIX"]
+    shutil.copy2(os.path.join(ROOT, "editors", vsix), os.path.join(downloads, vsix))
     # Linux / macOS:  curl -fsSL https://josna.pages.dev/install.sh | bash
     with open(os.path.join(ROOT, "installer", "install.sh"), encoding="utf-8") as fh:
         script = fh.read().replace("__JOSNA_WHEEL_URL__", SITE + "downloads/" + os.path.basename(wheel))
@@ -484,7 +487,7 @@ def check_i18n(name: str, page: str, dicts: dict) -> None:
 
 def pick_switches(page: str) -> str:
     """<!--if PYPI--> এক রূপ <!--else--> অন্য রূপ <!--endif--> থেকে সুইচ দেখে একটি রাখা।"""
-    flags = {"PYPI": PYPI, "APK": APK}
+    flags = {"PYPI": PYPI, "APK": APK, "MARKET": MARKET}
 
     def pick(found):
         yes, _, no = found.group(2).partition("<!--else-->")

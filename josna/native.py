@@ -341,7 +341,9 @@ def build_micropython(main: str, out: str = "micropython") -> int:
     print(f"তৈরি হয়েছে: {display_path(out)}  ({files})")
     print("বোর্ডে তুলতে (USB তারে যুক্ত করে):")
     print(f"    pip install mpremote")
-    print(f"    mpremote cp {os.path.join(display_path(out), '*.py')} :")
+    # *.py লেখা যায় না: Windows এর টার্মিনাল আর mpremote কেউই তারকাচিহ্ন খোলে না
+    print(f'    cd "{display_path(out)}"')
+    print(f"    mpremote cp {' '.join(sorted(outputs) + ['josna_mp.py'])} :")
     print("    mpremote reset")
     print("অথবা Thonny এডিটর দিয়ে ফাইলগুলো বোর্ডে রাখুন। main.py বোর্ড চালু হলেই চলে।")
     return 0

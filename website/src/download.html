@@ -113,13 +113,17 @@
         <article class="dl-card" id="dl-vscode">
           <div class="flex items-center gap-3"><span class="plat-ico" aria-hidden="true">{ }</span><h3 class="text-lg font-semibold"><span data-i18n="dl.vs.t">VS Code এক্সটেনশন</span> <span class="text-sm font-normal text-muted">{{EXT_VERSION}}</span></h3></div>
           <ol class="card-steps">
-            <li><span data-i18n-html="dl.vs.s1"><a href="{{MARKETPLACE}}" target="_blank" rel="noopener">Marketplace</a> থেকে Install চাপুন, অথবা নিচের কমান্ড চালান।</span></li>
-            <li><span data-i18n-html="dl.vs.s2">কোড চালাতে জোছনাও ইনস্টল থাকতে হবে। <code>.jn</code> ফাইল খুলে <b>F5</b> চাপুন।</span></li>
+<!--if MARKET-->            <li><span data-i18n-html="dl.vs.s1"><a href="{{MARKETPLACE}}" target="_blank" rel="noopener">Marketplace</a> থেকে Install চাপুন, অথবা নিচের কমান্ড চালান।</span></li>
+<!--else-->            <li><span data-i18n-html="dl.vs.f1">নিচের বোতাম থেকে ফাইলটি নামান।</span></li>
+            <li><span data-i18n-html="dl.vs.f2">VS Code এ <b>Ctrl+Shift+P</b> চেপে <b>Extensions: Install from VSIX…</b> লিখুন, তারপর ফাইলটি দেখিয়ে দিন।</span></li>
+<!--endif-->            <li><span data-i18n-html="dl.vs.s2">কোড চালাতে জোছনাও ইনস্টল থাকতে হবে। <code>.jn</code> ফাইল খুলে <b>F5</b> চাপুন।</span></li>
           </ol>
-          <a class="btn mt-4 bg-accent text-accent-ink hover:brightness-105" href="{{MARKETPLACE}}" target="_blank" rel="noopener" data-i18n="dl.vs.mk">VS Code Marketplace এ দেখুন</a>
+<!--if MARKET-->          <a class="btn mt-4 bg-accent text-accent-ink hover:brightness-105" href="{{MARKETPLACE}}" target="_blank" rel="noopener" data-i18n="dl.vs.mk">VS Code Marketplace এ দেখুন</a>
           <a class="btn mt-2 border border-line bg-page" href="vscode:extension/josna.josna-language" data-i18n="dl.vs.open">VS Code এ সরাসরি খুলুন</a>
           <div class="cmd"><code>code --install-extension josna.josna-language</code><button class="copy-btn" data-copy="code --install-extension josna.josna-language" data-i18n="ui.copy">কপি</button></div>
-          <p class="card-note"><b data-i18n="dl.vs.new">১.০ এ নতুন</b></p>
+<!--else-->          <a class="btn mt-4 bg-accent text-accent-ink hover:brightness-105" href="downloads/{{VSIX}}" download>{{VSIX}}</a>
+          <p class="card-note" data-i18n-html="dl.vs.old"><a href="{{MARKETPLACE}}" target="_blank" rel="noopener">Marketplace</a> এ এখনো আগের সংস্করণ আছে, তাই নতুনটি এখান থেকে নিন।</p>
+<!--endif-->          <p class="card-note"><b data-i18n="dl.vs.new">১.০ এ নতুন</b></p>
           <ul class="notes notes-sm">
             <li data-i18n="dl.vs.n1">পাশের প্যানেলে সহকারী: ইঙ্গিত, কোড বোঝাও, ভুল বোঝাও</li>
             <li data-i18n="dl.vs.n2">লাল দাগে "ঠিক করে দাও" (Ctrl+.)</li>

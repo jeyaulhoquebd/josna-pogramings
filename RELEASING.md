@@ -139,7 +139,8 @@ $env:JOSNA_SIGN_COMMAND = "নিজের কমান্ড {file}"           
 
 ## VS Code Marketplace এ এক্সটেনশন হালনাগাদ
 
-ওয়েবসাইট এখন .vsix নামাতে দেয় না — ব্যবহারকারীরা Marketplace থেকে বসায়:
+Marketplace এ নতুন সংস্করণ না ওঠা পর্যন্ত ওয়েবসাইট থেকে .vsix নামে। ওঠার পরে `website/build.py` এ `MARKET = True` করুন।
+তখন ব্যবহারকারীরা Marketplace থেকে বসায়:
 https://marketplace.visualstudio.com/items?itemName=josna.josna-language
 
 নতুন সংস্করণ তুলতে (publisher `josna` এর Personal Access Token লাগে — এটা আপনার নিজের, কাউকে দেবেন না):
