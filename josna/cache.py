@@ -27,7 +27,9 @@ def cache_path(source_path: str) -> str:
     folder = os.path.join(os.path.dirname(source_path), "__pycache__")
     stem = os.path.splitext(os.path.basename(source_path))[0]
     tag = sys.implementation.cache_tag or "python"
-    return os.path.join(folder, f"{stem}.josna-{__version__}.{tag}.pyc")
+    # কঠোর ধরনের আলাদা ফাইল: নইলে দুই অবস্থায় পালা করে চালালে প্রতিবার আবার কম্পাইল হতো
+    mode = ".strict" if os.environ.get("JOSNA_STRICT_TYPES") else ""
+    return os.path.join(folder, f"{stem}.josna-{__version__}{mode}.{tag}.pyc")
 
 
 def _enabled() -> bool:

@@ -39,12 +39,14 @@ class JosnaConsole(code.InteractiveConsole):
         self.strict = self.strict or transform.wants_strict(source)
         if not (t.pipes or PIPE_MARK in py or "সমান্তরালে" in source or self.strict):
             return super().runsource(py, filename, symbol)
+        if not any(line.strip() and not line.lstrip().startswith("#") for line in py.splitlines()):
+            return super().runsource(py, filename, symbol)  # ফাঁকা লাইন বা শুধু মন্তব্য: বদলানোর কিছু নেই
         # জোছনার নিজস্ব নিয়ম (|>, সমান্তরালে, কঠোর ধরন): ফাইল চালানোর মতোই গাছে বদলে তারপর চালানো
         try:
             if self.compile(py, filename, symbol) is None:
                 return True  # লেখা এখনও শেষ হয়নি — পরের লাইনের অপেক্ষা
             tree = ast.parse(py, filename, symbol)
-            tree = transform.transform(tree, transform._pipe_positions(py, t.pipes), self.strict, filename)
+            tree = transform.transform(tree, transform._pipe_positions(py, t.pipes), self.strict, filename, py)
             compiled = compile(tree, filename, symbol, dont_inherit=True)
         except (OverflowError, SyntaxError, ValueError):
             self.showsyntaxerror(filename)

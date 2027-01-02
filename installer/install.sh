@@ -86,15 +86,19 @@ else
         *)
           WHEEL_DIR="$(mktemp -d)"
           WHEEL_FILE="$WHEEL_DIR/${WHEEL##*/}"
-          "$VENV/bin/python" - "$WHEEL" "$WHEEL_SHA" "$WHEEL_FILE" <<'PYEOF' || fail "নামানো প্যাকেজের SHA-256 মিলছে না (বা নামানো যায়নি) — বসানো হলো না।"
-import hashlib, sys, urllib.request
-url, want, dest = sys.argv[1:4]
-data = urllib.request.urlopen(url, timeout=120).read()
-if hashlib.sha256(data).hexdigest().lower() != want.strip().lower():
-    sys.exit(1)
-with open(dest, "wb") as fh:
-    fh.write(data)
-PYEOF
+          # curl/wget সিস্টেমের সার্টিফিকেট ব্যবহার করে; macOS এর python.org পাইথনে urllib প্রায়ই https
+          # যাচাই করতে পারে না, তাই পাইথন দিয়ে নামানো শুধু শেষ উপায়
+          if command -v curl >/dev/null 2>&1; then
+            curl -fsSL -o "$WHEEL_FILE" "$WHEEL" || fail "প্যাকেজ নামানো যায়নি: $WHEEL"
+          elif command -v wget >/dev/null 2>&1; then
+            wget -q -O "$WHEEL_FILE" "$WHEEL" || fail "প্যাকেজ নামানো যায়নি: $WHEEL"
+          else
+            "$VENV/bin/python" -c 'import sys, urllib.request; urllib.request.urlretrieve(sys.argv[1], sys.argv[2])' \
+              "$WHEEL" "$WHEEL_FILE" || fail "প্যাকেজ নামানো যায়নি: $WHEEL"
+          fi
+          GOT_SHA="$("$VENV/bin/python" -c 'import hashlib, sys; print(hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest())' "$WHEEL_FILE")"
+          WANT_SHA="$(printf '%s' "$WHEEL_SHA" | tr 'A-F' 'a-f')"
+          [ "$GOT_SHA" = "$WANT_SHA" ] || fail "নামানো প্যাকেজের SHA-256 মিলছে না — বসানো হলো না।"
           ok "প্যাকেজের SHA-256 মিলেছে"
           "$VENV/bin/python" -m pip install --quiet "$WHEEL_FILE$EXTRAS"
           rm -rf "$WHEEL_DIR"

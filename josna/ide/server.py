@@ -916,6 +916,8 @@ def main(args: list[str] | None = None) -> int:
         threading.Timer(0.3, open_window, args=(url,)).start()
     else:
         print(url, flush=True)
+        print("(এই ঠিকানা একবারই খোলা যায়। একই ট্যাবে পাতা আবার লোড করা চলে; অন্য ট্যাব বা ব্রাউজারে "
+              "খুলতে আবার josna ide চালান।)", flush=True)
 
     def watchdog():
         # কোনো জানালা না থাকলে (ping আসছে না) আর কিছু না চললে নিজে বন্ধ

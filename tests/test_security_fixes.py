@@ -207,6 +207,16 @@ class CompletionSafetyTest(unittest.TestCase):
         self.assertIn("নিরীহ_কাজ", members)
         self.assertFalse(os.path.exists(self.marker), "মডিউলটি চালানো হয়েছে")
 
+    def test_listing_submodules_does_not_import_the_parent(self):
+        from josna import complete
+        inner = os.path.join(self.tmp, "josna_test_evil_pkg", "ভাগ")
+        os.makedirs(inner)
+        for name in ("__init__.py", "পাতা.py"):
+            open(os.path.join(inner, name), "w").close()
+        self.assertEqual(complete._package_dirs("josna_test_evil_pkg.ভাগ"), [inner])
+        self.assertFalse(os.path.exists(self.marker), "প্যাকেজটি চালানো হয়েছে")
+        self.assertTrue(complete._package_dirs("xml.etree"))  # পাইথনের নিজের লাইব্রেরি আগের মতোই
+
     def test_untrusted_package_parent_is_not_imported(self):
         from josna import complete
         members = complete.module_members("josna_test_evil_pkg.ভিতরে", None)

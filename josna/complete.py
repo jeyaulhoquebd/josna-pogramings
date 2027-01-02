@@ -429,6 +429,22 @@ def _source_file(spec, name: str):
     return None
 
 
+def _package_dirs(package: str) -> list:
+    """`ক.খ` প্যাকেজের ফোল্ডারগুলো। পুরো নাম দিয়ে find_spec ডাকলে পাইথন `ক` কে আমদানি করে (চালায়);
+    ইনস্টল করা লাইব্রেরি না হলে তাই শুধু ফোল্ডার ধরে খোঁজা হয়।"""
+    top = importlib.util.find_spec(package.split(".")[0])
+    if top is None:
+        return []
+    if "." not in package:
+        return list(top.submodule_search_locations or [])
+    if _spec_trusted(top):
+        spec = importlib.util.find_spec(package)
+        return list(spec.submodule_search_locations or []) if spec else []
+    parts = package.split(".")[1:]
+    return [folder for folder in (os.path.join(base, *parts) for base in top.submodule_search_locations or [])
+            if os.path.isdir(folder)]
+
+
 def _imported_members(name: str):
     """ইনস্টল করা পাইথন লাইব্রেরির জিনিস (আমদানি করে দেখা)।"""
     if name in _module_cache:
@@ -760,9 +776,7 @@ def complete(source: str, line: int, col: int, path: str | None = None, trigger:
             members = module_members(package, path) or {}
             names = [k for k, v in members.items() if v[0] == K_MODULE]
             try:
-                spec = importlib.util.find_spec(package)
-                if spec and spec.submodule_search_locations:
-                    names += [x.name for x in pkgutil.iter_modules(spec.submodule_search_locations)]
+                names += [x.name for x in pkgutil.iter_modules(_package_dirs(package))]
             except Exception:  # noqa: BLE001
                 pass
         else:

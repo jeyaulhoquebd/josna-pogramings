@@ -212,5 +212,91 @@ class AssistantTest(unittest.TestCase):
             self.assertTrue(answer["note"])
 
 
+class SecondPassTest(unittest.TestCase):
+    """প্রথম দফার সংশোধনগুলো আবার পড়ে পাওয়া সমস্যা।"""
+
+    COMPOSE = ("শ্রেণী জোড়া:\n    কাজ __init__(নিজ, f):\n        নিজ.f = f\n"
+               "    কাজ __rshift__(নিজ, o):\n        ফেরত জোড়া(লাম্বডা x: o.f(নিজ.f(x)))\n"
+               "    কাজ __call__(নিজ, x):\n        ফেরত নিজ.f(x)\n"
+               "a = জোড়া(লাম্বডা x: x + ১)\nb = জোড়া(লাম্বডা x: x * ২)\n")
+
+    def test_repl_blank_and_comment_lines_with_strict_types(self):
+        text = ReplTest._session(self, ["# জোছনা: কঠোর_ধরন", "", "# শুধু মন্তব্য", "   ", "x = ৫", "x",
+                                        "# সমান্তরালে শব্দটা মন্তব্যে"])
+        self.assertNotIn("ত্রুটি", text)
+        self.assertNotIn("Error", text)
+        self.assertIn("৫", text)
+
+    def test_visarga_on_header_spread_over_lines(self):
+        from josna.typing_fix import normalize
+        source = "কাজ হিসাব(ক,\n          খ) -> পূর্ণসংখ্যাঃ\n    ফেরত ক + খ\nদেখাও(হিসাব(১, ২))\n"
+        self.assertEqual(run(normalize(source)[0]), "৩")
+        source = "ক = ৭\nখ = সত্য\nযদি ক > ৫ এবং \\\n   খঃ\n    দেখাও('হ্যাঁ')\n"
+        self.assertEqual(run(normalize(source)[0]), "হ্যাঁ")
+        # মানের ভিতরের বিসর্গ, কয়েক লাইনের তালিকাতেও, যেমন ছিল তেমন
+        source = "ক্রমশঃ = ৩\nফল = [১,\n  ক্রমশঃ\n]\n"
+        self.assertEqual(normalize(source)[0], source)
+
+    def test_pipe_into_parenthesised_operator_expression(self):
+        # নিজের অপারেটর দিয়ে জোড়া লাগানো কাজ: বন্ধনীর ভিতরে থাকলে এটা ভুল নয়
+        self.assertEqual(run(self.COMPOSE + "দেখাও(৫ |> (a >> b))"), "১২")
+        self.assertEqual(run(DOUBLE + "বিকল্প = কিছুনা\nদেখাও(৫ |> (বিকল্প অথবা দ্বিগুণ))"), "১০")
+        if sys.version_info >= (3, 12):  # f-লেখার ভিতরের অবস্থান পুরনো পাইথনে নির্ভরযোগ্য নয়
+            with self.assertRaises(SyntaxError) as ctx:
+                compile_source(DOUBLE + 'ক = ৫\nদেখাও(f"{ক |> দ্বিগুণ + ১}")', "<পরীক্ষা>")
+            self.assertIn("ডান পাশে", str(ctx.exception))
+
+    def test_self_documenting_fstring_shows_the_source(self):
+        self.assertEqual(run(DOUBLE + 'ক = ৫\nদেখাও(f"{ক |> দ্বিগুণ=}")'), "ক |> দ্বিগুণ=১০")
+        self.assertEqual(run('ক = ৫\nদেখাও(f"{ক=}")'), "ক=৫")
+
+    def test_parallel_loop_shared_counter_is_still_an_error(self):
+        loop = "প্রতিটি x মধ্যে [১, ২] সমান্তরালে:\n"
+        with self.assertRaises(SyntaxError) as ctx:
+            compile_source("মোট = ০\n" + loop + "    বৈশ্বিক মোট\n    মোট += x\n", "<পরীক্ষা>")
+        self.assertIn("জমানো যায় না", str(ctx.exception))
+
+    def test_parallel_loop_branches_and_other_bindings(self):
+        loop = "প্রতিটি x মধ্যে [১, ২] সমান্তরালে:\n"
+        # শর্তের ভিতরের (এখানে কখনও না চলা) পড়া নিয়ে আপত্তি নেই
+        self.assertEqual(run(loop + "    যদি x > ১০:\n        দেখাও(জ)\n    জ = x\nদেখাও('শেষ')"), "শেষ")
+        # আমদানি করা নাম আর `ধরো … হিসেবে e` ও লুপের নিজের চলক
+        self.assertEqual(run(loop + "    আমদানি math হিসেবে p\n    খ = p.sqrt(৪)\n    খ += ১\nদেখাও('ঠিক')"), "ঠিক")
+        self.assertEqual(run(loop + "    চেষ্টা:\n        ১ / ০\n    ধরো ZeroDivisionError হিসেবে e:\n"
+                                    "        গ = str(e)\nদেখাও('ঠিক')"), "ঠিক")
+
+    def test_alias_clash_needs_two_bindings_in_one_scope(self):
+        from josna import checker
+
+        def clashes(source):
+            return [p for p in checker.check_source(source, "<পরীক্ষা>") if p.code == "alias-clash"]
+
+        # নামযুক্ত আর্গুমেন্ট, শ্রেণীর কাজের নাম আর আলাদা কাজের চলক: সংঘর্ষ নয়
+        self.assertEqual(clashes("অবস্থান = ৫\nকাজ চ(**ক):\n    ফেরত ক\nদেখাও(চ(index=[অবস্থান]))\n"), [])
+        self.assertEqual(clashes("শ্রেণী থ:\n    কাজ যোগকরো(নিজ, x):\n        ফেরত x\nappend = ১\nদেখাও(append)\n"), [])
+        self.assertEqual(clashes("কাজ ক():\n    অবস্থান = ১\n    ফেরত অবস্থান\n"
+                                 "কাজ খ():\n    index = ২\n    ফেরত index\n"), [])
+        # একই কাজে প্যারামিটার আর চলক; একই ফাইলে দুটো কাজের নাম: সংঘর্ষ
+        found = clashes("কাজ ক(অবস্থান):\n    index = ২\n    ফেরত index + অবস্থান\n")
+        self.assertEqual([(p.line, p.col) for p in found], [(1, 6)])
+        self.assertEqual(len(clashes("কাজ অবস্থান():\n    ফেরত ১\nকাজ index():\n    ফেরত ২\n")), 1)
+
+    def test_build_header_with_form_feed_in_docstring(self):
+        import ast
+        from josna import builder
+        for source in ('"""ব্যাখ্যা\x0cআরও\nশেষ"""\nদেখাও(১)\n', '"""ক\u2028খ"""\nদেখাও(১)\n'):
+            tree = ast.parse(builder.to_python(source))
+            self.assertNotIn("josna", ast.get_docstring(tree))
+            self.assertIsInstance(tree.body[1], (ast.Import, ast.ImportFrom))
+
+    def test_strict_runs_use_their_own_cache_file(self):
+        from josna import cache
+        with mock.patch.dict(os.environ, {"JOSNA_STRICT_TYPES": ""}):
+            normal = cache.cache_path(os.path.join("ক", "খ.jn"))
+        with mock.patch.dict(os.environ, {"JOSNA_STRICT_TYPES": "1"}):
+            strict = cache.cache_path(os.path.join("ক", "খ.jn"))
+        self.assertNotEqual(normal, strict)
+
+
 if __name__ == "__main__":
     unittest.main()

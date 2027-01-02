@@ -14,6 +14,16 @@
   "engines": {
     "vscode": "^1.74.0"
   },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "অবিশ্বস্ত ফোল্ডারে সেই ফোল্ডারের নিজের সেটিং থেকে পাইথনের পথ নেওয়া হয় না — নইলে অচেনা প্রকল্প খুলে চালাতেই তার ঠিক করা প্রোগ্রাম চলে যেত।",
+      "restrictedConfigurations": [
+        "josna.pythonPath",
+        "josna.extraPythonPath"
+      ]
+    }
+  },
   "categories": [
     "Programming Languages",
     "Snippets",

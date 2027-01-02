@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import ast
 import linecache
+import re
 import unicodedata
 
 from .keywords import ALIASES, KEYWORDS, PHRASE_HEADS, PHRASE_MAX, PHRASES, normalize_word
@@ -83,6 +84,9 @@ def _fexpr_end(src: str, i: int) -> int:
     return n
 
 
+_SELF_DOC = re.compile(r"[^=!<>]=\s*$")  # {মান=} — শেষের একা `=`
+
+
 def _scan_string(src: str, i: int, prefix: str):
     """লেখা (string) পড়ে (রূপান্তরিত লেখা, শেষের অবস্থান) ফেরত দেয়।"""
     n = len(src)
@@ -108,7 +112,14 @@ def _scan_string(src: str, i: int, prefix: str):
                 j += 2
                 continue
             end = _fexpr_end(src, j + 1)
-            parts.append("{" + _Translator(src[j + 1:end], fexpr=True).run())
+            inner = src[j + 1:end]
+            sub = _Translator(inner, fexpr=True)
+            code = sub.run()
+            if sub.marked and _SELF_DOC.search(inner) and not any(c in inner for c in "\"'\\{}"):
+                # {ক |> চ=} নিজের লেখাটাও দেখায় — সেখানে ভিতরের চিহ্ন নয়, যা লেখা হয়েছিল সেটাই দেখানো
+                parts.append(inner + "{" + code.rstrip()[:-1] + "!r")
+            else:
+                parts.append("{" + code)
             j = end  # '}' টি পরের ধাপে সাধারণভাবে কপি হবে
             continue
         parts.append(c)
@@ -140,6 +151,7 @@ class _Translator:
         self.mark_pipes = mark_pipes  # সব |> কে নাম-চিহ্ন দিয়ে লেখা (নোটবুক)
         self._depth = 0               # fexpr: বন্ধনীর গভীরতা
         self._in_spec = False         # fexpr: `:` এর পরের ফরম্যাট-অংশে আছি ({ক:|>১০})
+        self.marked = False           # কোনো |> নাম-চিহ্ন হিসেবে লেখা হয়েছে
         # track=True হলে: উপনামের ব্যবহার (বাংলা শব্দ, পাইথন নাম, অবস্থান, ডটের পরে কিনা) আর
         # একই পাইথন নাম সরাসরি ইংরেজিতে লেখা হয়েছে কোথায় — দুটো একসাথে থাকলে সংঘর্ষ হয়
         self.alias_uses: list[tuple[str, str, int, bool]] = []
@@ -173,6 +185,7 @@ class _Translator:
                 if self._in_spec:
                     self.emit("|>", start, start + 2)  # {ক:|>১০} — ফরম্যাটের অংশ, পাইপলাইন নয়
                 elif self.fexpr or self.mark_pipes:
+                    self.marked = True
                     self.emit("|" + PIPE_MARK + "|", start, start + 2)
                 else:
                     self.pipes.append(self.out_len)
@@ -372,7 +385,7 @@ def to_python_tree(source: str, filename: str = "<জোছনা>", mode: str =
         return python, None
     tree = ast.parse(python, filename, mode)
     pipes = transform._pipe_positions(python, t.pipes)
-    return python, transform.transform(tree, pipes, transform.wants_strict(source), filename)
+    return python, transform.transform(tree, pipes, transform.wants_strict(source), filename, python)
 
 
 def translate_marked(source: str) -> str:

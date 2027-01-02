@@ -56,7 +56,8 @@ def _pipe_positions(python: str, offsets) -> set:
 
 
 class _Josna(ast.NodeTransformer):
-    def __init__(self, pipes: set, strict: bool, filename: str):
+    def __init__(self, pipes: set, strict: bool, filename: str, source: str | None = None):
+        self.lines = source.split("\n") if source is not None else None
         self.pipes = pipes
         self.strict = strict
         self.filename = filename
@@ -72,13 +73,31 @@ class _Josna(ast.NodeTransformer):
             return node  # `ক |চিহ্ন` — অর্ধেক; বাইরের `… | চ` এ গিয়ে পুরো হয়
         left = node.left
         if isinstance(left, ast.BinOp) and isinstance(left.op, ast.BitOr) and _is_pipe_mark(left.right):
-            return self._pipe_call(node, left.left, node.right)  # ক |চিহ্ন| চ
+            return self._pipe_call(node, left.left, node.right, left.right)  # ক |চিহ্ন| চ
         if self._is_pipe(node):
-            return self._pipe_call(node, node.left, node.right)
+            return self._pipe_call(node, node.left, node.right, node.left)
         return node
 
-    def _pipe_call(self, node, left, right):
-        if isinstance(right, _NOT_CALLABLE):
+    def _bare(self, before, right) -> bool:
+        """ডান পাশটা বন্ধনী ছাড়া লেখা কিনা। `ক |> চ + ১` প্রায় নিশ্চিত ভুল (মানে দাঁড়ায় ক |> (চ + ১)),
+        কিন্তু `ক |> (চ >> ছ)` ইচ্ছা করে লেখা — নিজের অপারেটর দিয়ে জোড়া লাগানো কাজ। নিশ্চিত না হলে মিথ্যা।
+        before: পাইপ-চিহ্নের ঠিক আগের নোড; তার শেষ থেকে ডান পাশের শুরু পর্যন্ত লেখাটা দেখা হয়।"""
+        if self.lines is None:
+            return False
+        try:
+            if before.end_lineno == right.lineno:
+                gap = self.lines[right.lineno - 1].encode("utf-8")[before.end_col_offset:right.col_offset]
+            else:
+                gap = (self.lines[before.end_lineno - 1].encode("utf-8")[before.end_col_offset:] + b"\n"
+                       + self.lines[right.lineno - 1].encode("utf-8")[:right.col_offset])
+        except (AttributeError, IndexError, TypeError):
+            return False
+        # শেষ `|` এর পরে ফাঁকা ছাড়া কিছু নেই → ডান পাশ বন্ধনী ছাড়াই শুরু
+        return b"|" in gap and not gap.rsplit(b"|", 1)[1].strip()
+
+    def _pipe_call(self, node, left, right, before):
+        if isinstance(right, _NOT_CALLABLE) or (
+                isinstance(right, _OPERATORS) and self._bare(before, right)):
             self._err(right, "|> এর ডান পাশে একটা কাজ থাকতে হবে, যেমন  ক |> দ্বিগুণ  বা  ক |> যোগ(৫)। "
                              "ফল নিয়ে আরও হিসাব করতে বন্ধনী দিন:  (ক |> দ্বিগুণ) + ১")
         if isinstance(right, ast.Call):
@@ -139,28 +158,44 @@ class _Josna(ast.NodeTransformer):
         """লুপের ভিতরে মান রাখা প্রতিটি নাম সেই ধাপের নিজস্ব চলক (লুপের ভিতরটা একটা আলাদা কাজ হয়ে চলে)।
         তাই বাইরের চলকে জমানো (মোট += ক, মোট = মোট + ক) কাজ করে না — চলার সময়ের দুর্বোধ্য
         UnboundLocalError এর বদলে এখানেই পরিষ্কার বার্তা। ভিতরেই শুরু করা চলক (মোট = ০ … মোট += ক) ঠিক আছে।"""
-        first = {}      # নাম → (প্রথম ব্যবহারের ধরন, নোড, ভিতরের লুপে কিনা)
+        first = {}      # নাম → (প্রথম ব্যবহারের ধরন, নোড, সবসময় চলে না এমন জায়গায় কিনা)
         stored = set()
         shared = set()  # বৈশ্বিক/অস্থানীয় বলে দেওয়া নাম: সত্যিই বাইরের চলক
+        augmented = {}  # নাম → প্রথম `+=` জাতীয় লাইন
         for stmt in node.body:
-            for sub, in_loop in _ordered(stmt):
+            for sub, maybe in _ordered(stmt):
+                bound = None  # Name ছাড়া অন্যভাবে বাঁধা নাম: আমদানি, `ধরো … হিসেবে e`, মিলাও এর ধরা নাম
                 if isinstance(sub, (ast.Global, ast.Nonlocal)):
                     shared.update(sub.names)
                 elif isinstance(sub, ast.AugAssign) and isinstance(sub.target, ast.Name):
-                    first.setdefault(sub.target.id, ("aug", sub, in_loop))
+                    augmented.setdefault(sub.target.id, sub)
+                    first.setdefault(sub.target.id, ("aug", sub, maybe))
                 elif isinstance(sub, ast.Name):
                     kind = "store" if isinstance(sub.ctx, ast.Store) else "load" if isinstance(sub.ctx, ast.Load) else "del"
-                    first.setdefault(sub.id, (kind, sub, in_loop))
+                    first.setdefault(sub.id, (kind, sub, maybe))
                     if kind == "store":
                         stored.add(sub.id)
+                elif isinstance(sub, ast.alias):
+                    bound = (sub.asname or sub.name).split(".")[0]
+                elif isinstance(sub, ast.ExceptHandler) or type(sub).__name__ in ("MatchAs", "MatchStar"):
+                    bound = sub.name
+                elif type(sub).__name__ == "MatchMapping":
+                    bound = sub.rest
+                if bound and bound != "*":
+                    first.setdefault(bound, ("store", sub, maybe))
+                    stored.add(bound)
         loop_vars = {n.id for n in ast.walk(node.target) if isinstance(n, ast.Name)}
-        for name, (kind, sub, in_loop) in first.items():
+        race = ("সমান্তরাল লুপে '{}' এ এভাবে জমানো যায় না (সব ধাপ একসাথে চলে, "
+                "তাই হিসাব গুলিয়ে যায়)। ফল রাখতে তালিকা.যোগকরো() ব্যবহার করুন, তারপর যোগফল()।")
+        for name in shared & set(augmented):
+            self._err(augmented[name], race.format(name))  # বাইরের চলকে একসাথে অনেক সুতো থেকে +=
+        for name, (kind, sub, maybe) in first.items():
             if name in shared or name in loop_vars:
                 continue
             if kind == "aug":
-                self._err(sub, f"সমান্তরাল লুপে '{name}' এ এভাবে জমানো যায় না (সব ধাপ একসাথে চলে, "
-                               f"তাই হিসাব গুলিয়ে যায়)। ফল রাখতে তালিকা.যোগকরো() ব্যবহার করুন, তারপর যোগফল()।")
-            if kind == "load" and name in stored and not in_loop:
+                self._err(sub, race.format(name))
+            # শর্তের ভিতরে (সবসময় চলে না) হলে ধরা হয় না: সেই পথে না গেলে প্রোগ্রামটা ঠিকই চলে
+            if kind == "load" and name in stored and not maybe:
                 self._err(sub, f"সমান্তরাল লুপের ভিতরে '{name}' এ নতুন মান রাখা হচ্ছে, তাই প্রতিটি ধাপে এটা আলাদা, "
                                f"নিজস্ব চলক: বাইরের '{name}' এর মান ভিতরে পাওয়া যায় না, ভিতরের বদলও বাইরে যায় না। "
                                f"ফল রাখতে তালিকা.যোগকরো() ব্যবহার করুন।")
@@ -205,9 +240,11 @@ class _Josna(ast.NodeTransformer):
         return node
 
 
-# |> এর ডান পাশে এগুলো থাকলে তা কাজ হতে পারে না (৫, "লেখা", [১, ২], ক + ১ …)
+# |> এর ডান পাশে এগুলো থাকলে তা কাজ হতে পারে না (৫, "লেখা", [১, ২] …)
 _NOT_CALLABLE = (ast.Constant, ast.JoinedStr, ast.List, ast.Tuple, ast.Set, ast.Dict, ast.ListComp,
-                 ast.SetComp, ast.DictComp, ast.GeneratorExp, ast.BinOp, ast.UnaryOp, ast.BoolOp, ast.Compare)
+                 ast.SetComp, ast.DictComp, ast.GeneratorExp)
+# এগুলো বন্ধনী ছাড়া থাকলে ভুল ধরা হয় (ক |> চ + ১); বন্ধনীর ভিতরে থাকলে নয় (ক |> (চ >> ছ))
+_OPERATORS = (ast.BinOp, ast.UnaryOp, ast.BoolOp, ast.Compare)
 _OWN_SCOPE = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda, ast.ListComp, ast.SetComp,
               ast.DictComp, ast.GeneratorExp)
 
@@ -216,22 +253,32 @@ def _is_pipe_mark(node) -> bool:
     return isinstance(node, ast.Name) and node.id == PIPE_MARK
 
 
-def _ordered(node, in_loop=False):
-    """(নোড, ভিতরের লুপে কিনা) — চলার ক্রমে: আগে মান, তারপর যেখানে সেটা রাখা হয়।
+def _ordered(node, maybe=False):
+    """(নোড, সবসময়-চলে-না কিনা) — চলার ক্রমে: আগে মান, তারপর যেখানে সেটা রাখা হয়।
+    "সবসময় চলে না": শর্ত, লুপ, চেষ্টা/ধরো বা মিলাও এর ভিতরের অংশ (একবারও না চলতে পারে, বা বারবার চলে)।
     ভিতরের কাজ/শ্রেণী/কম্প্রিহেনশন বাদ (ওদের নামগুলো ওদের নিজস্ব)।"""
     if isinstance(node, _OWN_SCOPE):
         return
-    yield node, in_loop
+    yield node, maybe
+    kind = type(node).__name__
     if isinstance(node, ast.Assign):
-        parts = [(node.value, in_loop)] + [(t, in_loop) for t in node.targets]
+        parts = [(node.value, maybe)] + [(t, maybe) for t in node.targets]
     elif isinstance(node, (ast.AnnAssign, ast.AugAssign, ast.NamedExpr)):
-        parts = [(n, in_loop) for n in (node.value, node.target) if n is not None]
+        parts = [(n, maybe) for n in (node.value, node.target) if n is not None]
     elif isinstance(node, (ast.For, ast.AsyncFor)):
-        parts = [(node.iter, in_loop)] + [(n, True) for n in [node.target] + node.body + node.orelse]
-    elif isinstance(node, ast.While):
+        parts = [(node.iter, maybe)] + [(n, True) for n in [node.target] + node.body + node.orelse]
+    elif isinstance(node, ast.If):
+        parts = [(node.test, maybe)] + [(n, True) for n in node.body + node.orelse]
+    elif isinstance(node, ast.IfExp):
+        parts = [(node.test, maybe), (node.body, True), (node.orelse, True)]
+    elif isinstance(node, ast.BoolOp):
+        parts = [(node.values[0], maybe)] + [(v, True) for v in node.values[1:]]
+    elif kind == "Match":
+        parts = [(node.subject, maybe)] + [(c, True) for c in node.cases]
+    elif isinstance(node, ast.While) or kind in ("Try", "TryStar"):
         parts = [(n, True) for n in ast.iter_child_nodes(node)]
     else:
-        parts = [(n, in_loop) for n in ast.iter_child_nodes(node)]
+        parts = [(n, maybe) for n in ast.iter_child_nodes(node)]
     for child, inner in parts:
         yield from _ordered(child, inner)
 
@@ -266,8 +313,9 @@ def _check_call(fn, owner, name, value, ann):
                           ast.Constant(_element_type(ann))], keywords=[])
 
 
-def transform(tree: ast.Module, pipes: set, strict: bool, filename: str) -> ast.Module:
-    tree = _Josna(pipes, strict, filename).visit(tree)
+def transform(tree: ast.Module, pipes: set, strict: bool, filename: str, source: str | None = None) -> ast.Module:
+    """source: গাছটা যে পাইথন লেখা থেকে (দিলে `ক |> চ + ১` এর মতো ভুল ধরা যায়)।"""
+    tree = _Josna(pipes, strict, filename, source).visit(tree)
     return ast.fix_missing_locations(tree)
 
 

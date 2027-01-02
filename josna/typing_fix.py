@@ -38,11 +38,20 @@ def _block_starters() -> frozenset:
     return _block_words
 
 
-def _visarga_is_colon(src: str, i: int) -> bool:
+def _continued(src: str, i: int) -> bool:
+    """i অবস্থানের নতুন-লাইনের ঠিক আগে `\\` আছে কিনা (বাক্য পরের লাইনে চলছে)।"""
+    k = i - 1
+    while k >= 0 and src[k] in " \t\r":
+        k -= 1
+    return k >= 0 and src[k] == "\\"
+
+
+def _visarga_is_colon(src: str, i: int, start: int | None = None) -> bool:
     """লাইনের শেষের বিসর্গ (পরে শুধু ফাঁকা বা মন্তব্য) যা আসলে কোলন — যেমন "যদি ক > ৫ঃ", "নাহলেঃ"।
 
     বিসর্গ বাংলা শব্দেরও শেষ অক্ষর হতে পারে (ক্রমশঃ, প্রায়শঃ)। তাই নামের গায়ে লাগা বিসর্গ শুধু তখনই
     কোলন, যখন লাইনটা ব্লক শুরু করে (যদি/নাহলে/প্রতিটি/কাজ …); নইলে `ফল = ক্রমশঃ` নষ্ট হয়ে যেত।
+    start: বাক্যটা যেখানে শুরু (বন্ধনী বা `\\` দিয়ে কয়েক লাইনে ছড়ালে আগের লাইনে); না দিলে এই লাইনের শুরু।
     """
     j = i + 1
     n = len(src)
@@ -56,7 +65,9 @@ def _visarga_is_colon(src: str, i: int) -> bool:
         k -= 1
     if k == i or not _is_ident_start(src[k]):
         return True  # বন্ধনী, সংখ্যা বা ফাঁকার পরে: নামের অংশ হতে পারে না
-    head = src[src.rfind("\n", 0, i) + 1:i].lstrip(" \t")
+    if start is None:
+        start = src.rfind("\n", 0, i) + 1
+    head = src[start:i].lstrip(" \t\r\n")
     m = 0
     while m < len(head) and _is_ident_part(head[m]):
         m += 1
@@ -70,6 +81,8 @@ def normalize(src: str):
     out = list(src)
     fixes = []
     i, n = 0, len(src)
+    depth = 0   # খোলা বন্ধনীর সংখ্যা
+    lstart = 0  # এখনকার বাক্য (logical line) কোথায় শুরু
     while i < n:
         ch = src[i]
         if ch == "#":
@@ -102,14 +115,20 @@ def normalize(src: str):
                         fixes.append((j, c, straight))
                     break
                 j += 1
-            i = j + 1
+            i = j if j < n and src[j] == "\n" else j + 1  # বন্ধ না হওয়া লেখা: নতুন-লাইনটা নিচে ধরা হবে
             continue
         if ch in _SIMPLE:
             out[i] = _SIMPLE[ch]
             fixes.append((i, ch, _SIMPLE[ch]))
-        elif ch == VISARGA and _visarga_is_colon(src, i):
+        elif ch == VISARGA and _visarga_is_colon(src, i, lstart):
             out[i] = ":"
             fixes.append((i, ch, ":"))
+        elif ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth = max(0, depth - 1)
+        elif ch == "\n" and depth == 0 and not _continued(src, i):
+            lstart = i + 1
         i += 1
     return ("".join(out), fixes) if fixes else (src, [])
 

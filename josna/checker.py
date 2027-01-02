@@ -15,6 +15,7 @@ import builtins
 import difflib
 import io
 import json
+import re
 import sys
 from dataclasses import asdict, dataclass
 
@@ -230,24 +231,78 @@ def _type_problems(tree, smap, path) -> list:
     return problems
 
 
-def _alias_clashes(smap, path) -> list:
-    """`অবস্থান = ৫` আর `index = ১০` একই ফাইলে: জোছনায় `অবস্থান` মানেই `index`, তাই দুটো একই চলক।
+_DEF_HEAD = re.compile(r"(?:async\s+)?(?:def|class)\s+")
+_AS = re.compile(r"\s+as\s+")
+_SCOPES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
 
-    ডটের পরের ব্যবহার (`তালিকা.অবস্থান(x)`) স্বাভাবিক, সেটা ধরা হয় না। বিশেষ নাম (`__শুরু__`)
-    আর `অভিভাবক` (super) দুই ভাষাতেই একই জিনিস, তাই সেগুলোও না।
-    """
-    problems, seen = [], set()
-    plain = getattr(smap, "plain_uses", {})
-    for word, py, start, after_dot in getattr(smap, "alias_uses", ()):
-        if after_dot or py in seen or py not in plain or py.startswith("__") or py == "super":
+
+def _scope_bindings(scope, smap):
+    """এই পরিসরে (ফাইল, কাজ বা শ্রেণী) সরাসরি বাঁধা নাম: (নাম, পাইথন লাইন, নামটার অক্ষর-কলাম)।"""
+    stack = list(ast.iter_child_nodes(scope))
+    while stack:
+        node = stack.pop()
+        if isinstance(node, _SCOPES):
+            col = smap.byte_col_to_char(node.lineno, node.col_offset)
+            head = _DEF_HEAD.match(smap.python_line(node.lineno), col)
+            yield node.name, node.lineno, head.end() if head else col
+            continue  # ভিতরটা আলাদা পরিসর
+        if isinstance(node, ast.Lambda):
             continue
-        seen.add(py)
-        line, col = smap.source_pos(start)
-        other, _ = smap.source_pos(plain[py])
-        msg = (f"'{word}' হলো '{py}' এর বাংলা নাম, তাই জোছনায় দুটো একই নাম। এই ফাইলে '{py}' ও আছে "
-               f"(লাইন {bn_num(other)}) — একটির মান অন্যটিকে বদলে দেবে। যেকোনো একটির নাম বদলান।")
-        ecol = _word_end(smap.source_line(line), col)
-        problems.append(Problem(path, line, "warning", msg, col, line, ecol, "alias-clash"))
+        if isinstance(node, ast.arg):
+            yield node.arg, node.lineno, smap.byte_col_to_char(node.lineno, node.col_offset)
+        elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+            yield node.id, node.lineno, smap.byte_col_to_char(node.lineno, node.col_offset)
+        elif isinstance(node, (ast.Import, ast.ImportFrom)):
+            for alias in node.names:  # আমদানি copy / আমদানি x হিসেবে copy
+                if alias.name == "*":
+                    continue
+                # পুরনো পাইথনে alias এর অবস্থান নেই: তখন লাইনের `import` শব্দটাই ধরা হয় (উপনাম নয়)
+                lineno = getattr(alias, "lineno", node.lineno)
+                col = smap.byte_col_to_char(lineno, getattr(alias, "col_offset", node.col_offset))
+                if alias.asname and hasattr(alias, "col_offset"):
+                    gap = _AS.match(smap.python_line(lineno), col + len(alias.name))
+                    col = gap.end() if gap else col
+                yield (alias.asname or alias.name).split(".")[0], lineno, col
+            continue
+        stack.extend(ast.iter_child_nodes(node))
+
+
+def _alias_clashes(smap, tree, path) -> list:
+    """`অবস্থান = ৫` আর `index = ১০` একই জায়গায়: জোছনায় `অবস্থান` মানেই `index`, তাই দুটো একই চলক।
+
+    শুধু তখনই ধরা হয়, যখন একই পরিসরে (একই ফাইল-স্তর, একই কাজ বা একই শ্রেণী) নামটা দুভাবেই *বাঁধা* হয়
+    — চলক, প্যারামিটার, কাজ বা শ্রেণীর নাম হিসেবে। ডটের পরের ব্যবহার (`তালিকা.অবস্থান(x)`), নামযুক্ত
+    আর্গুমেন্ট (`index=…`), আলাদা কাজের ভিতরের চলক — এগুলো সংঘর্ষ নয়। বিশেষ নাম (`__শুরু__`) আর
+    `অভিভাবক` (super) দুই ভাষাতেই একই জিনিস, তাই সেগুলোও না।
+    """
+    alias_at = {}  # (পাইথন লাইন, কলাম) → বাংলা শব্দ
+    for word, py, start, after_dot in getattr(smap, "alias_uses", ()):
+        if not (after_dot or py.startswith("__") or py == "super"):
+            alias_at[smap.to_python(*smap.source_pos(start))] = word
+    if not alias_at:
+        return []
+    targets = set(ALIASES.values())
+    problems = []
+    for scope in [tree] + [n for n in ast.walk(tree) if isinstance(n, _SCOPES)]:
+        found = {}  # পাইথন নাম → {"alias": (শব্দ, লাইন, কলাম), "plain": (None, লাইন, কলাম)}
+        for name, lineno, col in _scope_bindings(scope, smap):
+            if name not in targets:
+                continue
+            word = alias_at.get((lineno, col))
+            slot = found.setdefault(name, {})
+            kind = "alias" if word else "plain"
+            if kind not in slot or (lineno, col) < slot[kind][1:]:
+                slot[kind] = (word, lineno, col)
+        for py, slot in found.items():
+            if len(slot) < 2:
+                continue
+            word, pline, pcol = slot["alias"]
+            line, col = smap.to_source(pline, pcol)
+            other, _ = smap.to_source(*slot["plain"][1:])
+            msg = (f"'{word}' হলো '{py}' এর বাংলা নাম, তাই জোছনায় দুটো একই নাম। এখানে '{py}' ও আছে "
+                   f"(লাইন {bn_num(other)}) — একটির মান অন্যটিকে বদলে দেবে। যেকোনো একটির নাম বদলান।")
+            ecol = _word_end(smap.source_line(line), col)
+            problems.append(Problem(path, line, "warning", msg, col, line, ecol, "alias-clash"))
     return problems
 
 
@@ -283,7 +338,10 @@ def check_source(source: str, path: str) -> list:
         typed = _type_problems(tree, smap, path)
     except Exception:  # noqa: BLE001 — ধরনের পরীক্ষা না পারলেও বাকি পরীক্ষা চলবে
         typed = []
-    typed += _alias_clashes(smap, path)
+    try:
+        typed += _alias_clashes(smap, tree, path)
+    except Exception:  # noqa: BLE001 — এই সতর্কতা না পারলেও বাকি পরীক্ষা চলবে
+        pass
     if _has_star_import(tree):
         typed.sort(key=lambda p: (p.line, p.col))
         return typed

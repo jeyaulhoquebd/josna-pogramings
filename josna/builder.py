@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import ast
 import os
+import re
 import shutil
 import unicodedata
 
@@ -23,7 +24,8 @@ def to_python(source: str) -> str:
     """জোছনা সোর্স থেকে একা চলতে পারে এমন পাইথন সোর্স।"""
     from .translator import to_python_source
     text = to_python_source(source)
-    lines = text.splitlines(keepends=True)
+    # শুধু \n এ ভাগ (পার্সারের লাইন গোনার মতো): splitlines() লেখার ভিতরের \x0c, U+2028 এও ভাগ করে
+    lines = [part for part in re.split(r"(?<=\n)", text) if part]
     insert_at = 1 if lines and lines[0].startswith("#!") else 0
     # ফাইলের শুরুর ব্যাখ্যা-লেখা (docstring) আর `from __future__` এর পরে বসে। আগে বসালে docstring আর
     # docstring থাকে না (__doc__ হারিয়ে যায়), আর __future__ সবার আগে না থাকলে পাইথন ফাইলটা চালায়ই না।
