@@ -127,6 +127,15 @@ class PracticeTest(TempHome):
             bad = self.write(f"b{number}.jn", starter_text(ex))
             self.assertFalse(all(r["ok"] for r in grade(bad, ex)), number)
 
+    def test_ending_alone_is_not_enough(self):
+        from josna.practice import find, grade, load
+        ex = find(load(), 3)  # জোড় না বিজোড়
+        always = self.write("odd.jn", 'ক = ইনপুট("সংখ্যা: ")\nদেখাও("বিজোড়")\n')
+        self.assertFalse(all(r["ok"] for r in grade(always, ex)))
+        labelled = self.write("label.jn", 'ক = পূর্ণসংখ্যা(ইনপুট("সংখ্যা: "))\n'
+                              'দেখাও("উত্তর:", "জোড়" যদি ক % ২ == ০ নাহলে "বিজোড়")\n')
+        self.assertTrue(all(r["ok"] for r in grade(labelled, ex)), grade(labelled, ex))
+
     def test_infinite_loop_times_out(self):
         from josna import practice
         ex = practice.find(practice.load(), 9)

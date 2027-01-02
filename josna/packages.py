@@ -144,13 +144,16 @@ def _allowed_url(url: str) -> bool:
     return parts.scheme == "http" and host in ("localhost", "127.0.0.1", "::1")
 
 
-class _SafeRedirect(urllib.request.HTTPRedirectHandler):
-    """https ঠিকানা যেন পথে সাধারণ http তে ঘুরিয়ে দেওয়া না যায়।"""
+def _opener():
+    """urllib.request ভারী, তাই শুধু নামানোর সময় আনা হয়। https ঠিকানা যেন পথে সাধারণ http তে ঘুরিয়ে দেওয়া না যায়।"""
+    
+    class SafeRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            if not _allowed_url(newurl):
+                raise PackageError("ঠিকানাটি অনিরাপদ (https নয়) জায়গায় পাঠাচ্ছে, তাই নামানো হলো না।")
+            return super().redirect_request(req, fp, code, msg, headers, newurl)
 
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        if not _allowed_url(newurl):
-            raise PackageError("ঠিকানাটি অনিরাপদ (https নয়) জায়গায় পাঠাচ্ছে, তাই নামানো হলো না।")
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
+    return urllib.request.build_opener(SafeRedirect)
 
 
 def _split_hash(spec: str):
@@ -167,8 +170,10 @@ def _split_hash(spec: str):
 def _download(url: str) -> bytes:
     if not _allowed_url(url):
         raise PackageError("শুধু https:// ঠিকানা থেকে নামানো যায়।")
-    req = urllib.request.Request(url, headers={"User-Agent": "josna-package-installer"})
-    opener = urllib.request.build_opener(_SafeRedirect)
+    from urllib.request import Request  # ভারী, তাই দেরিতে
+
+    req = Request(url, headers={"User-Agent": "josna-package-installer"})
+    opener = _opener()
     try:
         with opener.open(req, timeout=60) as r:
             data = r.read(MAX_DOWNLOAD + 1)
