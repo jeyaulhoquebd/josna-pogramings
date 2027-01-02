@@ -1,0 +1,152 @@
+/* ব্লক দিয়ে কোড। .jb অংশটা blocks.js এর (ওয়েবসাইটেও লাগে, তাই app.css এর রং না থাকলেও চলে),
+   #jb-app আর .jbx- অংশ শুধু এডিটরের। */
+
+.jb {
+  --jb-bg: var(--bg, #ffffff); --jb-side: var(--side, #f3f3f3); --jb-ink: var(--ink, #2b2b2b); --jb-muted: var(--muted, #616161);
+  --jb-line: var(--line, #d4d4d4); --jb-input: var(--input, #ffffff); --jb-focus: var(--accent, #a8690f); --jb-danger: var(--err, #d33030);
+  position: relative; display: flex; width: 100%; height: 100%; min-height: 0;
+  font: 14px/1.5 var(--font-ui, "Segoe UI", "Nirmala UI", "Noto Sans Bengali", system-ui, sans-serif);
+  color: var(--jb-ink); background: var(--jb-bg);
+}
+.jb *, .jb *::before, .jb *::after { box-sizing: border-box; }
+.jb button, .jb input, .jb select { font: inherit; line-height: 1.5; }
+.jb button { cursor: pointer; }
+.jb button:disabled { opacity: .45; cursor: default; }
+.jb button:focus-visible, .jb input:focus-visible, .jb select:focus-visible, .jb .jb-item:focus-visible { outline: 3px solid var(--jb-focus); outline-offset: 2px; }
+
+/* ── তাক (বাঁ পাশ) ── */
+.jb-side { width: 290px; max-width: 45%; flex: none; display: flex; flex-direction: column; min-height: 0; background: var(--jb-side); border-right: 1px solid var(--jb-line); }
+.jb-cats { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 8px; border-bottom: 1px solid var(--jb-line); flex: none; }
+.jb-cat { display: flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 8px; border: 1px solid var(--jb-line); border-radius: 10px; background: var(--jb-bg); color: var(--jb-ink); text-align: left; }
+.jb-cat::before { content: ""; width: 12px; height: 12px; flex: none; border-radius: 4px; background: var(--jb-c); }
+.jb-cat[aria-selected="true"] { background: var(--jb-c); border-color: var(--jb-c); color: #fff; font-weight: 600; }
+.jb-cat[aria-selected="true"]::before { background: #fff; }
+.jb-pal { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 12px 10px 30px; }
+.jb-item { flex: none; max-width: 100%; border-radius: 10px; cursor: grab; }
+.jb-item > .jb-b { min-width: 120px; }
+.jb-item .jb-row { min-height: 32px; }
+
+/* ── কাজের জায়গা ── */
+.jb-main { position: relative; flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.jb-bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 10px; border-bottom: 1px solid var(--jb-line); flex: none; }
+.jb-tool { min-height: 36px; padding: 0 14px; border: 1px solid var(--jb-line); border-radius: 8px; background: var(--jb-input); color: var(--jb-ink); }
+.jb-primary { background: var(--focus, #0060c0); border-color: transparent; color: #fff; }
+.jb-canvas { flex: 1; min-height: 0; overflow: auto; padding: 16px 16px 90px; overscroll-behavior: contain; }
+.jb-canvas > .jb-stack { min-width: max-content; min-height: 100%; }
+.jb-canvas > .jb-stack > .jb-empty { max-width: 420px; margin-top: 10px; padding: 26px 20px; text-align: center; white-space: normal; }
+.jb-note { flex: none; padding: 6px 12px; border-top: 1px solid var(--jb-line); background: var(--jb-side); }
+.jb-note:empty { display: none; }
+.jb-bin { display: none; position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); padding: 12px 24px; border: 2px dashed var(--jb-danger); border-radius: 14px; background: var(--jb-side); white-space: nowrap; z-index: 2; }
+.jb-drag .jb-bin { display: block; }
+.jb-bin.jb-over { background: var(--jb-danger); color: #fff; border-style: solid; }
+.jb-side.jb-over { box-shadow: inset 0 0 0 3px var(--jb-danger); }
+
+/* ── ব্লক ── */
+.jb-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.jb-b { color: #fff; background: var(--jb-c); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.jb-stmt { position: relative; min-width: 170px; padding: 4px 8px; border-radius: 10px; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .22), inset 0 1px 0 rgba(255, 255, 255, .22); }
+.jb-canvas .jb-stmt, .jb-canvas .jb-val { cursor: grab; }
+.jb-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 38px; }
+.jb-canvas .jb-row { flex-wrap: nowrap; }
+.jb-val { display: inline-flex; vertical-align: middle; padding: 1px 8px; border: 2px solid rgba(255, 255, 255, .6); border-radius: 22px; }
+.jb-val.jb-bool { border-radius: 8px; border-style: double; border-width: 4px; }
+.jb-val > .jb-row { min-height: 36px; }
+.jb-t { white-space: nowrap; font-weight: 600; }
+.jb-param { font-weight: 400; opacity: .9; }
+.jb-grip { display: grid; place-items: center; min-width: 22px; align-self: stretch; cursor: grab; opacity: .75; touch-action: none; }
+@media (pointer: coarse) { .jb-grip { min-width: 36px; } }
+.jb-slot { display: inline-flex; align-items: center; min-height: 36px; border-radius: 10px; }
+.jb-in, .jb-sel { min-height: 36px; height: 36px; border: 1px solid rgba(0, 0, 0, .25); border-radius: 9px; background: #fff; color: #1c1c1c; }
+.jb-in { padding: 0 9px; min-width: 36px; user-select: text; -webkit-user-select: text; }
+.jb-in::placeholder { color: #767676; }
+.jb-slot-bool > .jb-in { border-radius: 4px; border-style: dashed; }
+.jb-sel { padding: 0 4px; max-width: 220px; cursor: pointer; }
+.jb-sel option { background: #fff; color: #1c1c1c; }
+.jb-chip { display: inline-block; min-width: 30px; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; padding: 1px 9px; border-radius: 8px; background: rgba(255, 255, 255, .93); color: #1c1c1c; }
+.jb-pick::after { content: " ▾"; color: #666; }
+.jb-slot-bool > .jb-chip { border-radius: 4px; }
+.jb-count { display: inline-flex; gap: 3px; }
+.jb-mini { min-width: 36px; min-height: 36px; padding: 0 8px; border: 0; border-radius: 9px; background: rgba(0, 0, 0, .24); color: #fff; white-space: nowrap; }
+.jb-mini:hover { background: rgba(0, 0, 0, .4); }
+.jb-b button:focus-visible { outline-color: #fff; }
+.jb-mouth { margin: 2px 0 2px 16px; padding: 4px; border-radius: 8px; background: var(--jb-bg); color: var(--jb-ink); min-width: 150px; }
+.jb-empty { padding: 5px 14px; border: 2px dashed var(--jb-line); border-radius: 8px; color: var(--jb-muted); white-space: nowrap; }
+.jb-end { height: 8px; }
+.jb-item .jb-end { height: 12px; margin-left: 16px; border-top: 4px solid rgba(255, 255, 255, .45); }
+.jb-foot { gap: 8px; }
+.jb-code { max-width: 520px; margin: 2px 0 4px; padding: 6px 10px; overflow: auto; border-radius: 6px; background: rgba(0, 0, 0, .3); font: 13px/1.7 var(--font-code, Consolas, "Nirmala UI", "Noto Sans Bengali", monospace); white-space: pre; }
+.jb-remark { font-style: italic; opacity: .9; white-space: nowrap; }
+
+/* বাছাই করা ব্লকেই কেবল নকল আর মোছার বোতাম, নইলে ভিড় হয় */
+.jb-tools { display: none; gap: 3px; margin-left: 6px; }
+.jb-sel-on > .jb-row > .jb-tools { display: inline-flex; }
+.jb-canvas .jb-b:focus { outline: none; }
+.jb-canvas .jb-sel-on { outline: 2px solid var(--jb-focus); outline-offset: 1px; }
+.jb-canvas .jb-b:focus-visible { outline: 3px solid var(--jb-focus); outline-offset: 1px; }
+
+/* সমস্যা, ভুল আর দেখানোর দাগ */
+.jb-msg { margin: 2px 0 3px; padding: 2px 10px; width: fit-content; max-width: 380px; border-radius: 6px; background: #fff1b8; color: #4d3800; font-size: 12.5px; }
+.jb-msg:empty { display: none; }
+.jb-stmt.jb-bad { box-shadow: 0 0 0 2px #ffcf33, inset 0 -3px 0 rgba(0, 0, 0, .22); }
+.jb-val.jb-bad { border-color: #ffcf33; border-style: dashed; border-width: 2px; }
+.jb-canvas .jb-err { outline: 4px solid var(--jb-danger); outline-offset: 2px; }
+.jb-canvas .jb-found { outline: 4px solid var(--link, #006ab1); outline-offset: 2px; }
+
+/* ── টানার সময় ── */
+.jb-dragging { opacity: .35; }
+.jb-drag, .jb-drag * { cursor: grabbing !important; }
+.jb-slot.jb-over { outline: 3px solid #ffd54a; outline-offset: 2px; }
+.jb.jb-float { position: fixed; z-index: 200; display: block; width: auto; height: auto; background: none; pointer-events: none; opacity: .92; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .45)); }
+.jb.jb-float .jb-tools, .jb.jb-float .jb-msg { display: none; }
+.jb-mark { position: fixed; z-index: 200; height: 6px; border-radius: 3px; background: #ffd54a; box-shadow: 0 0 0 1px rgba(0, 0, 0, .55); pointer-events: none; }
+
+/* নতুন চলকের নাম চাওয়ার ছোট জানালা */
+.jb-ask { position: absolute; inset: 0; z-index: 50; display: grid; place-items: start center; padding-top: 12%; background: rgba(0, 0, 0, .4); }
+.jb-ask-box { width: min(340px, 92%); padding: 16px; display: grid; gap: 10px; border: 1px solid var(--jb-line); border-radius: 12px; background: var(--jb-side); box-shadow: 0 16px 40px rgba(0, 0, 0, .35); }
+.jb-ask-title { font-weight: 600; }
+.jb-ask-box .jb-in { width: 100% !important; border-color: var(--jb-line); }
+.jb-ask-row { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* ── সরু জায়গা (ফোন): উপরে প্রোগ্রাম, নিচে তাক ── */
+.jb.jb-narrow { flex-direction: column-reverse; }
+.jb-narrow .jb-side { width: 100%; max-width: none; height: 46%; border-right: 0; border-top: 1px solid var(--jb-line); }
+.jb-narrow .jb-cats { display: flex; overflow-x: auto; padding: 5px 6px; }
+.jb-narrow .jb-cats::-webkit-scrollbar { height: 4px; }
+.jb-narrow .jb-cat { flex: none; }
+.jb-narrow .jb-pal { padding: 8px 8px 16px; gap: 8px; }
+.jb-narrow .jb-bar { padding: 4px 6px; }
+.jb-narrow .jb-canvas { padding: 10px 8px 70px; }
+.jb-narrow .jb-mouth { margin-left: 10px; }
+
+/* ── এডিটরের পাতা ── */
+#editor-group { position: relative; }
+#jb-app { position: absolute; inset: 0; z-index: 15; display: flex; flex-direction: column; min-height: 0; background: var(--bg); font: 14px/1.5 var(--font-ui); }
+.jbx-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 5px 10px; flex: none; background: var(--tabs); border-bottom: 1px solid var(--line); }
+.jbx-btn { min-height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--input); color: var(--ink); font: inherit; cursor: pointer; }
+.jbx-btn:hover { filter: brightness(1.1); }
+.jbx-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.jbx-btn[aria-pressed="true"] { border-color: var(--focus); box-shadow: inset 0 0 0 1px var(--focus); }
+.jbx-run { background: #2e7d32; border-color: transparent; color: #fff; font-weight: 600; }
+.jbx-file { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.jbx-body { position: relative; flex: 1; min-height: 0; display: flex; }
+.jbx-host { flex: 1; min-width: 0; min-height: 0; }
+.jbx-code { width: 40%; max-width: 460px; flex: none; display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--line); background: var(--bg); }
+.jbx-code-head { display: flex; align-items: center; gap: 6px; padding: 5px 10px; flex: none; border-bottom: 1px solid var(--line-soft); }
+.jbx-code-head b { flex: 1; color: var(--ink-strong); }
+.jbx-code pre { flex: 1; min-height: 0; margin: 0; padding: 8px 0; overflow: auto; counter-reset: jbx; font: 14px/1.75 var(--font-code); color: var(--ink-strong); }
+.jbx-line { display: block; width: max-content; min-width: 100%; padding-right: 12px; white-space: pre; cursor: pointer; counter-increment: jbx; }
+.jbx-line::before { content: counter(jbx, bengali); display: inline-block; width: 42px; margin-right: 12px; text-align: right; color: var(--dim); user-select: none; }
+.jbx-line:hover { background: var(--hover); }
+.jbx-narrow .jbx-code { position: absolute; inset: 0; z-index: 60; width: auto; max-width: none; border-left: 0; }
+.jbx-narrow .jbx-bar { padding: 4px 6px; }
+.jbx-narrow .jbx-btn { padding: 0 9px; font-size: 13px; }
+.jbx-narrow .jbx-file { display: none; }
+.jbx-narrow .jbx-bar .jbx-btn:last-child { margin-left: auto; }
+
+/* ── পাশের তালিকা ── */
+.jbx-side { padding-bottom: 20px; line-height: 1.6; }
+.jbx-side p { margin: 4px 20px 12px; color: var(--muted); }
+.jbx-side > .btn { display: flex; margin: 0 20px 8px; min-height: 26px; line-height: 1.5; }
+.jbx-side h4 { margin: 16px 20px 4px; font-size: 12px; color: var(--muted); font-weight: 600; }
+.jbx-side > .lesson:focus-visible { outline: 1px solid var(--focus); outline-offset: -1px; }
+.jbx-side > .btn:focus-visible { outline: 2px solid var(--accent); }

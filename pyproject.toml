@@ -9,6 +9,7 @@ description = "জোছনা — বাংলায় লেখা যায�
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
+authors = [{ name = "Josna Technologies Ltd" }]
 keywords = ["bangla", "bengali", "programming-language", "transpiler", "education"]
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -25,7 +26,11 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://jeyaulhoque.pages.dev/"
+Homepage = "https://josna.pages.dev/"
+Download = "https://josna.pages.dev/download.html"
+Source = "https://github.com/jeyaulhoquebd/josna-pogramings"
+Issues = "https://github.com/jeyaulhoquebd/josna-pogramings/issues"
+"Josna Technologies Ltd" = "https://josnatechnologiesltd.pages.dev/"
 
 [project.optional-dependencies]
 ai = ["numpy", "scikit-learn"]
@@ -49,5 +54,5 @@ packages = ["josna", "josna.ide"]
 version = { attr = "josna._version.__version__" }
 
 [tool.setuptools.package-data]
-josna = ["stdlib/*.jn", "lessons/*.jn", "site/*", "exercises.json", "maps/*.json"]
+josna = ["stdlib/*.jn", "lessons/*.jn", "site/*", "*.json", "maps/*.json", "templates/**/*", "templates/**/.vscode/*"]
 "josna.ide" = ["static/*", "static/vs/**/*"]

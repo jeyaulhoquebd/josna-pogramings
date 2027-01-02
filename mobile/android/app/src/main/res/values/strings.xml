@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">জোছনা</string>
+    <string name="menu_open">ফাইল খুলুন</string>
+    <string name="menu_save">ফাইল সেভ করুন</string>
+    <string name="menu_share">কোডের লিংক শেয়ার করুন</string>
+    <string name="menu_playground">খেলার মাঠ</string>
+    <string name="menu_learn">পাঠ</string>
+    <string name="need_playground">আগে খেলার মাঠ খুলুন।</string>
+    <string name="saved">ফাইল সেভ হয়েছে।</string>
+    <string name="save_failed">ফাইল সেভ করা যায়নি। অন্য জায়গা বেছে আবার চেষ্টা করুন।</string>
+    <string name="open_failed">ফাইলটি খোলা যায়নি। UTF-8 এ লেখা, ১ MB এর ছোট .jn ফাইল বেছে নিন।</string>
+    <string name="replace_question">এখনকার কোড মুছে ফাইলের কোড বসবে। আগে সেভ না করলে বদলগুলো হারিয়ে যাবে।</string>
+    <string name="replace_yes">ফাইল খুলুন</string>
+    <string name="cancel">বাতিল</string>
+    <string name="bad_link">লিংকটি অসম্পূর্ণ বা নষ্ট। পুরো লিংকটি আবার কপি করে দিন।</string>
+    <string name="too_long">কোডটা লিংকের জন্য অনেক বড়। ফাইল সেভ করে পাঠান।</string>
+    <string name="has_key">কোডে API চাবির মতো লেখা আছে, তাই লিংক বানানো হলো না। চাবিটা সরিয়ে আবার চেষ্টা করুন।</string>
+    <string name="share_title">লিংক পাঠান</string>
+    <string name="no_app">এই লিংক খোলার মতো কোনো অ্যাপ নেই।</string>
+</resources>

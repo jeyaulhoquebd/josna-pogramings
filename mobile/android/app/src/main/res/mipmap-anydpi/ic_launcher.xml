@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- অ্যান্ড্রয়েড ৭ (adaptive icon নেই) এর জন্য -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="128"
+    android:viewportHeight="128">
+    <path android:fillColor="#172A5C"
+        android:pathData="M26,0 H102 A26,26 0 0 1 128,26 V102 A26,26 0 0 1 102,128 H26 A26,26 0 0 1 0,102 V26 A26,26 0 0 1 26,0 Z" />
+    <path android:fillColor="#F8C94C" android:pathData="M57.24,26.08 A40,40 0 1 0 98.33,77.44 A33,33 0 0 1 57.24,26.08 Z" />
+    <path android:fillColor="#FFF6D6" android:pathData="M88,29 Q88,44 103,44 Q88,44 88,59 Q88,44 73,44 Q88,44 88,29 Z" />
+</vector>

@@ -1,0 +1,43 @@
+/* শেয়ার আর প্রকাশের জানালা */
+.sh-back { position: fixed; inset: 0; z-index: 120; background: rgba(0, 0, 0, .35); display: grid; place-items: start center; padding: 7vh 12px 12px; }
+.sh-box { width: min(560px, 100%); max-height: 86vh; display: flex; flex-direction: column; background: var(--menu); color: var(--ink); border: 1px solid var(--menu-line); border-radius: 8px; box-shadow: 0 16px 40px var(--shadow); padding: 18px 20px 16px; }
+.sh-box h3 { margin: 0 0 10px; font-size: 15px; font-weight: 600; color: var(--ink-strong); }
+.sh-body { overflow: auto; min-height: 0; line-height: 1.55; }
+.sh-body p { margin: 0 0 10px; overflow-wrap: anywhere; }
+.sh-row { flex: none; display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; padding-top: 12px; }
+.sh-box .btn:disabled { opacity: .45; cursor: default; filter: none; }
+.sh-sub { color: var(--muted); }
+.sh-note { color: var(--muted); white-space: pre-line; }
+.sh-note:empty { display: none; }
+.sh-note.warn { border-left: 3px solid var(--warn); padding-left: 10px; color: var(--ink); }
+.sh-note.err { border-left: 3px solid var(--err); padding-left: 10px; color: var(--ink); }
+.sh-link { color: var(--link); overflow-wrap: anywhere; }
+.sh-link:focus-visible { outline: 1px solid var(--focus); outline-offset: 2px; }
+.sh-field { display: grid; gap: 4px; margin: 0 0 10px; }
+.sh-field > span { color: var(--muted); font-size: 12.5px; }
+.sh-box input[type="text"], .sh-box input[type="password"], .sh-box select, .sh-box textarea { box-sizing: border-box; width: 100%; padding: 5px 8px; border: 1px solid var(--line); background: var(--input); color: var(--ink); border-radius: 3px; font: 13.5px var(--font-ui); outline: none; }
+.sh-box textarea { resize: vertical; line-height: 1.5; }
+.sh-box input:focus, .sh-box select:focus, .sh-box textarea:focus { border-color: var(--focus); }
+.sh-copy { display: grid; gap: 6px; justify-items: start; margin: 0 0 12px; }
+.sh-copy textarea { font: 12.5px var(--font-code); word-break: break-all; }
+.sh-files { list-style: none; margin: 0 0 10px; padding: 4px 0; max-height: 150px; overflow: auto; border: 1px solid var(--line); border-radius: 4px; }
+.sh-files:focus-visible { outline: 1px solid var(--focus); }
+.sh-files li { display: flex; justify-content: space-between; gap: 12px; padding: 1px 10px; font: 12.5px var(--font-code); }
+.sh-files li span { overflow-wrap: anywhere; }
+.sh-files li small { color: var(--muted); white-space: nowrap; }
+.sh-skipped { margin: 0 0 10px; color: var(--muted); }
+.sh-skipped summary { cursor: pointer; }
+.sh-skipped ul { margin: 6px 0 0; padding-left: 20px; max-height: 110px; overflow: auto; overflow-wrap: anywhere; }
+.sh-targets { border: 0; margin: 12px 0 8px; padding: 0; display: grid; gap: 6px; }
+.sh-targets legend { padding: 0; margin-bottom: 6px; font-weight: 600; color: var(--ink-strong); }
+.sh-choice { display: flex; gap: 10px; align-items: flex-start; padding: 7px 10px; border: 1px solid var(--line); border-radius: 5px; cursor: pointer; }
+.sh-choice:hover { background: var(--hover); }
+.sh-choice:has(input:checked) { border-color: var(--focus); }
+.sh-choice:focus-within { outline: 1px solid var(--focus); }
+.sh-choice.off { cursor: default; opacity: .65; }
+.sh-choice input { margin: 4px 0 0; }
+.sh-choice b { display: block; font-weight: 600; color: var(--ink-strong); }
+.sh-choice small { display: block; color: var(--muted); overflow-wrap: anywhere; white-space: pre-line; }
+.sh-token { margin-top: 8px; }
+.sh-check { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+.sh-wait { color: var(--muted); padding: 12px 0; }

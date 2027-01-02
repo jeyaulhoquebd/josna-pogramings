@@ -778,11 +778,104 @@ def ai_models(state: State, req: dict) -> dict:
         raise ApiError(str(e)) from None
 
 
+AI_RUNNING = 2                  # একসাথে এর বেশি উত্তর আসতে পারে না
+AI_KEEP = 300                   # শেষ হওয়া উত্তর এত সেকেন্ড পরে ভুলে যাওয়া হয়
+AI_CHARS = 200_000              # একটি উত্তর এর চেয়ে লম্বা হলে থামানো হয়
+
+
+def _ai_request(req: dict) -> dict:
+    """সহকারীর অনুরোধের ঘরগুলো (মাপ আর ছবি যাচাই করে)।"""
+    from .. import ai_providers, assistant
+    try:
+        return assistant.request_fields(req)
+    except ai_providers.AIError as e:
+        raise ApiError(str(e)) from None
+
+
 def ai_ask(state: State, req: dict) -> dict:
     from .. import assistant
-    return assistant.ask(str(req.get("mode", "hint")), str(req.get("code", ""))[:60000],
-                         str(req.get("error", ""))[:8000], str(req.get("question", ""))[:4000],
-                         str(req.get("name", "")))
+    return assistant.ask(**_ai_request(req))
+
+
+class AiJob:
+    """পেছনে আসতে থাকা একটি উত্তর; এডিটর ai/poll দিয়ে টুকরো টুকরো নেয়।"""
+
+    def __init__(self):
+        self.text, self.by, self.note = "", "", ""
+        self.ai, self.done, self.finished = True, False, 0.0
+        self.stop = threading.Event()
+        self.cond = threading.Condition()
+
+    def pump(self, fields: dict) -> None:
+        from .. import assistant
+        events = assistant.stream(stopped=self.stop.is_set, **fields)
+        try:
+            for event in events:
+                with self.cond:
+                    if self.stop.is_set():
+                        break
+                    if event["type"] == "delta":
+                        self.text += event["text"]
+                        if len(self.text) > AI_CHARS:
+                            self.text = self.text[:AI_CHARS]
+                            self.note = "উত্তর অনেক লম্বা হওয়ায় থামানো হয়েছে।"
+                            break
+                    else:
+                        self.ai, self.by, self.note = event["ai"], event["by"], event["note"]
+                    self.cond.notify_all()
+        except Exception as e:  # noqa: BLE001 — থ্রেড চুপচাপ মরলে এডিটর চিরকাল অপেক্ষা করবে
+            self.note = f"উত্তর আনা যায়নি: {type(e).__name__}: {e}"
+        finally:
+            events.close()
+            self.finish()
+
+    def finish(self) -> None:
+        with self.cond:
+            if not self.done:
+                self.done, self.finished = True, time.time()
+            self.cond.notify_all()
+
+
+AI_JOBS: dict = {}
+_ai_lock = threading.Lock()
+
+
+def ai_start(state: State, req: dict) -> dict:
+    """ai/ask এর মতোই, তবে সাথে সাথে {"id"} দেয়; উত্তর ai/poll দিয়ে আসে।"""
+    fields = _ai_request(req)
+    job, ident = AiJob(), secrets.token_hex(8)
+    with _ai_lock:
+        old = time.time() - AI_KEEP
+        for key in [k for k, j in AI_JOBS.items() if j.done and j.finished < old]:
+            del AI_JOBS[key]
+        if sum(not j.done for j in AI_JOBS.values()) >= AI_RUNNING:
+            raise ApiError("আগের দুটি উত্তর এখনও আসছে। একটু অপেক্ষা করুন, অথবা \"থামাও\" চাপুন।")
+        AI_JOBS[ident] = job
+    threading.Thread(target=job.pump, args=(fields,), daemon=True).start()
+    return {"id": ident}
+
+
+def ai_poll(state: State, req: dict) -> dict:
+    """pos এর পরের নতুন লেখা; না থাকলে প্রায় এক সেকেন্ড পর্যন্ত অপেক্ষা।"""
+    job = AI_JOBS.get(str(req.get("id", "")))
+    if job is None:
+        raise ApiError("উত্তরটি আর পাওয়া যাচ্ছে না। আবার প্রশ্ন করুন।")
+    try:
+        pos = max(0, int(req.get("pos", 0)))
+    except (TypeError, ValueError):
+        pos = 0
+    with job.cond:
+        job.cond.wait_for(lambda: job.done or len(job.text) > pos, 1.0)
+        return {"text": job.text[pos:], "pos": len(job.text), "done": job.done,
+                "ai": job.ai, "by": job.by, "note": job.note}
+
+
+def ai_stop(state: State, req: dict) -> dict:
+    job = AI_JOBS.get(str(req.get("id", "")))
+    if job is not None:
+        job.stop.set()
+        job.finish()  # সংযোগ থেকে পরের টুকরো আসার অপেক্ষা না করে
+    return {"ok": True}
 
 
 def translate(state: State, req: dict) -> dict:
@@ -802,13 +895,26 @@ ROUTES = {
     "debug/start": debug_start, "debug/cmd": debug_cmd, "viz/trace": viz_trace,
     "practice/list": practice_list, "practice/open": practice_open, "practice/grade": practice_grade,
     "explain": explain_error, "convert/paste": convert_paste, "ai/status": ai_status, "ai/config": ai_config,
-    "ai/models": ai_models, "ai/ask": ai_ask,
+    "ai/models": ai_models, "ai/ask": ai_ask, "ai/start": ai_start, "ai/poll": ai_poll, "ai/stop": ai_stop,
 }
+
+
+def _extra_routes() -> dict:
+    """বাড়তি অংশের রাস্তা: প্রতিটি মডিউলের নিজের ROUTES আছে (route(state, req) -> dict)।"""
+    from . import routes_easy, routes_learn, routes_share
+    found = {}
+    for mod in (routes_easy, routes_learn, routes_share):
+        for name, fn in mod.ROUTES.items():
+            if name in ROUTES or name in found:
+                raise RuntimeError(f"একই রাস্তা দুবার: {name}")
+            found[name] = fn
+    return found
 
 
 # ─────────────────────────── HTTP ───────────────────────────
 def make_handler(state: State, port_box: list):
     csp = content_security_policy()
+    routes = {**ROUTES, **_extra_routes()}
 
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
@@ -849,7 +955,7 @@ def make_handler(state: State, port_box: list):
             ctype = mimetypes.guess_type(full)[0] or "application/octet-stream"
             if ctype.startswith("text/") or ctype.endswith("javascript"):
                 ctype += "; charset=utf-8"
-            cache = "no-cache" if rel.endswith(".html") or rel.startswith("app.") else "max-age=86400"
+            cache = "no-cache" if rel.endswith(".html") or rel.startswith(("app.", "blocks.")) else "max-age=86400"
             self._send(200, body, ctype, {"Cache-Control": cache, "Content-Security-Policy": csp})
 
         def _refuse(self, length: int, code: int = 403) -> None:
@@ -889,7 +995,7 @@ def make_handler(state: State, port_box: list):
                 return self._refuse(length)
             # পুরো অনুরোধটা পড়ে নেওয়া, যাতে একই সংযোগের পরের অনুরোধ গুলিয়ে না যায়
             body = self.rfile.read(length) if length else b""
-            route = ROUTES.get(name)
+            route = routes.get(name)
             if not route:
                 return self._json(404, {"error_bn": "অজানা কাজ"})
             try:

@@ -1,12 +1,13 @@
 {
   "name": "josna-language",
   "displayName": "জোছনা (Josna) Language",
-  "description": "জোছনা প্রোগ্রামিং ভাষা: বাংলায় সাজেশন, লাল দাগে ভুল, ডিবাগার, F12/নাম বদল, কোড সাজানো, পাইথন থেকে রূপান্তর, টেবিল-চার্টসহ নিখুঁত বাংলা আউটপুট প্যানেল",
-  "version": "0.9.1",
+  "description": "জোছনা প্রোগ্রামিং ভাষা: পাশের প্যানেলে সহকারী, এক চাপে ভুল ঠিক করা, নমুনা থেকে প্রজেক্ট, বাংলায় সাজেশন, ডিবাগার আর নিখুঁত বাংলা আউটপুট",
+  "version": "1.0.0",
   "publisher": "josna",
   "license": "MIT",
   "icon": "images/icon.png",
-  "homepage": "https://jeyaulhoque.pages.dev/",
+  "author": { "name": "Josna Technologies Ltd", "url": "https://josnatechnologiesltd.pages.dev/" },
+  "homepage": "https://josna.pages.dev/",
   "galleryBanner": {
     "color": "#0C1636",
     "theme": "dark"
@@ -17,7 +18,7 @@
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": "limited",
-      "description": "অবিশ্বস্ত ফোল্ডারে সেই ফোল্ডারের নিজের সেটিং থেকে পাইথনের পথ নেওয়া হয় না — নইলে অচেনা প্রকল্প খুলে চালাতেই তার ঠিক করা প্রোগ্রাম চলে যেত।",
+      "description": "অবিশ্বস্ত ফোল্ডারে সেই ফোল্ডারের নিজের সেটিং থেকে পাইথনের পথ নেওয়া হয় না — নইলে অচেনা প্রকল্প খুলে চালাতেই তার ঠিক করা প্রোগ্রাম চলে যেত। \"পাঠ ও কোর্স\" এর এডিটরও সেই ফোল্ডার ছাড়াই খোলে।",
       "restrictedConfigurations": [
         "josna.pythonPath",
         "josna.extraPythonPath"
@@ -116,6 +117,56 @@
       {
         "command": "josna.buildExe",
         "title": "জোছনা: .exe বানাও (পাইথন ছাড়াই চলবে)"
+      },
+      {
+        "command": "josna.newProject",
+        "title": "জোছনা: নতুন প্রজেক্ট (নমুনা থেকে)"
+      },
+      {
+        "command": "josna.newFile",
+        "title": "জোছনা: নতুন .jn ফাইল"
+      },
+      {
+        "command": "josna.shareLink",
+        "title": "জোছনা: প্রোগ্রামের লিংক বানাও"
+      },
+      {
+        "command": "josna.openCourse",
+        "title": "জোছনা: পাঠ ও কোর্স খোলো"
+      },
+      {
+        "command": "josna.askHint",
+        "title": "জোছনা: ইঙ্গিত দাও"
+      },
+      {
+        "command": "josna.askExplain",
+        "title": "জোছনা: কোড বোঝাও"
+      },
+      {
+        "command": "josna.askError",
+        "title": "জোছনা: ভুল বোঝাও"
+      },
+      {
+        "command": "josna.newChat",
+        "title": "জোছনা: সহকারীর সাথে নতুন আলাপ",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "josna.chooseAI",
+        "title": "জোছনা: এআই বাছো",
+        "icon": "$(settings-gear)"
+      },
+      {
+        "command": "josna.practiceMistake",
+        "title": "জোছনা: ভুল ঠিক করা শিখুন"
+      },
+      {
+        "command": "josna.walkthrough",
+        "title": "জোছনা: শুরুর গাইড"
+      },
+      {
+        "command": "josna.findFix",
+        "title": "জোছনা: ভুলের সমাধান খোঁজো"
       }
     ],
     "breakpoints": [
@@ -235,6 +286,26 @@
           "command": "josna.convertPython",
           "when": "resourceExtname == .py",
           "group": "josna@4"
+        },
+        {
+          "command": "josna.shareLink",
+          "when": "resourceExtname == .jn",
+          "group": "josna@5"
+        },
+        {
+          "command": "josna.askHint",
+          "when": "resourceExtname == .jn",
+          "group": "josna_ai@1"
+        },
+        {
+          "command": "josna.askExplain",
+          "when": "resourceExtname == .jn",
+          "group": "josna_ai@2"
+        },
+        {
+          "command": "josna.askError",
+          "when": "resourceExtname == .jn",
+          "group": "josna_ai@3"
         }
       ],
       "explorer/context": [
@@ -252,6 +323,39 @@
           "command": "josna.convertPython",
           "when": "resourceExtname == .py",
           "group": "josna@3"
+        },
+        {
+          "command": "josna.shareLink",
+          "when": "resourceExtname == .jn",
+          "group": "josna@4"
+        },
+        {
+          "command": "josna.newProject",
+          "when": "explorerResourceIsFolder",
+          "group": "josna@5"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "josna.newChat",
+          "when": "view == josna.assistant",
+          "group": "navigation@1"
+        },
+        {
+          "command": "josna.chooseAI",
+          "when": "view == josna.assistant",
+          "group": "navigation@2"
+        }
+      ],
+      "file/newFile": [
+        {
+          "command": "josna.newFile"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "josna.findFix",
+          "when": "false"
         }
       ]
     },
@@ -372,6 +476,93 @@
           "description": "বাংলা কিবোর্ডের বাঁকা উদ্ধৃতিচিহ্ন (“ ” ‘ ’) টাইপ করার সাথে সাথে সোজা (\" ') করে দাও (লেখার ভিতরে নয়)"
         }
       }
-    }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "josna",
+          "title": "জোছনা",
+          "icon": "images/josna-activity.svg"
+        }
+      ]
+    },
+    "views": {
+      "josna": [
+        {
+          "type": "webview",
+          "id": "josna.assistant",
+          "name": "সহকারী",
+          "icon": "images/josna-activity.svg"
+        },
+        {
+          "id": "josna.start",
+          "name": "শুরু করুন",
+          "icon": "images/josna-activity.svg"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "josna.start",
+        "contents": "এই ফোল্ডারটি খালি। একটা নমুনা থেকে শুরু করতে পারেন।",
+        "when": "josna.emptyFolder"
+      },
+      {
+        "view": "josna.start",
+        "contents": "কোনো ফোল্ডার খোলা নেই।\n[ফোল্ডার খোলো](command:workbench.action.files.openFolder)",
+        "when": "workbenchState == empty"
+      },
+      {
+        "view": "josna.start",
+        "contents": "বাংলায় প্রোগ্রাম লেখা শুরু করুন।\n[নতুন প্রজেক্ট (নমুনা থেকে)](command:josna.newProject)\n[নতুন .jn ফাইল](command:josna.newFile)\n[পাঠ ও কোর্স খোলো](command:josna.openCourse)\n[শুরুর গাইড](command:josna.walkthrough)"
+      },
+      {
+        "view": "explorer",
+        "contents": "জোছনা দিয়ে শুরু করতে পারেন।\n[নতুন জোছনা প্রজেক্ট](command:josna.newProject)",
+        "when": "workbenchState == empty"
+      }
+    ],
+    "walkthroughs": [
+      {
+        "id": "josnaStart",
+        "title": "জোছনা শুরু",
+        "description": "তিন ধাপে প্রথম বাংলা প্রোগ্রাম: লেখা, চালানো আর ভুল ঠিক করা।",
+        "steps": [
+          {
+            "id": "write",
+            "title": "লিখুন",
+            "description": "একটা নতুন `.jn` ফাইল খুলুন। ভিতরে দুই লাইনের ছোট প্রোগ্রাম থাকবে।\n[নতুন জোছনা ফাইল](command:josna.newFile)",
+            "media": {
+              "markdown": "walkthrough/write.md"
+            },
+            "completionEvents": [
+              "onCommand:josna.newFile"
+            ]
+          },
+          {
+            "id": "run",
+            "title": "চালান",
+            "description": "ফাইলটি খোলা রেখে F5 চাপুন। ফল পাশের \"জোছনা আউটপুট\" প্যানেলে আসবে।\n[চালাও](command:josna.run)",
+            "media": {
+              "markdown": "walkthrough/run.md"
+            },
+            "completionEvents": [
+              "onCommand:josna.run"
+            ]
+          },
+          {
+            "id": "fix",
+            "title": "ভুল ঠিক করুন",
+            "description": "ইচ্ছে করে ভুল রাখা একটা কোড খুলুন। লাল দাগের পাশের বাল্বে চাপ দিয়ে \"ঠিক করে দাও\" বেছে নিন।\n[ভুলওয়ালা কোড খোলো](command:josna.practiceMistake)",
+            "media": {
+              "markdown": "walkthrough/fix.md"
+            },
+            "completionEvents": [
+              "onCommand:josna.practiceMistake"
+            ]
+          }
+        ]
+      }
+    ]
   }
 }

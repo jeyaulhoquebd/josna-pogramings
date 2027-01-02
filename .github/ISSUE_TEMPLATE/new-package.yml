@@ -1,0 +1,61 @@
+# `josna package --জমা` এই ফর্মটি আগে থেকে ভরে খোলে (ঘরগুলোর id দিয়ে), তাই id বদলাবেন না
+name: নতুন প্যাকেজ
+description: জোছনার অনলাইন প্যাকেজ-তালিকায় আপনার প্যাকেজ যোগ করার অনুরোধ
+title: "নতুন প্যাকেজ: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        `josna package --জমা` চালালে বেশিরভাগ ঘর নিজে থেকে ভরে যায়। জমা দেওয়ার আগে সব দেখে নিন।
+        এখানে যা লিখবেন আর যে ফাইল দেবেন, তা সবাই দেখতে পাবে।
+  - type: input
+    id: package
+    attributes:
+      label: প্যাকেজের নাম
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: সংস্করণ
+      placeholder: ০.১.০
+    validations:
+      required: true
+  - type: input
+    id: summary
+    attributes:
+      label: এক বাক্যে বিবরণ
+    validations:
+      required: true
+  - type: input
+    id: author
+    attributes:
+      label: লেখক
+      description: তালিকায় যে নাম দেখানো হবে
+  - type: input
+    id: sha256
+    attributes:
+      label: zip ফাইলের SHA-256
+    validations:
+      required: true
+  - type: textarea
+    id: download
+    attributes:
+      label: zip ফাইল
+      description: dist ফোল্ডারের zip ফাইলটি এই ঘরে টেনে ছাড়ুন, অথবা https দিয়ে শুরু হওয়া ডাউনলোডের ঠিকানা দিন
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: লাইসেন্স
+      placeholder: MIT
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: নিশ্চিত করুন
+      options:
+        - label: কোডটি আমার নিজের, অথবা শেয়ার করার অনুমতি আছে
+          required: true
+        - label: ভিতরে কোনো পাসওয়ার্ড, API চাবি বা কারও ব্যক্তিগত তথ্য নেই
+          required: true
