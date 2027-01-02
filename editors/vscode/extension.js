@@ -15,6 +15,7 @@ const path = require("path");
 const { activateDiagnostics, registerTerminalLinks, openLocation } = require("./diagnostics");
 const { activateIntellisense } = require("./intellisense");
 const { activateTools } = require("./tools");
+const { runInProgramTerminal } = require("./terminal");
 
 const RICH_START = "\u001eJOSNA:";
 const RICH_END = "\u001f";
@@ -36,27 +37,43 @@ function pythonCommand() {
   return process.platform === "win32" ? "python" : "python3";
 }
 
-/** জোছনা চালানোর পরিবেশ: UTF-8, সাথে সাথে আউটপুট, আর দরকার হলে PYTHONPATH */
-function josnaEnv(extra) {
-  const env = Object.assign({}, process.env, {
+/** জোছনার জন্য বাড়তি পরিবেশ-চলক: UTF-8, সাথে সাথে আউটপুট, আর দরকার হলে PYTHONPATH */
+function josnaVars(extra) {
+  const vars = Object.assign({
     PYTHONIOENCODING: "utf-8",
     PYTHONUNBUFFERED: "1", // আউটপুট সাথে সাথে আসুক
   }, extra || {});
   const extraPath = config().get("extraPythonPath");
   if (extraPath) {
-    env.PYTHONPATH = extraPath + path.delimiter + (env.PYTHONPATH || "");
+    // ফাঁকা অংশ রাখা যাবে না: PYTHONPATH এ ফাঁকা মানে "এখনকার ফোল্ডার" — খোলা প্রকল্পের .py চলে যেত
+    vars.PYTHONPATH = [extraPath, process.env.PYTHONPATH].filter(Boolean).join(path.delimiter);
   }
-  return env;
+  return vars;
+}
+
+function josnaEnv(extra) {
+  return Object.assign({}, process.env, josnaVars(extra));
 }
 
 function checkServerInfo() {
-  const folders = vscode.workspace.workspaceFolders || [];
   return {
     command: pythonCommand(),
     args: ["-m", "josna", "check", "--serve"],
     env: josnaEnv(),
-    cwd: folders.length ? folders[0].uri.fsPath : undefined,
+    // খোলা প্রকল্পের ফোল্ডার নয়: `-m` সেই ফোল্ডারের josna.py থাকলে সেটাই চালিয়ে দিত — শুধু .jn ফাইল খুললেই
+    cwd: __dirname,
   };
+}
+
+function escapeHtml(text) {
+  return String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+}
+
+let tempDir;
+/** শুধু নিজের পড়া-লেখার অস্থায়ী ফোল্ডার (সবার /tmp এ জানা নামের ফাইল নয়) */
+function privateTempDir() {
+  if (!tempDir || !fs.existsSync(tempDir)) tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "josna-vscode-"));
+  return tempDir;
 }
 
 function readErrorFile(file) {
@@ -126,10 +143,15 @@ class JosnaRunPanel {
     if (!uri) return;
     let text = svg;
     if (uri.fsPath.toLowerCase().endsWith(".html")) {
-      text = `<!doctype html><meta charset="utf-8"><title>${title || "চার্ট"}</title><body style="margin:0;display:flex;justify-content:center">${svg}</body>`;
+      text = `<!doctype html><meta charset="utf-8"><title>${escapeHtml(title || "চার্ট")}</title><body style="margin:0;display:flex;justify-content:center">${svg}</body>`;
     }
     fs.writeFileSync(uri.fsPath, text, "utf8");
     vscode.window.showInformationMessage(`চার্ট রাখা হয়েছে: ${uri.fsPath}`);
+  }
+
+  /** এখনকার প্রোগ্রাম কিনা — "আবার চালাও" চাপলে আগেরটার শেষ বার্তা যেন নতুনটার ঘাড়ে না পড়ে */
+  isCurrent(proc) {
+    return this.latest === proc;
   }
 
   /** stdout থেকে টেবিল/চার্টের চিহ্ন (\x1eJOSNA:{json}\x1f) আলাদা করে প্যানেলে পাঠাও */
@@ -187,7 +209,7 @@ class JosnaRunPanel {
     args.push(file);
 
     // প্রোগ্রাম ত্রুটিতে থামলে জোছনা এই ফাইলে ত্রুটির লাইন-কলাম লিখে রাখে
-    const errorFile = path.join(os.tmpdir(), `josna-error-${process.pid}-${Date.now()}.json`);
+    const errorFile = path.join(privateTempDir(), `josna-error-${Date.now()}.json`);
     // JOSNA_PANEL=1: টেবিল আর চার্ট প্যানেলে আসল টেবিল/ছবি হিসেবে আসবে
     const env = josnaEnv({ JOSNA_ERROR_FILE: errorFile, JOSNA_PANEL: "1" });
     this.pendingRich = "";
@@ -205,10 +227,12 @@ class JosnaRunPanel {
       return;
     }
     this.process = proc;
+    this.latest = proc;
     proc.stdout.setEncoding("utf8");
     proc.stderr.setEncoding("utf8");
-    proc.stdout.on("data", (text) => this.onStdout(text));
+    proc.stdout.on("data", (text) => { if (this.isCurrent(proc)) this.onStdout(text); });
     proc.stderr.on("data", (text) => {
+      if (!this.isCurrent(proc)) return;
       this.post({ type: "stderr", text });
       if (text.includes("No module named josna")) {
         this.post({
@@ -220,6 +244,7 @@ class JosnaRunPanel {
       }
     });
     proc.on("error", (err) => {
+      if (!this.isCurrent(proc)) return;
       this.post({
         type: "stderr",
         text: `পাইথন পাওয়া যায়নি (${pythonCommand()}): ${err.message}\nসেটিং-এ josna.pythonPath ঠিক করুন।\n`,
@@ -228,6 +253,7 @@ class JosnaRunPanel {
     proc.on("close", (code) => {
       if (this.process === proc) this.process = undefined;
       const loc = readErrorFile(errorFile);
+      if (!this.isCurrent(proc)) return;
       if (loc && code !== 0) {
         if (diagnostics) diagnostics.showRuntimeError(loc);
         this.post({ type: "errorAt", path: loc.path, line: loc.line, col: loc.col });
@@ -238,7 +264,8 @@ class JosnaRunPanel {
 
   html() {
     const n = nonce();
-    const fontSize = config().get("outputFontSize", 16);
+    // সংখ্যা ছাড়া কিছু নয়: মানটা সরাসরি <style> এ বসে
+    const fontSize = Math.min(72, Math.max(8, Number(config().get("outputFontSize", 16)) || 16));
     return `<!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -434,37 +461,17 @@ async function runCurrentFile(uri) {
   panel.run(file);
 }
 
-/**
- * টার্মিনালে লেখা কমান্ডে ফাইলের পথ "…" এর ভিতরে বসে। পথে " ` $ % ! থাকলে শেল সেটাকে আদেশ হিসেবে
- * চালাতে পারে — যেমন কারও পাঠানো ফোল্ডারে `"; rm -rf ~; ".jn` নামের ফাইল। তেমন পথ টার্মিনালে পাঠানো হয় না।
- */
-function terminalSafePath(file) {
-  if (/["`$%!\r\n]/.test(file) || (process.platform !== "win32" && file.includes("\\"))) {
-    vscode.window.showWarningMessage(
-      "ফাইল বা ফোল্ডারের নামে এমন চিহ্ন আছে (\" ` $ % ! বা \\) যা টার্মিনালে নিরাপদ নয়। নাম বদলে আবার চেষ্টা করুন, অথবা F5 দিয়ে চালান।");
-    return false;
-  }
-  return true;
-}
-
 async function runInTerminal(uri) {
   const file = uri && uri.fsPath ? uri.fsPath : vscode.window.activeTextEditor && vscode.window.activeTextEditor.document.fileName;
   if (!file || !file.endsWith(".jn")) {
     vscode.window.showWarningMessage("একটি .jn ফাইল খুলে তারপর চালান।");
     return;
   }
-  if (!terminalSafePath(file)) return;
   const doc = vscode.workspace.textDocuments.find((d) => d.fileName === file);
   if (doc && doc.isDirty) await doc.save();
-  let terminal = vscode.window.terminals.find((t) => t.name === "জোছনা");
-  if (!terminal) {
-    terminal = vscode.window.createTerminal({
-      name: "জোছনা",
-      env: { PYTHONIOENCODING: "utf-8" },
-    });
-  }
-  terminal.show();
-  terminal.sendText(`${pythonCommand()} -m josna "${file}"`);
+  const folder = vscode.workspace.getWorkspaceFolder(vscode.Uri.file(file));
+  runInProgramTerminal(pythonCommand(), ["-m", "josna", file],
+    folder ? folder.uri.fsPath : path.dirname(file), josnaVars());
 }
 
 const TERMINAL_SETTINGS = {
@@ -510,7 +517,7 @@ function activate(context) {
   // সাজেশন, প্যারামিটারের ইঙ্গিত আর বাংলা ব্যাখ্যা (একই পাইথন সার্ভার দিয়ে)
   activateIntellisense(context, diagnostics.server);
   // ডিবাগার, F12, নাম বদল, রূপরেখা, কোড সাজানো, পাইথন থেকে রূপান্তর
-  tools = activateTools(context, diagnostics.server, { pythonCommand, josnaEnv });
+  tools = activateTools(context, diagnostics.server, { pythonCommand, josnaEnv, josnaVars });
   // টার্মিনালের ত্রুটি-বার্তায় ক্লিক করে ফাইলের লাইনে যাওয়া
   registerTerminalLinks(context);
 }
@@ -520,4 +527,4 @@ function deactivate() {
   if (diagnostics) diagnostics.server.dispose();
 }
 
-module.exports = { activate, deactivate, TERMINAL_SETTINGS, _panel: () => panel, _tools: () => tools };
+module.exports = { activate, deactivate, TERMINAL_SETTINGS, checkServerInfo, _panel: () => panel, _tools: () => tools };

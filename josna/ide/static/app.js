@@ -503,7 +503,7 @@
     let model = monaco.editor.getModel(uri);
     if (model) { if (model.getValue() !== o.text) model.setValue(o.text); }
     else model = monaco.editor.createModel(o.text, o.lang || langOf(o.name), uri);
-    const tab = { path: o.path || null, name: o.name, model, lang: model.getLanguageId(), mtime: o.mtime || 0, crlf: !!o.crlf,
+    const tab = { path: o.path || null, name: o.name, model, lang: model.getLanguageId(), mtime: o.mtime || 0, crlf: !!o.crlf, bom: !!o.bom,
       saved: o.path ? model.getAlternativeVersionId() : -1, view: null, problems: [], readOnly: !!o.readOnly, suggest: o.suggest || o.name };
     tab.sub = model.onDidChangeContent(() => { renderTabs(); scheduleCheck(tab); scheduleAutosave(tab); });
     tabs.push(tab);
@@ -599,7 +599,7 @@
     if (!tab) {
       let r;
       try { r = await api("fs/read", { path }); } catch (e) { toast(`"${baseName(path)}" খোলা যায়নি: ${e.message}`, true); return null; }
-      tab = makeTab({ path, name: baseName(path), text: r.text, mtime: r.mtime, crlf: r.crlf });
+      tab = makeTab({ path, name: baseName(path), text: r.text, mtime: r.mtime, crlf: r.crlf, bom: r.bom });
       addRecent(path);
     }
     activate(tab);
@@ -647,11 +647,11 @@
     }
     const version = tab.model.getAlternativeVersionId();
     try {
-      let r = await api("fs/write", { path: tab.path, text: tab.model.getValue(), mtime: tab.mtime, crlf: tab.crlf });
+      let r = await api("fs/write", { path: tab.path, text: tab.model.getValue(), mtime: tab.mtime, crlf: tab.crlf, bom: tab.bom });
       if (r.conflict) {
         const ok = await confirmBox("ফাইলটি অন্য কোথাও বদলানো হয়েছে", `"${tab.name}" এডিটরের বাইরে বদলেছে। এডিটরের লেখাটা দিয়ে সেটা বদলে দেবেন?`, "হ্যাঁ, বদলে দাও");
         if (!ok) return false;
-        r = await api("fs/write", { path: tab.path, text: tab.model.getValue(), force: true, crlf: tab.crlf });
+        r = await api("fs/write", { path: tab.path, text: tab.model.getValue(), force: true, crlf: tab.crlf, bom: tab.bom });
       }
       tab.mtime = r.mtime;
       tab.saved = version;
@@ -903,7 +903,7 @@
     for (const p of restore) {
       try {
         const r = await api("fs/read", { path: p });
-        makeTab({ path: p, name: baseName(p), text: r.text, mtime: r.mtime, crlf: r.crlf });
+        makeTab({ path: p, name: baseName(p), text: r.text, mtime: r.mtime, crlf: r.crlf, bom: r.bom });
       } catch (e) { /* ফাইলটি আর নেই */ }
     }
     const want = tabs.find((t) => t.path === session.active) || tabs[tabs.length - 1] || null;

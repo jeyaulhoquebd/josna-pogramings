@@ -70,6 +70,16 @@ jobs:
         run: |
           "$HOME/.local/bin/josna" --version
           "$HOME/.local/bin/josna" -c 'দেখাও(২ + ২)'
+      - name: curl … | bash এর মতো পাইপ করেও চলে কিনা
+        run: |
+          python -m pip install build
+          python -m build --wheel --outdir "$RUNNER_TEMP/wheel"
+          cd "$RUNNER_TEMP"
+          WHEEL="$(ls "$RUNNER_TEMP"/wheel/*.whl)"
+          JOSNA_YES=1 JOSNA_WHEEL_URL="file://$WHEEL" \
+            JOSNA_WHEEL_SHA256="$(python -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$WHEEL")" \
+            bash < "$GITHUB_WORKSPACE/installer/install.sh"
+          "$HOME/.local/bin/josna" -c 'দেখাও(২ + ২)'
       - name: uninstall.sh
         run: |
           bash installer/uninstall.sh

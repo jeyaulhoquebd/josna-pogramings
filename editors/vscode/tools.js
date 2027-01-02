@@ -7,6 +7,7 @@
 "use strict";
 
 const vscode = require("vscode");
+const { runInProgramTerminal } = require("./terminal");
 const cp = require("child_process");
 const fs = require("fs");
 const path = require("path");
@@ -19,7 +20,7 @@ function rangeOf(loc) {
 /**
  * @param {vscode.ExtensionContext} context
  * @param {{request: (p: object) => Promise<object>}} server
- * @param {{pythonCommand: () => string, josnaEnv: (extra?: object) => object}} env
+ * @param {{pythonCommand: () => string, josnaEnv: (extra?: object) => object, josnaVars: (extra?: object) => object}} env
  */
 function activateTools(context, server, env) {
   const selector = { language: "josna" };
@@ -264,28 +265,14 @@ function activateTools(context, server, env) {
   }
 
   // ── বোর্ড আর .exe এর জন্য বানানো ──
-  // টার্মিনালে লেখা কমান্ডে পথ "…" এর ভিতরে বসে; পথে " ` $ % ! থাকলে শেল সেটাকে আদেশ হিসেবে চালাতে পারে
-  function terminalSafePath(file) {
-    if (/["`$%!\r\n]/.test(file) || (process.platform !== "win32" && file.includes("\\"))) {
-      vscode.window.showWarningMessage(
-        "ফাইল বা ফোল্ডারের নামে এমন চিহ্ন আছে (\" ` $ % ! বা \\) যা টার্মিনালে নিরাপদ নয়। নাম বদলে আবার চেষ্টা করুন।");
-      return false;
-    }
-    return true;
-  }
-
   function buildFor(flag, label) {
     return async (uri) => {
       const file = uri && uri.fsPath ? uri.fsPath : vscode.window.activeTextEditor && vscode.window.activeTextEditor.document.fileName;
       if (!file || !file.endsWith(".jn")) { vscode.window.showWarningMessage(`একটি .jn ফাইল খুলে তারপর ${label} বানান।`); return; }
-      if (!terminalSafePath(file)) return;
       const doc = vscode.workspace.textDocuments.find((d) => d.fileName === file);
       if (doc && doc.isDirty) await doc.save();
-      let terminal = vscode.window.terminals.find((t) => t.name === "জোছনা");
-      if (!terminal) terminal = vscode.window.createTerminal({ name: "জোছনা", env: { PYTHONIOENCODING: "utf-8" } });
-      terminal.show();
-      const py = env && env.pythonCommand ? env.pythonCommand() : "python";
-      terminal.sendText(`cd "${path.dirname(file)}"; ${py} -m josna build "${path.basename(file)}" ${flag}`);
+      runInProgramTerminal(env.pythonCommand(), ["-m", "josna", "build", path.basename(file), flag],
+        path.dirname(file), env.josnaVars());
     };
   }
 

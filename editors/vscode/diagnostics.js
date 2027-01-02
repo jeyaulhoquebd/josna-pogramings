@@ -13,6 +13,7 @@ const path = require("path");
 const SOURCE = "জোছনা";
 const DEBOUNCE_MS = 350;
 const MAX_RESTARTS = 3;
+const REQUEST_TIMEOUT = 60000; // মিলিসেকেন্ড; প্রথমবার বড় লাইব্রেরি পড়তে সময় লাগে
 
 class CheckServer {
   /**
@@ -92,6 +93,7 @@ class CheckServer {
       } catch (e) {
         continue;
       }
+      if (!reply || typeof reply !== "object") continue; // JSON, কিন্তু আমাদের উত্তর নয় (যেমন null)
       const waiter = this.pending.get(reply.id);
       if (!waiter) continue;
       this.pending.delete(reply.id);
@@ -107,7 +109,14 @@ class CheckServer {
   request(payload) {
     if (!this.ensure()) return Promise.resolve(undefined);
     const id = this.nextId++;
-    return new Promise((resolve, reject) => {
+    return new Promise((res, rej) => {
+      // উত্তর না এলে চিরকাল অপেক্ষা নয় (পরীক্ষক চলছে, কিন্তু সাড়া নেই)
+      const timer = setTimeout(() => {
+        if (this.pending.delete(id)) rej(new Error("পরীক্ষক সাড়া দেয়নি"));
+      }, REQUEST_TIMEOUT);
+      if (timer.unref) timer.unref();
+      const resolve = (value) => { clearTimeout(timer); res(value); };
+      const reject = (error) => { clearTimeout(timer); rej(error); };
       this.pending.set(id, { resolve, reject });
       try {
         this.proc.stdin.write(JSON.stringify(Object.assign({ id }, payload)) + "\n");

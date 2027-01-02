@@ -321,6 +321,39 @@ function waitFor(pred, ms = 20000) {
   messageHandler({ type: "stop" });
   await waitFor(() => posted.some((m) => m.type === "exit"));
 
+  // "আবার চালাও": আগের প্রোগ্রামের শেষ বার্তা যেন নতুনটার নামে না আসে
+  posted.length = 0;
+  messageHandler({ type: "rerun" });
+  await new Promise((r) => setTimeout(r, 300));
+  messageHandler({ type: "rerun" });
+  await new Promise((r) => setTimeout(r, 1500));
+  assert.strictEqual(posted.filter((m) => m.type === "exit").length, 0, "নতুন প্রোগ্রাম চলছে, তবু শেষের বার্তা এসেছে");
+  messageHandler({ type: "stop" });
+  await waitFor(() => posted.some((m) => m.type === "exit"));
+
+  // টার্মিনালে: ফাইলের নাম কোনো শেলে যায় না, আলাদা আর্গুমেন্ট হিসেবে যায়
+  const opened = [];
+  fakeVscode.window.createTerminal = (o) => { opened.push(o); return { show() {} }; };
+  const nasty = path.join(dir, "a”; Write-Output INJECTED; ”$(x)`y`.jn");
+  await commands["josna.runInTerminal"]({ fsPath: nasty });
+  await commands["josna.buildArduino"]({ fsPath: nasty });
+  assert.strictEqual(opened.length, 2);
+  assert.ok(Array.isArray(opened[0].shellArgs) && opened[0].shellArgs.slice(-3).join("|") === ["-m", "josna", nasty].join("|"));
+  assert.deepStrictEqual(opened[1].shellArgs.slice(-3), ["build", path.basename(nasty), "--arduino"]);
+  assert.strictEqual(opened[1].cwd, dir);
+  // সেই একই আর্গুমেন্ট দিয়ে সত্যিই চলে কিনা
+  const oddName = path.join(dir, "a & b”.jn");
+  fs.writeFileSync(oddName, "দেখাও('টার্মিনাল ঠিক')\n", "utf8");
+  await commands["josna.runInTerminal"]({ fsPath: oddName });
+  const t = require("child_process").spawnSync(opened[2].shellPath, opened[2].shellArgs, {
+    cwd: path.resolve(__dirname, "..", "..", ".."), input: "\n", encoding: "utf8",
+    env: Object.assign({}, process.env, opened[2].env, { PYTHONPATH: path.resolve(__dirname, "..", "..", "..") }),
+  });
+  assert.ok(t.stdout.includes("টার্মিনাল ঠিক"), t.stdout + t.stderr);
+
+  // ভুল-পরীক্ষক খোলা প্রকল্পের ফোল্ডারে চলে না (সেখানকার josna.py চলে যেত)
+  assert.ok(!ext.checkServerInfo().cwd.startsWith(dir));
+
   assert.ok(ext.TERMINAL_SETTINGS["terminal.integrated.gpuAcceleration"] === "off");
 
   // ওয়েবসাইটের (খেলার মাঠ) স্ক্রিপ্টে যেন বাক্যগঠনের ভুল না থাকে

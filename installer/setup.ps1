@@ -354,7 +354,7 @@ function Install-Josna($Options) {
     [IO.File]::WriteAllText((Join-Path $bin 'josna.cmd'),
         "@echo off`r`nchcp 65001 >nul`r`nset PYTHONIOENCODING=utf-8`r`n`"$py`" -m josna %*`r`n", $utf8)
     [IO.File]::WriteAllText((Join-Path $bin 'josna-run.cmd'),
-        ("@echo off`r`nchcp 65001 >nul`r`nset PYTHONIOENCODING=utf-8`r`ntitle জোছনা - %~nx1`r`ncd /d `"%~dp1`"`r`n" +
+        ("@echo off`r`nchcp 65001 >nul`r`nset PYTHONIOENCODING=utf-8`r`ntitle জোছনা`r`ncd /d `"%~dp1`"`r`n" +
          "`"$py`" -m josna `"%~1`"`r`necho.`r`necho ------------------------------------------`r`n" +
          "echo প্রোগ্রাম শেষ। জানালা বন্ধ করতে যেকোনো কী চাপুন...`r`npause >nul`r`n"), $utf8)
     $info = [ordered]@{ version = $Version; python = $py; install_dir = $InstallDir; test_mode = [bool]$TestMode;
@@ -418,7 +418,7 @@ function Install-Josna($Options) {
         elseif (-not $code_cmd) { Write-Log 'VS Code পাওয়া যায়নি — পরে VS Code ইনস্টল করে আবার এই ইনস্টলার চালান।' }
         elseif ($vsix) {
             Copy-Item $vsix.FullName (Join-Path $InstallDir $vsix.Name) -Force
-            $code = Invoke-Cmd "`"$code_cmd`" --install-extension `"$($vsix.FullName)`" --force"
+            $code = Invoke-Cmd "`"$code_cmd`" --install-extension `"$($vsix.FullName)`""
             if ($code -eq 0) { Write-Log 'VS Code এক্সটেনশন বসানো হলো।' } else { Write-Log 'সতর্কতা: VS Code এক্সটেনশন বসানো যায়নি।' }
         }
     }

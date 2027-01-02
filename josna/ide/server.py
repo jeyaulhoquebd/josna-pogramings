@@ -44,6 +44,7 @@ MAX_UNAUTH_BODY = 64 * 1024     # চাবি ছাড়া অনুরো�
 MAX_OUTPUT_CHARS = 16 * 1024 * 1024  # একটি প্রোগ্রামের আউটপুট এর বেশি জমা রাখা হয় না
 BOOK_ORIGIN = "https://josna.pages.dev"
 IDLE_EXIT = 90  # এতক্ষণ কোনো জানালা না থাকলে (আর কিছু না চললে) সার্ভার নিজে বন্ধ হয়
+IDLE_EXIT_BUSY = 600  # প্রোগ্রাম চলতে থাকলেও এতক্ষণ পরে: জানালা নেই, তাই ইনপুট দেওয়া বা আউটপুট দেখার কেউ নেই
 NO_WINDOW = 0x08000000 if os.name == "nt" else 0  # Windows এ চালানো প্রোগ্রামের কালো জানালা না দেখানো
 
 
@@ -130,6 +131,18 @@ WELCOME = '''# স্বাগতম! এটা আপনার প্রথম 
 
 
 # ─────────────────────────── অবস্থা ───────────────────────────
+def _within(path: str, root: str) -> bool:
+    path, root = os.path.normcase(path), os.path.normcase(root)
+    try:
+        return os.path.commonpath([path, root]) == root
+    except ValueError:  # অন্য ড্রাইভ
+        return False
+
+
+def _same_path(a: str, b: str) -> bool:
+    return os.path.normcase(os.path.realpath(a)) == os.path.normcase(os.path.realpath(b))
+
+
 class State:
     def __init__(self, root: str):
         self.root = ""
@@ -157,19 +170,23 @@ class State:
             self.boot_code = None
             return self.token
 
-    def inside(self, path: str, allow_root: bool = True) -> str:
-        """ওয়ার্কস্পেসের ভিতরের পূর্ণ পথ; বাইরে গেলে ভুল।"""
+    def inside(self, path: str, allow_root: bool = True, follow: bool = True) -> str:
+        """ওয়ার্কস্পেসের ভিতরের পূর্ণ পথ; বাইরে গেলে ভুল।
+
+        লিংক (symlink/junction) ধরে আসল জায়গাটাও দেখা হয়: অচেনা প্রকল্পে বাইরের ফোল্ডারের লিংক থাকতে পারে।
+        follow=False: জিনিসটা নিজেই লিংক হলে চলবে (মোছার সময় — লিংকটাই মোছা হয়, যেখানে গেছে সেটা নয়)।
+        """
         if not path or not isinstance(path, str):
             if not allow_root:
                 raise ApiError("ফাইলের নাম দেওয়া হয়নি")
             return self.root
         full = os.path.abspath(path if os.path.isabs(path) else os.path.join(self.root, path))
-        try:
-            common = os.path.commonpath([os.path.normcase(full), os.path.normcase(self.root)])
-        except ValueError:
-            common = ""
-        if common != os.path.normcase(self.root):
+        if not _within(full, self.root):
             raise ApiError("খোলা ফোল্ডারের বাইরের ফাইলে কাজ করা যায় না")
+        if not _same_path(full, self.root):
+            real = os.path.realpath(full if follow else os.path.dirname(full))
+            if not _within(real, os.path.realpath(self.root)):
+                raise ApiError("এই লিংকটি খোলা ফোল্ডারের বাইরে নিয়ে যায়, তাই এখানে কাজ করা যায় না")
         return full
 
 
@@ -366,9 +383,28 @@ def fs_read(state: State, req: dict) -> dict:
         data = fh.read()
     if b"\0" in data[:8192]:
         raise ApiError("এটা লেখার ফাইল নয় (ছবি বা অন্য কিছু), এডিটরে খোলা যাবে না")
-    text = data.decode("utf-8-sig", errors="replace")
+    try:
+        text = data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        # জোর করে খুললে অচেনা অক্ষরগুলো � হয়ে যেত, আর রাখলে আসল ফাইলটাই নষ্ট হতো
+        raise ApiError("ফাইলটি UTF-8 এ লেখা নয় (পুরনো এনকোডিং)। এখানে খুলে রাখলে অক্ষর নষ্ট হতো, তাই খোলা হলো না। "
+                       "যে প্রোগ্রামে বানানো, সেখানে UTF-8 হিসেবে রেখে আবার খুলুন।") from None
     return {"text": text.replace("\r\n", "\n"), "mtime": os.path.getmtime(full),
-            "crlf": b"\r\n" in data}
+            "crlf": b"\r\n" in data, "bom": data.startswith(b"\xef\xbb\xbf")}
+
+
+_write_lock = threading.Lock()
+
+
+def _replace(src: str, dst: str) -> None:
+    """os.replace, তবে Windows এ অ্যান্টিভাইরাস বা ইনডেক্সার ফাইলটা এক মুহূর্ত ধরে রাখলে আবার চেষ্টা।"""
+    for attempt in range(10):
+        try:
+            return os.replace(src, dst)
+        except PermissionError:
+            if os.name != "nt" or attempt == 9:
+                raise
+            time.sleep(0.03)
 
 
 def fs_write(state: State, req: dict) -> dict:
@@ -382,11 +418,20 @@ def fs_write(state: State, req: dict) -> dict:
     text = req.get("text", "")
     if req.get("crlf"):
         text = text.replace("\n", "\r\n")
-    tmp = full + ".josna-tmp"
-    with open(tmp, "w", encoding="utf-8", newline="") as fh:
-        fh.write(text)
-    os.replace(tmp, full)
-    return {"mtime": os.path.getmtime(full)}
+    # আলাদা নাম আর এক এক করে: একই ফাইল একসাথে দুবার রাখলে একটার অস্থায়ী ফাইল অন্যটা সরিয়ে ফেলত
+    tmp = f"{full}.{secrets.token_hex(4)}.josna-tmp"
+    with _write_lock:
+        try:
+            with open(tmp, "w", encoding="utf-8-sig" if req.get("bom") else "utf-8", newline="") as fh:
+                fh.write(text)
+            if os.path.exists(full):
+                shutil.copymode(full, tmp)
+            _replace(tmp, full)
+        except OSError:
+            if os.path.exists(tmp):
+                os.remove(tmp)
+            raise
+        return {"mtime": os.path.getmtime(full)}
 
 
 def fs_create(state: State, req: dict) -> dict:
@@ -435,8 +480,8 @@ def _recycle(path: str) -> bool:
 
 
 def fs_delete(state: State, req: dict) -> dict:
-    full = state.inside(req.get("path"), allow_root=False)
-    if full == state.root:
+    full = state.inside(req.get("path"), allow_root=False, follow=False)
+    if _same_path(full, state.root):  # বড়-ছোট হাতের অক্ষর বা লিংক দিয়ে লিখলেও
         raise ApiError("পুরো ওয়ার্কস্পেস মোছা যায় না")
     if not os.path.exists(full):
         raise ApiError("ফাইলটি পাওয়া যায়নি")
@@ -776,7 +821,7 @@ def make_handler(state: State, port_box: list):
             url = urlparse(self.path)
             rel = unquote(url.path).lstrip("/") or "index.html"
             full = os.path.abspath(os.path.join(STATIC, rel))
-            if os.path.commonpath([full, STATIC]) != STATIC or not os.path.isfile(full):
+            if not _within(full, STATIC) or not os.path.isfile(full):
                 return self._send(404, "পাওয়া যায়নি".encode("utf-8"), "text/plain; charset=utf-8")
             with open(full, "rb") as fh:
                 body = fh.read()
@@ -920,11 +965,14 @@ def main(args: list[str] | None = None) -> int:
               "খুলতে আবার josna ide চালান।)", flush=True)
 
     def watchdog():
-        # কোনো জানালা না থাকলে (ping আসছে না) আর কিছু না চললে নিজে বন্ধ
+        # কোনো জানালা না থাকলে (ping আসছে না) নিজে বন্ধ; প্রোগ্রাম চলতে থাকলে বেশি সময় দেওয়া হয়
         while True:
+            before = time.time()
             time.sleep(5)
-            busy = any(r.code is None for r in state.runs.values())
-            if not busy and time.time() - state.last_seen > IDLE_EXIT:
+            if time.time() - before > 30:
+                state.last_seen = time.time()  # কম্পিউটার ঘুমিয়ে ছিল — জানালা আবার ping দেওয়ার সময় পাক
+            busy = any(r.code is None for r in list(state.runs.values()))
+            if time.time() - state.last_seen > (IDLE_EXIT_BUSY if busy else IDLE_EXIT):
                 server.shutdown()
                 return
 
@@ -934,7 +982,7 @@ def main(args: list[str] | None = None) -> int:
     except KeyboardInterrupt:
         pass
     finally:
-        for r in state.runs.values():
+        for r in list(state.runs.values()):
             r.stop()
         server.server_close()
     print("জোছনা এডিটর বন্ধ হলো।")

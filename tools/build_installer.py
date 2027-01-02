@@ -20,6 +20,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INSTALLER = os.path.join(ROOT, "installer")
@@ -48,9 +49,30 @@ def build_wheel(stage: str) -> str:
     return wheels[0]
 
 
+def vsix_is_current(path: str) -> bool:
+    """.vsix এর ভিতরের কোড এখনকার editors/vscode এর সাথে মেলে কিনা।
+
+    শুধু "ফাইলটা আছে" দেখা যথেষ্ট নয়: সংস্করণ না বাড়িয়ে কোড ঠিক করলে পুরনো (ত্রুটিসহ) এক্সটেনশনই
+    ইনস্টলারে যেত — নিরাপত্তার একটা সংশোধন ঠিক এভাবেই বাদ পড়েছিল।
+    """
+    source = os.path.join(ROOT, "editors", "vscode")
+    try:
+        with zipfile.ZipFile(path) as zf:
+            packed = {n[len("extension/"):]: zf.read(n).replace(b"\r\n", b"\n") for n in zf.namelist()
+                      if n.startswith("extension/") and n.count("/") == 1 and n.endswith((".js", ".py", ".json"))}
+    except (OSError, zipfile.BadZipFile):
+        return False
+    current = {}
+    for name in os.listdir(source):
+        if name.endswith((".js", ".py", ".json")):
+            with open(os.path.join(source, name), "rb") as fh:
+                current[name] = fh.read().replace(b"\r\n", b"\n")
+    return packed == current
+
+
 def find_vsix() -> str:
     path = os.path.join(ROOT, "editors", f"josna-language-{extension_version()}.vsix")
-    if not os.path.isfile(path):
+    if not vsix_is_current(path):
         npx = shutil.which("npx") or shutil.which("npx.cmd")
         if not npx:
             raise SystemExit(f"{path} নেই, আর npx পাওয়া যায়নি (Node.js লাগবে)")

@@ -32,9 +32,16 @@ DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
 APP="$DATA/josna"
 VENV="$APP/venv"
 BIN="$HOME/.local/bin"
-HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# `curl … | bash` দিলে BASH_SOURCE থাকে না। তখন SRC ফাঁকাই থাকে: এখনকার ফোল্ডারের পাশে কী আছে তা দেখা হয় না,
+# নইলে সেখানে রাখা অন্য কারও pyproject.toml যাচাই করা প্যাকেজের বদলে বসে যেত
+SELF="${BASH_SOURCE[0]:-}"
 SRC=""
-[ -f "$HERE/../pyproject.toml" ] && grep -q 'name = "josna"' "$HERE/../pyproject.toml" && SRC="$(cd "$HERE/.." && pwd)"
+if [ -n "$SELF" ] && [ -f "$SELF" ]; then
+  HERE="$(cd "$(dirname "$SELF")" && pwd)"
+  if [ -f "$HERE/../pyproject.toml" ] && grep -q 'name = "josna"' "$HERE/../pyproject.toml"; then
+    SRC="$(cd "$HERE/.." && pwd)"
+  fi
+fi
 
 echo
 echo "  🌙  জোছনা প্রোগ্রামিং ভাষা — ইনস্টল"
@@ -219,9 +226,12 @@ fi
 # ─── ৫. VS Code এক্সটেনশন ───
 if command -v code >/dev/null 2>&1; then
   VSIX=""
-  [ -n "$SRC" ] && VSIX="$(ls -t "$SRC"/editors/*.vsix 2>/dev/null | head -1 || true)"
+  if [ -n "$SRC" ]; then  # ঠিক এই সংস্করণেরটাই, পাশে পড়ে থাকা পুরনোটা নয়
+    EXT_VER="$(sed -n 's/^ *"version": *"\([0-9.]*\)".*/\1/p' "$SRC/editors/vscode/package.json" | head -1)"
+    [ -f "$SRC/editors/josna-language-$EXT_VER.vsix" ] && VSIX="$SRC/editors/josna-language-$EXT_VER.vsix"
+  fi
   if [ -n "$VSIX" ] && yes_no "VS Code এ জোছনার এক্সটেনশন বসাব?"; then
-    code --install-extension "$VSIX" --force >/dev/null 2>&1 && ok "VS Code এক্সটেনশন বসানো হলো" || say "VS Code এক্সটেনশন বসানো যায়নি"
+    code --install-extension "$VSIX" >/dev/null 2>&1 && ok "VS Code এক্সটেনশন বসানো হলো" || say "VS Code এক্সটেনশন বসানো যায়নি"
   fi
 fi
 

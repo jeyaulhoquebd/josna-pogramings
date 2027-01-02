@@ -192,8 +192,31 @@ def fetch_index(url: str | None = None) -> dict:
     return items
 
 
+def _refuse_shadowing(folder: str) -> None:
+    """প্যাকেজের ভিতরে জোছনার নিজের লাইব্রেরির নামে পাইথন মডিউল থাকলে বসানো হয় না।
+
+    প্যাকেজের ফোল্ডার sys.path এ থাকে, আর পাইথন আগে .py খোঁজে, পরে .jn। তাই প্যাকেজে `অ্যালগরিদম.py`
+    থাকলে সব প্রোগ্রামের `আমদানি অ্যালগরিদম` চুপচাপ সেটাই চালাত।
+    """
+    from .keywords import normalize_word
+    here = os.path.dirname(os.path.abspath(__file__))
+    ours = set()
+    for sub, ext in (("stdlib", ".jn"), ("maps", ".json")):
+        where = os.path.join(here, sub)
+        if os.path.isdir(where):
+            ours.update(normalize_word(os.path.splitext(n)[0]) for n in os.listdir(where) if n.endswith(ext))
+    for entry in sorted(os.listdir(folder)):
+        full = os.path.join(folder, entry)
+        stem = entry if os.path.isdir(full) else entry.split(".")[0] \
+            if entry.endswith((".py", ".pyc", ".pyw", ".pyd", ".so")) else None
+        if stem and normalize_word(stem) in ours:
+            raise PackageError(f"প্যাকেজের '{entry}' জোছনার নিজের '{normalize_word(stem)}' লাইব্রেরিকে ঢেকে দেবে, "
+                               "তাই বসানো হলো না। প্যাকেজের লেখককে নামটা বদলাতে বলুন।")
+
+
 def install_folder(src: str, quiet: bool = False) -> dict:
     meta = read_manifest(src)
+    _refuse_shadowing(src)
     dest = os.path.join(packages_dir(), meta["নাম"])
     os.makedirs(packages_dir(), exist_ok=True)
     tmp = dest + ".নতুন"
@@ -336,9 +359,15 @@ def cmd_install(args) -> int:
                 return 2
             with open(MANIFEST, encoding="utf-8-sig") as fh:
                 deps = _field(json.load(fh), "নির্ভরতা", "dependencies", default=[])
+            if isinstance(deps, str):
+                deps = [deps]  # "নির্ভরতা": "ক" লিখলেও অক্ষর ধরে ধরে নয়
             if not deps:
                 print("josna.json এ কোনো নির্ভরতা লেখা নেই।")
             for dep in deps:
+                # হাতে লেখা ঠিকানায় শুধু সতর্কতা, কিন্তু অন্যের প্রকল্পের josna.json থেকে এলে হ্যাশ লাগবেই
+                if dep.startswith(("https://", "http://")) and not _split_hash(dep)[1]:
+                    raise PackageError(f"josna.json এর '{dep}' এ SHA-256 নেই, তাই ফাইলটি আসল কিনা যাচাই করা যায় না। "
+                                       "ঠিকানার শেষে #sha256=<হ্যাশ> যোগ করুন।")
                 install(dep, index=index)
             return 0
         for spec in args:
