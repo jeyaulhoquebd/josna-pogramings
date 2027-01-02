@@ -84,8 +84,17 @@ def find_vsix() -> str:
         npx = shutil.which("npx") or shutil.which("npx.cmd")
         if not npx:
             raise SystemExit(f"{path} নেই, আর npx পাওয়া যায়নি (Node.js লাগবে)")
-        subprocess.run([npx, "--yes", "@vscode/vsce@3", "package", "--allow-missing-repository", "-o", path],
-                       check=True, cwd=os.path.join(ROOT, "editors", "vscode"))
+        # ছোট পথের পরিষ্কার কপি থেকে: গভীর ফোল্ডারে vsce নিজের ফাইলই খুঁজে পায় না
+        with tempfile.TemporaryDirectory(prefix="josna-vsix-", ignore_cleanup_errors=True) as tmp:
+            copy = os.path.join(tmp, "ext")
+            shutil.copytree(os.path.join(ROOT, "editors", "vscode"), copy,
+                            ignore=shutil.ignore_patterns("__pycache__", "node_modules", "*.vsix"))
+            made = os.path.join(tmp, "out.vsix")
+            subprocess.run([npx, "--yes", "@vscode/vsce@3", "package", "--allow-missing-repository", "-o", made],
+                           check=True, cwd=copy)
+            shutil.copy(made, path)
+        if not vsix_is_current(path):
+            raise SystemExit(f"{path} এ এখনকার কোড নেই")
     return path
 
 

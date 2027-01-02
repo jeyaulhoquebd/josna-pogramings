@@ -35,10 +35,11 @@ _ইনস্টল = ("Claude Code ইনস্টল করা নেই। �
 কাজ _খোঁজো():
     """PATH থেকে claude প্রোগ্রাম। এখনকার ফোল্ডার বাদ: অচেনা প্রজেক্টে রাখা নকল claude যেন না চলে।"""
     নামগুলো = ["claude.exe", "claude.cmd", "claude.bat"] যদি os.name == "nt" নাহলে ["claude"]
-    এখানে = os.path.normcase(os.getcwd())
+    # realpath: ম্যাকে /tmp আসলে /private/tmp, তাই শুধু লেখা মেলালে একই ফোল্ডার আলাদা মনে হয়
+    এখানে = os.path.normcase(os.path.realpath(os.getcwd()))
     প্রতিটি ফোল্ডার মধ্যে os.environ.get("PATH", "").split(os.pathsep):
         ফোল্ডার = ফোল্ডার.strip('"')
-        যদি না os.path.isabs(ফোল্ডার) অথবা os.path.normcase(os.path.abspath(ফোল্ডার)) == এখানে:
+        যদি না os.path.isabs(ফোল্ডার) অথবা os.path.normcase(os.path.realpath(ফোল্ডার)) == এখানে:
             চালিয়েযাও
         প্রতিটি নাম মধ্যে নামগুলো:
             পথ = os.path.join(ফোল্ডার, নাম)
