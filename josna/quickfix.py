@@ -552,6 +552,7 @@ def _fix_tabs(src: _Src):
 def _fix_indent(src: _Src):
     stmts = src.statements()
     levels, header = [0], None
+    popped = None  # (কোন বাক্যে ব্লক শেষ হলো, ব্লকের ফাঁকা)
     for n, (first, last) in enumerate(stmts):
         width = src.indent(first)
         if header is not None:
@@ -559,6 +560,7 @@ def _fix_indent(src: _Src):
                 yield from _missing_block(src, stmts, n, header)
                 return
             levels.append(width)
+            popped = None
         elif width != levels[-1]:
             same = n
             while same + 1 < len(stmts) and src.indent(stmts[same + 1][0]) == width:
@@ -568,11 +570,17 @@ def _fix_indent(src: _Src):
                 previous = stmts[n - 1][0] if n else None
                 if previous is not None and src.is_header(previous):
                     return  # আগের লাইনে কোলন নেই — সেটাই আসল ভুল
+                slipped = popped is not None and popped[1] == width
+                if slipped:  # ব্লকের মাঝের লাইনটাই বাঁয়ে সরে গেছে, এই লাইনটা হয়তো ঠিকই আছে
+                    start = stmts[popped[0]][0]
+                    yield _cand(src, "indent", src.join(_shift(src, start, stmts[n - 1][1], width - src.indent(start))),
+                                start, f"সামনের ফাঁকা {bn_num(width)}টি করুন", priority=0.9, sure=False)
                 yield _cand(src, "indent", src.join(_shift(src, first, end, levels[-1] - width)), first,
-                            "বাড়তি ফাঁকা সরান", priority=1.0)
+                            "বাড়তি ফাঁকা সরান", priority=1.0, sure=not slipped)
                 return
             outer = [lv for lv in levels if lv <= width]
             if outer[-1] == width:
+                popped = (n, levels[len(outer)])
                 levels[:] = outer
             else:
                 near = sorted(levels, key=lambda lv: (abs(lv - width), -lv))[:2]

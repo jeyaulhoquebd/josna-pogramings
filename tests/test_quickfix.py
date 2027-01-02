@@ -128,6 +128,12 @@ SAFE = [
 class WrongPrograms(unittest.TestCase):
     maxDiff = None
 
+    def test_line_slipped_out_of_a_block_is_only_a_guess(self):
+        code = "কাজ ক():\n    দেখাও(১)\nদেখাও(২)\n    দেখাও(৩)\n"
+        fixes = suggest(code)
+        self.assertEqual(fixes[0]["new_source"], "কাজ ক():\n    দেখাও(১)\n    দেখাও(২)\n    দেখাও(৩)\n")
+        self.assertFalse(any(f["sure"] for f in fixes))
+
     def test_expected_fixes(self):
         for name, bad, good, error in WRONG:
             with self.subTest(name):
