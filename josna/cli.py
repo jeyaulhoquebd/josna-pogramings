@@ -27,14 +27,24 @@ USAGE = """জোছনা প্রোগ্রামিং ভাষা {versi
   josna build ফাইল.jn --arduino   Arduino (Uno, Nano, Mega, ESP32) এর C++ (.ino)
         --বোর্ড arduino:avr:uno --পোর্ট COM3   arduino-cli থাকলে কম্পাইল করে বোর্ডে তোলে
   josna new নাম                  নতুন প্রোজেক্ট তৈরি করো
+        --নমুনা চ্যাটবট              তৈরি নমুনা থেকে শুরু (তালিকা: josna new --তালিকা)
+  josna ঠিক_করো ফাইল.jn          সাধারণ ভুল খুঁজে আগে-পরে দেখাও, চাইলে ঠিক করো (josna fix)
+        --লেখো                     ঠিক করা কোড ফাইলে রাখো
+  josna সহকারী "প্রশ্ন"            এআই সহকারীর সাথে কথা বলো (josna ai); প্রশ্ন না দিলে কথোপকথন
   josna jupyter                  Jupyter এ "জোছনা" কার্নেল ইনস্টল করো
   josna শেখো [নম্বর]             বাংলায় প্রোগ্রামিং ও এআই শেখার পাঠ (josna learn)
         --কপি                      পাঠের ফাইল এই ফোল্ডারে কপি করো
   josna অনুশীলন [নম্বর]          ৩৫টি সমস্যা (DSA সহ), নিজে থেকে নম্বর দেয় (josna practice)
         --ইঙ্গিত / --সমাধান           সাহায্য বা একটি সমাধান
+  josna কোর্স                    ধাপে ধাপে কোর্স আর নিজের অগ্রগতি (josna course)
+  josna সনদ "নাম"                 কোর্স শেষে সনদ বানাও (josna certificate)
+  josna আইসিটি [নম্বর]            এসএসসি/এইচএসসি আইসিটির অনুশীলন (josna ict)
+  josna ক্লাস                    শিক্ষকের ক্লাস: কাজ দাও, জমা নাও, নিজে থেকে যাচাই (josna class)
   josna যাচাই [নম্বর|ফাইল]        অনুশীলনের সমাধান যাচাই করো (josna grade)
   josna install নাম|ফোল্ডার|zip     জোছনার প্যাকেজ বসাও (josna বসাও); শুধু install = josna.json এর সব
   josna uninstall নাম             প্যাকেজ সরাও      josna packages   বসানো প্যাকেজের তালিকা
+  josna প্রকাশ [ফোল্ডার]          জোছনার ওয়েবসাইট ইন্টারনেটে তোলো (josna publish)
+  josna শেয়ার ফাইল.jn            প্রোগ্রামটা পাঠানোর লিংক বানাও (josna share)
   josna package [ফোল্ডার]         নিজের প্যাকেজ শেয়ার করার zip বানাও
   josna ব্যাখ্যা [ত্রুটি]          ত্রুটির সহজ ব্যাখ্যা আর উদাহরণ (josna explain)
   josna doctor                   কম্পিউটারে সব ঠিক আছে কিনা পরীক্ষা করো
@@ -162,11 +172,8 @@ def _cmd_build(args):
 
 
 def _cmd_new(args):
-    from .scaffold import new_project
-    if not args:
-        _eprint("ত্রুটি: প্রোজেক্টের নাম দিন, যেমন:  josna new আমার_প্রোজেক্ট")
-        return 2
-    return new_project(args[0])
+    from .templates import run_new
+    return run_new(args)
 
 
 def _cmd_jupyter(args):
@@ -324,6 +331,14 @@ def _cmd_pkg(name):
     return run
 
 
+def _cmd_from(module, name="main"):
+    """বাড়তি কমান্ড: মডিউলটা দরকার হলেই আমদানি হয়, তাই `josna ফাইল.jn` ধীর হয় না।"""
+    def run(args):
+        import importlib
+        return getattr(importlib.import_module("." + module, __package__), name)(args)
+    return run
+
+
 def _cmd_explain(args):
     from .explain import run_explain
     return run_explain(args)
@@ -365,6 +380,22 @@ COMMANDS = {
     "রূপান্তর": _cmd_convert,
     "ide": _cmd_ide,
     "এডিটর": _cmd_ide,
+    "ai": _cmd_from("assistant_cli"),
+    "সহকারী": _cmd_from("assistant_cli"),
+    "fix": _cmd_from("quickfix"),
+    "ঠিক_করো": _cmd_from("quickfix"),
+    "course": _cmd_from("course"),
+    "কোর্স": _cmd_from("course"),
+    "certificate": _cmd_from("course", "certificate_main"),
+    "সনদ": _cmd_from("course", "certificate_main"),
+    "ict": _cmd_from("ict"),
+    "আইসিটি": _cmd_from("ict"),
+    "class": _cmd_from("classroom"),
+    "ক্লাস": _cmd_from("classroom"),
+    "publish": _cmd_from("publish"),
+    "প্রকাশ": _cmd_from("publish"),
+    "share": _cmd_from("share"),
+    "শেয়ার": _cmd_from("share"),
     "playground": _cmd_playground,
     "খেলার_মাঠ": _cmd_playground,
 }

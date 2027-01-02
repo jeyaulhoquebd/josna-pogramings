@@ -806,9 +806,22 @@ ROUTES = {
 }
 
 
+def _extra_routes() -> dict:
+    """বাড়তি অংশের রাস্তা: প্রতিটি মডিউলের নিজের ROUTES আছে (route(state, req) -> dict)।"""
+    from . import routes_easy, routes_learn, routes_share
+    found = {}
+    for mod in (routes_easy, routes_learn, routes_share):
+        for name, fn in mod.ROUTES.items():
+            if name in ROUTES or name in found:
+                raise RuntimeError(f"একই রাস্তা দুবার: {name}")
+            found[name] = fn
+    return found
+
+
 # ─────────────────────────── HTTP ───────────────────────────
 def make_handler(state: State, port_box: list):
     csp = content_security_policy()
+    routes = {**ROUTES, **_extra_routes()}
 
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
@@ -849,7 +862,7 @@ def make_handler(state: State, port_box: list):
             ctype = mimetypes.guess_type(full)[0] or "application/octet-stream"
             if ctype.startswith("text/") or ctype.endswith("javascript"):
                 ctype += "; charset=utf-8"
-            cache = "no-cache" if rel.endswith(".html") or rel.startswith("app.") else "max-age=86400"
+            cache = "no-cache" if rel.endswith(".html") or rel.startswith(("app.", "blocks.")) else "max-age=86400"
             self._send(200, body, ctype, {"Cache-Control": cache, "Content-Security-Policy": csp})
 
         def _refuse(self, length: int, code: int = 403) -> None:
@@ -889,7 +902,7 @@ def make_handler(state: State, port_box: list):
                 return self._refuse(length)
             # পুরো অনুরোধটা পড়ে নেওয়া, যাতে একই সংযোগের পরের অনুরোধ গুলিয়ে না যায়
             body = self.rfile.read(length) if length else b""
-            route = ROUTES.get(name)
+            route = routes.get(name)
             if not route:
                 return self._json(404, {"error_bn": "অজানা কাজ"})
             try:

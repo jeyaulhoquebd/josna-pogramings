@@ -234,6 +234,7 @@
         setupUI();
         startWorkspace(true);
         initTools();
+        initExt();
         $("boot").remove();
       } catch (e) {
         $("boot-msg").textContent = "এডিটর চালু করা যায়নি: " + e.message;
@@ -481,6 +482,44 @@
       status: (t) => { if (!run || !t) $("s-run").textContent = t ? t : (run ? `▶ ${run.label}…` : ""); else $("s-run").textContent = t; },
     });
     for (const [id, label, fn] of Tools.actions()) editor.addAction({ id, label, run: () => fn() });
+  }
+
+  // ───────────── বাড়তি অংশ (window.JosnaExt): প্রতিটি নিজের ফাইলে, এখানে শুধু জোড়া ─────────────
+  // একটি অংশ: { id, init(ctx), view?: {title, icon, render(box)}, help?(), run?(), actions?(), welcome?(), onWelcome?(box), onRunEnd?(run), onRunStart?(run) }
+  const Ext = window.JosnaExt || [];
+  function extAll(name, ...args) {
+    const out = [];
+    for (const x of Ext) {
+      if (typeof x[name] !== "function") continue;
+      try { const r = x[name](...args); if (Array.isArray(r)) out.push(...r); } catch (e) { console.error(x.id, e); }
+    }
+    return out;
+  }
+  function initExt() {
+    const ctx = {
+      api, toast, dialog, load, store, copyText, showMenu, info: () => info, monaco: () => monaco, editor: () => editor,
+      active: () => active, isDirty, save, openFile, uriFor, dirName, baseName, esc, BN, showPanel, showView, termNode: () => term,
+      runCommand, runCurrent, refreshTree, openFolder: (path) => openRecentFolder(path), home: () => showHome(),
+    };
+    const gear = document.querySelector('#activity .spacer');
+    for (const x of Ext) {
+      try {
+        if (x.view) {
+          const b = document.createElement("button");
+          b.type = "button"; b.dataset.view = x.id; b.title = x.view.title;
+          b.innerHTML = `<svg class="ico" viewBox="0 0 24 24">${x.view.icon}</svg>`;
+          b.addEventListener("click", () => showView(x.id));
+          gear.before(b);
+          const s = document.createElement("section");
+          s.dataset.pane = x.id; s.className = "pane-v"; s.hidden = true; s.style.cssText = "display:none;flex-direction:column;min-height:0;flex:1";
+          s.innerHTML = '<div class="view-head"><b></b></div><div class="view"></div>';
+          s.querySelector("b").textContent = x.view.head || x.view.title;
+          $("sidebar").appendChild(s);
+        }
+        if (x.init) x.init(ctx);
+      } catch (e) { console.error(x.id, e); }
+    }
+    for (const [id, label, fn] of extAll("actions")) editor.addAction({ id, label, run: () => fn() });
   }
 
   // ───────────── ফাইলের পথ ↔ মডেল ─────────────
@@ -954,6 +993,10 @@
   }
 
   // ───────────── স্বাগতম পাতা ─────────────
+  function showHome() {
+    if (active) active.view = editor.saveViewState();
+    active = null; $("welcome").hidden = false; renderWelcome(); renderTabs();
+  }
   function renderWelcome() {
     const recentFiles = load(recentKey + ":" + info.root, []).slice(0, 6);
     const folders = load("josna-ide-folders", []).filter((f) => f !== info.root).slice(0, 4);
@@ -966,6 +1009,7 @@
         <button class="wl-link" data-a="folder"><svg class="ico"><use href="#i-folder"/></svg>অন্য ফোল্ডার খুলুন…</button>
         <button class="wl-link" data-a="quick"><svg class="ico"><use href="#i-search"/></svg>ফাইল খুঁজে খুলুন…<small>Ctrl+P</small></button>
         <button class="wl-link" data-a="lessons"><svg class="ico"><use href="#i-learn"/></svg>পাঠশালা: ১৫টি পাঠ</button>
+        ${extAll("welcome").map((w, i) => `<button class="wl-link" data-ext="${i}">${w.icon ? `<svg class="ico" viewBox="0 0 24 24">${w.icon}</svg>` : ""}${esc(w.label)}${w.sub ? `<small>${esc(w.sub)}</small>` : ""}</button>`).join("")}
         <h2 style="margin-top:22px">সাম্প্রতিক ফাইল</h2>
         ${recentFiles.length ? recentFiles.map((p) => `<button class="wl-link" data-file="${esc(p)}">${esc(baseName(p))}<small>${esc(dirName(p))}</small></button>`).join("") : '<p class="sub" style="font-size:13px;margin:0">এখনও কোনো ফাইল খোলা হয়নি।</p>'}
         ${folders.length ? `<h2 style="margin-top:22px">আগের ফোল্ডার</h2>` + folders.map((f) => `<button class="wl-link" data-folder="${esc(f)}">${esc(f.split(/[\\/]/).pop())}<small>${esc(f)}</small></button>`).join("") : ""}
@@ -997,6 +1041,9 @@
     W.querySelectorAll("[data-a]").forEach((b) => b.addEventListener("click", () => {
       ({ new: () => newFile(), folder: pickFolder, quick: quickOpen, lessons: () => showView("lessons"), book: () => openBook() })[b.dataset.a]();
     }));
+    const ext = extAll("welcome");
+    W.querySelectorAll("[data-ext]").forEach((b) => b.addEventListener("click", () => ext[+b.dataset.ext].action()));
+    extAll("onWelcome", W);
     W.querySelectorAll("[data-file]").forEach((b) => b.addEventListener("click", () => openFile(b.dataset.file)));
     W.querySelectorAll("[data-folder]").forEach((b) => b.addEventListener("click", () => openRecentFolder(b.dataset.folder)));
   }
@@ -1143,6 +1190,7 @@
     setRunning(true, label);
     const me = run;
     Tools.onRunStart(me);
+    extAll("onRunStart", me);
     while (run === me) {
       let d;
       try { d = await api("run/poll", { id: me.id, since: me.since, wait: 20 }); } catch (e) { termAppend("\n" + e.message + "\n", "err"); break; }
@@ -1162,6 +1210,7 @@
     }
     if (run === me) { run = null; setRunning(false); }
     Tools.onRunEnd(me);
+    extAll("onRunEnd", me);
   }
   async function runCurrent() {
     const tab = active;
@@ -1281,6 +1330,8 @@
     if (v === "lessons") loadLessons();
     if (v === "practice") Tools.renderPractice();
     if (v === "settings") renderSettings();
+    const x = Ext.find((e) => e.id === v && e.view);
+    if (x) x.view.render(document.querySelector(`#sidebar [data-pane="${v}"] .view`));
   }
   function toggleSidebar(force) {
     prefs.sideOpen = force !== undefined ? force : !prefs.sideOpen;
@@ -1592,14 +1643,16 @@
         { label: "পাইথন কোডটি দেখাও", disabled: !active || active.lang !== "josna", action: showPython },
         "-",
         ...Tools.runMenu(),
+        ...extAll("run"),
       ],
       help: () => [
-        { label: "স্বাগতম পাতা", action: () => { if (active) { active.view = editor.saveViewState(); } active = null; $("welcome").hidden = false; renderWelcome(); renderTabs(); } },
+        { label: "স্বাগতম পাতা", action: showHome },
         { label: "পাঠশালা: ১৫টি পাঠ", action: () => showView("lessons") },
         { label: "বই: এআই এর যুগে জোছনা প্রোগ্রামিং", action: openBook },
         { label: "অনুশীলন: ৩৫টি সমস্যা", action: () => showView("practice") },
         "-",
         ...Tools.helpMenu(),
+        ...extAll("help"),
         "-",
         { label: "জোছনার ওয়েবসাইট", action: () => window.open("https://josna.pages.dev/", "_blank", "noopener") },
         { label: "জোছনা এডিটর সম্পর্কে", action: () => dialog({ title: "জোছনা এডিটর", text: `জোছনা ${BN(info.version)} · পাইথন ${BN(info.python)}\nএডিটর: Monaco (VS Code এর এডিটর)\nখোলা ফোল্ডার: ${info.root}\n\nডেভেলপার: জিয়াউল হক · jeyaulhoque7654@gmail.com`, buttons: [{ id: "ok", label: "ঠিক আছে", primary: true }] }) },
