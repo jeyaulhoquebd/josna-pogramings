@@ -6,7 +6,8 @@
   "publisher": "josna",
   "license": "MIT",
   "icon": "images/icon.png",
-  "homepage": "https://jeyaulhoque.pages.dev/",
+  "author": { "name": "Josna Technologies Ltd", "url": "https://josnatechnologiesltd.pages.dev/" },
+  "homepage": "https://josna.pages.dev/",
   "galleryBanner": {
     "color": "#0C1636",
     "theme": "dark"
