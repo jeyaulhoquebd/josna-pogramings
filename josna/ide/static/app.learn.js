@@ -333,8 +333,10 @@
         if (!model) continue;
         const disk = await ctx.api("fs/read", { path: path(t.file) });
         if (disk.text.replace(/\r\n/g, "\n") === model.getValue().replace(/\r\n/g, "\n")) continue;
-        const tab = await ctx.openFile(path(t.file));
-        moved = true;
+        const front = ctx.active();
+        const here = front && front.path === path(t.file);     // সামনের ফাইল আবার খোলা লাগে না
+        const tab = here ? front : await ctx.openFile(path(t.file));
+        moved = moved || !here;
         if (tab && ctx.isDirty(tab) && !(await ctx.save(tab))) throw new Error("ফাইলটি সংরক্ষণ হয়নি।");
       }
       if (moved && before) await ctx.openFile(before);
