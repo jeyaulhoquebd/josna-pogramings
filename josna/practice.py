@@ -136,10 +136,17 @@ def _normalize(text: str) -> list:
     return lines
 
 
-def run_output_test(path: str, test: dict) -> dict:
+# ইনপুট() এর প্রশ্ন না ছাপিয়ে চালানো (হুবহু মেলানোর জন্য; কোর্স আর আইসিটি ব্যবহার করে)
+_QUIET = ("import builtins,sys; r=builtins.input; builtins.input=lambda *a: r(); "
+          "from josna.cli import main; sys.exit(main(sys.argv[1:]))")
+
+
+def run_output_test(path: str, test: dict, exact: bool = False) -> dict:
+    """exact=True হলে প্রতিটি লাইন হুবহু মিলতে হয়; নইলে লাইনের শেষটা মিললেই চলে।"""
     path = os.path.abspath(path)
+    how = ["-c", _QUIET] if exact else ["-m", "josna"]
     try:
-        p = subprocess.run([sys.executable, "-m", "josna", path], input=test.get("input", "").encode("utf-8"),
+        p = subprocess.run([sys.executable, *how, path], input=test.get("input", "").encode("utf-8"),
                            capture_output=True, timeout=TIME_LIMIT, env=_josna_env(),
                            cwd=os.path.dirname(os.path.abspath(path)))
     except subprocess.TimeoutExpired:
@@ -151,7 +158,7 @@ def run_output_test(path: str, test: dict) -> dict:
     want = _normalize(test["output"])
     got = _normalize(out)
     # ইনপুট() এর প্রশ্নের লেখা (যেমন "নাম কী? ") একই লাইনের শুরুতে বসে, তাই প্রতিটি লাইনের শেষটা মেলানো যথেষ্ট
-    if len(got) == len(want) and all(g.endswith(w) for g, w in zip(got, want)):
+    if len(got) == len(want) and all(g == w if exact else g.endswith(w) for g, w in zip(got, want)):
         return {"ok": True}
     return {"ok": False, "why": "আউটপুট মেলেনি।", "want": test["output"],
             "got": out.strip()}
@@ -225,7 +232,7 @@ def run_call_tests(path: str, tests: list) -> list:
     return data["results"]
 
 
-def grade(path: str, ex: dict) -> list:
+def grade(path: str, ex: dict, exact: bool = False) -> list:
     """প্রতিটি পরীক্ষার ফল: [{"ok": bool, "why"?, "want"?, "got"?, "label"}]"""
     results = [None] * len(ex["tests"])
     calls = [(i, t) for i, t in enumerate(ex["tests"]) if "call" in t]
@@ -235,7 +242,7 @@ def grade(path: str, ex: dict) -> list:
             results[i] = r
     for i, t in enumerate(ex["tests"]):
         if "output" in t:
-            r = run_output_test(path, t)
+            r = run_output_test(path, t, exact)
             given = t.get("input", "").strip().replace("\n", ", ")
             r["label"] = f"ইনপুট: {given}" if given else "ইনপুট ছাড়া"
             results[i] = r
