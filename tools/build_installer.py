@@ -56,17 +56,25 @@ def vsix_is_current(path: str) -> bool:
     ইনস্টলারে যেত — নিরাপত্তার একটা সংশোধন ঠিক এভাবেই বাদ পড়েছিল।
     """
     source = os.path.join(ROOT, "editors", "vscode")
+    folders = ("", "media", "walkthrough")
+
+    def wanted(name):
+        folder = name.rpartition("/")[0]
+        return folder in folders[1:] or (not folder and name.endswith((".js", ".py", ".json")))
+
     try:
         with zipfile.ZipFile(path) as zf:
             packed = {n[len("extension/"):]: zf.read(n).replace(b"\r\n", b"\n") for n in zf.namelist()
-                      if n.startswith("extension/") and n.count("/") == 1 and n.endswith((".js", ".py", ".json"))}
+                      if n.startswith("extension/") and wanted(n[len("extension/"):])}
     except (OSError, zipfile.BadZipFile):
         return False
     current = {}
-    for name in os.listdir(source):
-        if name.endswith((".js", ".py", ".json")):
-            with open(os.path.join(source, name), "rb") as fh:
-                current[name] = fh.read().replace(b"\r\n", b"\n")
+    for folder in folders:
+        for name in os.listdir(os.path.join(source, folder)):
+            rel = f"{folder}/{name}" if folder else name
+            if wanted(rel) and os.path.isfile(os.path.join(source, rel)):
+                with open(os.path.join(source, rel), "rb") as fh:
+                    current[rel] = fh.read().replace(b"\r\n", b"\n")
     return packed == current
 
 

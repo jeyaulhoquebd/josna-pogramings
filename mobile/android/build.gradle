@@ -1,0 +1,4 @@
+// অ্যান্ড্রয়েড Gradle প্লাগইন ৯.৫ চালাতে Gradle ৯.৬ আর JDK ১৭ লাগে
+plugins {
+    id 'com.android.application' version '9.5.3' apply false
+}
