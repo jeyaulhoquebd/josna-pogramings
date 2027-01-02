@@ -218,8 +218,10 @@ public final class MainActivity extends Activity {
         super.onNewIntent(intent);
         setIntent(intent);
         take(intent);
-        if (pendingCode != null) {
-            web.loadUrl(Links.PLAYGROUND);
+        String code = pendingCode;
+        pendingCode = null;
+        if (code != null) {
+            opened(code);          // লেখা কোড থাকলে বদলানোর আগে জিজ্ঞেস করে
         }
     }
 
