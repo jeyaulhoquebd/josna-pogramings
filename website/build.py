@@ -223,7 +223,7 @@ KW_EN = {
 LIB_GROUPS = [
     ("lib.g.basics", "মৌলিক", "Basics", ["গণিত", "এলোমেলো", "তারিখ", "সময়", "বাংলা", "ফাইল", "পরীক্ষা", "সিস্টেম", "পঞ্জিকা", "বাংলাদেশ"]),
     ("lib.g.dsa", "ডেটা স্ট্রাকচার, অ্যালগরিদম আর গতি", "Data structures, algorithms & speed", ["ডেটাকাঠামো", "অ্যালগরিদম", "মাপকাঠি", "সমান্তরাল", "নিম্নস্তর", "ম্যাট্রিক্স"]),
-    ("lib.g.ai", "ডেটা আর এআই", "Data & AI", ["ডেটা", "চার্ট", "এআই", "গভীর_শিক্ষা", "টেনসর", "ট্রান্সফর্মার", "ভাষা", "চ্যাট", "এজেন্ট"]),
+    ("lib.g.ai", "ডেটা আর এআই", "Data & AI", ["ডেটা", "চার্ট", "এআই", "গভীর_শিক্ষা", "টেনসর", "ট্রান্সফর্মার", "ভাষা", "চ্যাট", "এজেন্ট", "কণ্ঠ", "ক্লড_কোড"]),
     ("lib.g.apps", "অ্যাপ, ওয়েব আর গেম", "Apps, web & games", ["জানালা", "খেলা", "কচ্ছপ", "ওয়েব", "ওয়েবসাইট", "ডেটাবেস", "ইমেইল", "নিরাপত্তা", "সংকোচন"]),
     ("lib.g.iot", "IoT আর ইলেকট্রনিক্স", "IoT & electronics", ["বোর্ড", "সেন্সর", "মোটর", "ওয়াইফাই"]),
 ]
@@ -237,6 +237,7 @@ LIB_EN = {
     "ডেটা": "table data analysis (pandas)", "চার্ট": "graphs and charts", "এআই": "machine learning (scikit-learn)",
     "গভীর_শিক্ষা": "deep learning (PyTorch)", "টেনসর": "tiny autograd engine written in Josna", "ট্রান্সফর্মার": "ready AI models (HuggingFace)",
     "ভাষা": "Bengali text NLP", "চ্যাট": "talk to an AI (Gemini, Groq, Claude…), build a chatbot", "এজেন্ট": "AI agents that call your Josna functions",
+    "কণ্ঠ": "speak and listen in Bengali", "ক্লড_কোড": "run your installed Claude Code from Josna",
     "জানালা": "desktop apps (buttons, inputs, lists)", "খেলা": "2D games", "কচ্ছপ": "turtle drawing for kids",
     "ওয়েব": "fetch and send data over the internet", "ওয়েবসাইট": "build websites and APIs", "ডেটাবেস": "small database (sqlite3)",
     "ইমেইল": "send email (smtplib)", "নিরাপত্তা": "hashes, passwords, secrets", "সংকোচন": "zip, gzip and compression",
