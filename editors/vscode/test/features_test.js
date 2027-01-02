@@ -462,7 +462,7 @@ async function assistantChecks({ fake, ext, plan, calls, clearCalls, josnaArgs }
     clearCalls();
     view.send({ type: "ask", text: "প্রশ্ন" });
     await idle();
-    assert.ok(last().error.includes(expected) && last().error.includes("pip install -U josna"), last().error);
+    assert.ok(last().error.includes(expected) && last().error.includes("josna.pages.dev/download"), last().error);
     assert.ok(version !== "1.1.1" || last().error.includes("এখন আছে ১.১.১"), last().error);
     assert.deepStrictEqual(calls().map(josnaArgs), [["--version"]], "পুরনো জোছনায় নতুন কমান্ড চালানো হয় না");
   }
@@ -555,10 +555,10 @@ async function quickFixChecks({ fake, ext, plan, calls, clearCalls, josnaArgs })
   assert.strictEqual(await invoke(1), undefined);
   assert.strictEqual(await invoke(1), undefined);
   assert.strictEqual(seen.warn.length, 1);
-  assert.ok(seen.warn[0].message.includes("pip install -U josna"));
+  assert.ok(seen.warn[0].message.includes("josna.pages.dev/download"));
   // নিজে "খোঁজো" চাপলে প্রতিবারই কারণ বলা হয়
   await fake.commands.all["josna.findFix"](doc.uri, 2);
-  assert.ok(seen.warn.length === 2 && seen.warn[1].message.includes("pip install -U josna"));
+  assert.ok(seen.warn.length === 2 && seen.warn[1].message.includes("josna.pages.dev/download"));
   ext._quickFix().reset();
   seen.warn.length = 0;
   await fake.commands.all["josna.findFix"](doc.uri, 2);

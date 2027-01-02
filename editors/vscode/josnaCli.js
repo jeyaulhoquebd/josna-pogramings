@@ -8,7 +8,7 @@
 const cp = require("child_process");
 
 const MIN_VERSION = [1, 2, 0];
-const UPGRADE = "জোছনার নতুন সংস্করণ (১.২.০) দরকার: pip install -U josna — টার্মিনালে এটা চালিয়ে আবার চেষ্টা করুন।";
+const UPGRADE = "জোছনার নতুন সংস্করণ (১.২.০) দরকার। https://josna.pages.dev/download.html থেকে নামিয়ে বসান, তারপর আবার চেষ্টা করুন।";
 const VERSION_TIMEOUT = 30000; // ধীর কম্পিউটারে পাইথন চালু হতেই সময় লাগে
 const MAX_OUTPUT = 5 * 1024 * 1024;
 
