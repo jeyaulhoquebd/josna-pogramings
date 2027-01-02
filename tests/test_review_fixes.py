@@ -182,6 +182,10 @@ class LanguageTest(TempDirTest):
 """)
         self.assertEqual(out, "যদি এবং ১০|   ৫|   ৫")
 
+    def test_code_right_after_a_backslash(self):
+        src = 'দেখাও(rf"\\{১ এবং ২}|\\{{ক}}|\\\\{১ অথবা ২}", f"\\N{BULLET}{১ এবং ২}")\n'
+        self.assertEqual(run(src), "\\২|\\{ক}|\\\\১ •২")
+
     def test_strict_pragma_after_a_long_header(self):
         from josna.transform import wants_strict
         head = "# মন্তব্য\n" * 9
@@ -353,6 +357,21 @@ class LibraryTest(TempDirTest):
         with self.assertRaisesRegex(AssertionError, "ValueError বা TypeError"):
             with পরীক্ষা.ত্রুটি_ঘটবে((ValueError, TypeError)):
                 pass
+
+    def test_cube_root_and_lcm(self):
+        import গণিত
+        for n in (0, 1, 2, 27, 1000, 12345, 10 ** 5):
+            for sign in (1, -1):
+                self.assertEqual(গণিত.ঘনমূল(sign * n ** 3), float(sign * n))
+        self.assertAlmostEqual(গণিত.ঘনমূল(2), 2 ** (1 / 3), places=15)
+        self.assertEqual(গণিত.ঘনমূল(0.125), 0.5)
+        self.assertEqual(গণিত.ঘনমূল(float("-inf")), float("-inf"))
+        self.assertEqual((গণিত.লসাগু(4, 6), গণিত.লসাগু(0, 5), গণিত.লসাগু(0, 0)), (12, 0, 0))
+
+    def test_hint_without_the_object(self):
+        from josna.errors import _attr_hint
+        # পাইথন ৩.৯ এর মতো: ত্রুটিতে .obj আর .name নেই
+        self.assertIn(".যোগকরো", _attr_hint(AttributeError("'list' object has no attribute 'যোগকর'")))
 
     def test_power(self):
         import অ্যালগরিদম as a

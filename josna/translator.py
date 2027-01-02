@@ -98,8 +98,10 @@ def _scan_string(src: str, i: int, prefix: str):
     while j < n:
         c = src[j]
         if c == "\\":
-            parts.append(src[j:j + 2])
-            j += 2
+            # rf"\{ক}" — ব্যাকস্ল্যাশটা লেখা, কিন্তু তার পরের {…} কোডই
+            size = 1 if is_f and src.startswith("{", j + 1) else 2
+            parts.append(src[j:j + size])
+            j += size
             continue
         if src.startswith(delim, j):
             parts.append(delim)

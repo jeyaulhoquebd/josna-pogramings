@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import builtins
 import difflib
 import linecache
 import os
@@ -246,6 +247,10 @@ def _attr_hint(exc):
         name = m.group(1) if m else None
     if str(exc).startswith("'NoneType' object"):
         return "মানটি আসলে কিছুনা (None)। যে কাজ থেকে মানটা এসেছে, সেটা কিছু ফেরত দিচ্ছে কিনা দেখুন।"
+    if obj is None:
+        # পাইথন ৩.৯ এ ত্রুটির সাথে বস্তুটা থাকে না; বার্তা থেকে ধরনটা নেওয়া ('list' object has no attribute …)
+        m = re.match(r"'(\w+)' object has no attribute", str(exc))
+        obj = getattr(builtins, m.group(1), None) if m else None
     if obj is None or not name:
         return None
     try:

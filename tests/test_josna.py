@@ -312,7 +312,9 @@ class CheckerTests(unittest.TestCase):
         # কিওয়ার্ড রূপান্তরে (যদি → if) কলাম বদলায়, তবু দাগ পড়বে ঠিক শব্দটির নিচে
         self.assertEqual(self._span("নাম = ১\nযদি সত্য এবং নাম:\n    দেখাও(নমা)\n"),
                          ("warning", 3, "নমা"))
-        self.assertEqual(self._span("দেখাও('ক')\nফেরত ৫\n"), ("error", 2, "ফেরত ৫"))
+        # পাইথন ৩.৯ ভুলের শেষটা জানায় না, তাই সেখানে দাগ শুধু প্রথম শব্দে
+        whole = "ফেরত ৫" if sys.version_info >= (3, 10) else "ফেরত"
+        self.assertEqual(self._span("দেখাও('ক')\nফেরত ৫\n"), ("error", 2, whole))
         self.assertEqual(self._span("ফল = যোগফল(১, ২\n"), ("error", 1, "("))
         self.assertEqual(self._span("যদি সত্য:\nদেখাও(১)\n")[:2], ("error", 2))
 
@@ -740,9 +742,11 @@ class ConvertTests(unittest.TestCase):
     def test_converts_and_runs_the_same(self):
         from josna.convert import python_to_josna
         out = python_to_josna(self.PY)
+        # পাইথন ৩.১২ এর আগে f-লেখার ভিতরটা টোকেনাইজারে দেখা যায় না, তাই সেখানে নাম ইংরেজিই থাকে (চলে একই)
+        in_text = "দৈর্ঘ্য" if sys.version_info >= (3, 12) else "len"
         for bn in ("আমদানি math", "শ্রেণী P", "কাজ __শুরু__(self, x)", "অভিভাবক().__শুরু__()",
                    ".যোগকরো(2)", "প্রতিটি i, n মধ্যে গণনা(সাজাও(nums))", "নাহলে যদি n হলো কিছুনা",
-                   "দেখাও(i, n, sep=': ')", "f'{দৈর্ঘ্য(nums)} টি'", "# মন্তব্য অক্ষত", ".জুড়ে(['a']).বড়হাতের()"):
+                   "দেখাও(i, n, sep=': ')", f"f'{{{in_text}(nums)}} টি'", "# মন্তব্য অক্ষত", ".জুড়ে(['a']).বড়হাতের()"):
             self.assertIn(bn, out)
         ns, printed = run(out + "ফল = main()\n")
         self.assertEqual(ns["ফল"], "A")
@@ -752,7 +756,8 @@ class ConvertTests(unittest.TestCase):
         from josna.convert import python_to_josna
         self.assertEqual(python_to_josna("list = [1]\nprint(list)\n"), "list = [1]\nদেখাও(list)\n")
         self.assertEqual(python_to_josna("x = 25 * 0x1F\n", bangla_digits=True), "x = ২৫ * 0x1F\n")
-        self.assertIn("মিলাও x:", python_to_josna("match x:\n    case 1:\n        pass\n"))
+        if sys.version_info >= (3, 10):
+            self.assertIn("মিলাও x:", python_to_josna("match x:\n    case 1:\n        pass\n"))
         self.assertIn("match = 3", python_to_josna("match = 3\n"))  # নরম কিওয়ার্ড নাম হিসেবে
 
     def test_bad_python_gives_bangla_error(self):
