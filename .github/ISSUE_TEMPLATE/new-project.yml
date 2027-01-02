@@ -1,0 +1,51 @@
+# `josna শেয়ার --প্রদর্শনী` এই ফর্মটি আগে থেকে ভরে খোলে (ঘরগুলোর id দিয়ে), তাই id বদলাবেন না
+name: প্রদর্শনীতে প্রজেক্ট
+description: জোছনায় বানানো আপনার প্রজেক্ট প্রদর্শনীতে দেখানোর অনুরোধ
+title: "প্রদর্শনী: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        `josna শেয়ার --প্রদর্শনী ফাইল.jn` চালালে ঘরগুলো নিজে থেকে ভরে যায়। জমা দেওয়ার আগে সব দেখে নিন।
+        এখানে যা লিখবেন আর লিংকের কোড, সবাই দেখতে পাবে। স্কুলের পুরো নাম, ঠিকানা বা ফোন নম্বর দেবেন না।
+  - type: input
+    id: project
+    attributes:
+      label: শিরোনাম
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: বিবরণ
+      description: প্রোগ্রামটি কী করে, এক-দুই বাক্যে
+    validations:
+      required: true
+  - type: input
+    id: author
+    attributes:
+      label: যে নাম দেখানো হবে
+      description: ডাকনাম দিলেও চলবে
+    validations:
+      required: true
+  - type: input
+    id: kind
+    attributes:
+      label: ধরন
+      placeholder: প্রোগ্রাম, খেলা, শিক্ষা, টুল, ওয়েবসাইট বা আঁকা
+  - type: textarea
+    id: link
+    attributes:
+      label: লিংক
+      description: josna শেয়ার দিয়ে বানানো লিংক, অথবা প্রজেক্টের GitHub ঠিকানা
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: নিশ্চিত করুন
+      options:
+        - label: কাজটি আমার নিজের, অথবা দেখানোর অনুমতি আছে
+          required: true
+        - label: কোডে কোনো পাসওয়ার্ড, API চাবি বা ব্যক্তিগত তথ্য নেই
+          required: true
